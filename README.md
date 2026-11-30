@@ -50,7 +50,7 @@ npm run preview
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
-The token market panel is currently waiting for verified Elysium Chain (1339) token contracts and a matching market-data indexer. Previous-network token addresses were removed to avoid displaying data from the wrong network. The Elysium market slug on some third-party trackers may refer to a different chain.
+KICKERS tracks the MONTRA token on Kinetiq Elysium Mainnet (chain ID `99901`). The selected token/market source is the [Kinetiq MONTRA token page](https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327). The page provides live token information in its explorer UI. The in-game panel currently links to this source; it does not yet fetch live price/chart values because a documented public market-data API endpoint has not been configured.
 
 
 
@@ -79,7 +79,7 @@ KICKERS uses Privy for player sign-in and EVM wallet onboarding.
 - X/Twitter is the social login method.
 - Privy creates an embedded Ethereum wallet automatically for users who log in without an existing wallet.
 - Players can also connect an external EVM wallet, such as MetaMask.
-- Elysium Mainnet (chain ID `1339`) is the target network. RPC: `https://rpc.elysiumchain.tech`; explorer: `https://explorer.elysiumchain.tech`.
+- Kinetiq Elysium Mainnet (chain ID `99901`) is the target network. Token explorer: `https://elysium.kinetiq.xyz`.
 - The player's X username (when available) or wallet-shortened identity is shown above their fighter and shared with other clients in the room.
 
 In the Privy Dashboard, ensure X/Twitter login is enabled and the allowed origin includes:
