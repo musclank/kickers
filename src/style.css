@@ -1416,3 +1416,11 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
   .start-brand { gap:9px;margin-bottom:42px; }
   .start-brand img { width:32px;height:32px; }
 }
+
+
+/* Homepage token contract placeholder */
+.token-contract-card{display:grid;gap:7px;width:min(100%,430px);margin:16px auto 0;padding:15px 18px;border:1px solid #c9a4f044;border-radius:14px;background:linear-gradient(135deg,#171426dd,#101525e8);text-align:left}
+.token-contract-label{color:#a6a2af;font-size:9px;font-weight:800;letter-spacing:.16em}
+.token-contract-value{color:#c9a4f0;font-size:clamp(16px,4vw,20px);font-weight:900;letter-spacing:.12em}
+.token-contract-note{color:#969db1;font-size:10px;line-height:1.5}
+@media(max-width:520px){.token-contract-card{margin-top:12px;padding:12px 14px}.token-contract-note{font-size:9px}}
