@@ -524,18 +524,89 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   }
   scoreboardTexture.needsUpdate = true;
 }
-function refreshArenaMarket() {
-  // Kinetiq's token page is the selected source for MONTRA on Elysium (99901).
-  // It displays live metrics, but there is no documented public market JSON API
-  // configured here, so avoid inventing or caching stale values in the game.
-  marketLoading = false;
-  marketError = true;
-  arenaMarket = null;
-  scoreboardMessage = 'KINETIQ MONTRA MARKET SOURCE';
+function marketNumber(...values: unknown[]): number | null {
+  for (const value of values) {
+    if (typeof value === 'number' && Number.isFinite(value)) return value;
+    if (typeof value === 'string' && value.trim() !== '') {
+      const parsed = Number(value);
+      if (Number.isFinite(parsed)) return parsed;
+    }
+    if (value && typeof value === 'object') {
+      const record = value as Record<string, unknown>;
+      for (const key of ['usd', 'usdValue', 'valueUsd', 'amountUsd', 'totalUsd', 'value']) {
+        const nested = record[key];
+        if (typeof nested === 'number' && Number.isFinite(nested)) return nested;
+        if (typeof nested === 'string' && nested.trim() !== '') {
+          const parsed = Number(nested);
+          if (Number.isFinite(parsed)) return parsed;
+        }
+      }
+    }
+  }
+  return null;
+}
+async function refreshArenaMarket() {
+  marketLoading = true;
+  marketError = false;
   updateMarketZoom();
-  drawArenaScoreboard(scoreboardMessage);
+  drawArenaScoreboard('CONNECTING TO ELYSIUM MARKET');
+  const address = selectedMarketAddress.toLowerCase();
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 12000);
+  try {
+    // Montra documents this public, keyless, CORS-enabled token endpoint.
+    const response = await fetch(`https://api.montraxyz.com/api/tokens/${address}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error(`Market API returned HTTP ${response.status}`);
+    const payload = await response.json() as Record<string, unknown>;
+    const stats = payload.stats && typeof payload.stats === 'object' ? payload.stats as Record<string, unknown> : {};
+    const live = payload.live && typeof payload.live === 'object' ? payload.live as Record<string, unknown> : {};
+    const liquidity = payload.liquidity && typeof payload.liquidity === 'object' ? payload.liquidity as Record<string, unknown> : {};
+    const priceUsd = marketNumber(payload.priceUsd, stats.priceUsd, live.priceUsd);
+    if (priceUsd === null || priceUsd < 0) throw new Error('Token price is not available from the market indexer');
+    const data: ArenaMarketData = {
+      address,
+      name: typeof payload.name === 'string' && payload.name ? payload.name : 'Elysium Token',
+      symbol: typeof payload.symbol === 'string' && payload.symbol ? payload.symbol : 'TOKEN',
+      iconUrl: typeof payload.imageUrl === 'string' && payload.imageUrl ? payload.imageUrl : null,
+      priceUsd,
+      change24h: marketNumber(payload.change24hPct, stats.change24hPct),
+      marketCap: marketNumber(payload.marketCapUsd, stats.marketCapUsd),
+      liquidity: marketNumber(payload.liquidityUsd, stats.liquidityUsd, liquidity.liquidityUsd, liquidity.usd, liquidity.totalUsd, live.liquidityUsd, live.liquidity),
+      volume24h: marketNumber(payload.volume24hUsd, stats.volume24hUsd),
+      dexId: 'MONTRA',
+      pairUrl: `https://elysium.kinetiq.xyz/token/${address}`,
+      updatedAt: Date.now()
+    };
+    arenaMarkets.set(address, data);
+    arenaMarket = data;
+    marketLoading = false;
+    marketError = false;
+    scoreboardMessage = 'LIVE MARKET DATA';
+    loadMarketLogo(data);
+    updateMarketZoom();
+    renderMarketTokenList();
+    drawArenaScoreboard(scoreboardMessage);
+  } catch (error) {
+    marketLoading = false;
+    marketError = true;
+    arenaMarket = arenaMarkets.get(address) || null;
+    scoreboardMessage = 'MARKET FEED UNAVAILABLE';
+    updateMarketZoom();
+    drawArenaScoreboard(scoreboardMessage);
+    console.warn('KICKERS Elysium market refresh failed:', error);
+  } finally {
+    window.clearTimeout(timeout);
+  }
 }
 void refreshArenaMarket();
+window.setInterval(() => {
+  if (!document.hidden) void refreshArenaMarket();
+}, 30_000);
 
 const scoreboard = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.4), new THREE.MeshBasicMaterial({ map: scoreboardTexture, side: THREE.DoubleSide }));
 scoreboard.position.set(0, 5.4, -12.8); scoreboard.rotation.x = -0.08; scene.add(scoreboard);
