@@ -344,13 +344,10 @@ scoreboardTexture.magFilter = THREE.LinearFilter;
 scoreboardTexture.minFilter = THREE.LinearMipmapLinearFilter;
 scoreboardTexture.generateMipmaps = true;
 scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-const MARKET_TOKEN_ADDRESSES = [
-  '0x1bc0c42215582d5A085795f4baDbaC3ff36d1Bcb',
-  '0x0947FB7076BFa307796F8fd533055f6016C6cccC',
-  '0x3441e8fCdD380c4e7F5C7F55CCd599B2a2afCcCC',
-  '0xD072072048da26acEeF6EAD42F0bB7eD05CEcccC',
-  '0xa4CCdeaeB02e574aaF89EB39bCa73169327dcCcc'
-];
+// Base-chain contracts were removed. Add verified Elysium Chain (1339) contracts here
+// after a market-data provider that indexes this exact network is configured.
+const MARKET_TOKEN_ADDRESSES: string[] = [];
+const ELYSIUM_MARKET_INDEXER_READY = false;
 const MARKET_TOKEN_ADDRESS = MARKET_TOKEN_ADDRESSES[0];
 type ArenaMarketData = {
   address: string; symbol: string; name: string; iconUrl: string | null; priceUsd: number; change24h: number | null;
@@ -386,7 +383,7 @@ marketZoomPanel.innerHTML = `
       <div><span>LIQUIDITY</span><strong class="market-zoom-liquidity">—</strong></div>
       <div><span>24H VOLUME</span><strong class="market-zoom-volume">—</strong></div>
     </div>
-    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://dexscreener.com/elysium" target="_blank" rel="noopener noreferrer">OPEN DEXSCREENER</a></div>
+    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://elysiumscan.vulcanforged.com" target="_blank" rel="noopener noreferrer">OPEN ELYSIUM EXPLORER</a></div>
   </div>`;
 document.getElementById('app')?.append(marketZoomPanel);
 const marketZoomImage = marketZoomPanel.querySelector<HTMLImageElement>('.market-zoom-icon')!;
@@ -438,9 +435,13 @@ function selectMarket(address: string) {
 function updateMarketZoom() {
   marketZoomButton.textContent = marketLoading ? 'LIVE TOKENS  ·  LOADING' : 'LIVE TOKENS  ·  ' + arenaMarkets.size + '/' + MARKET_TOKEN_ADDRESSES.length;
   if (!arenaMarket) {
-    marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent = 'MARKET DATA UNAVAILABLE';
+    marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent =
+      MARKET_TOKEN_ADDRESSES.length ? 'MARKET DATA UNAVAILABLE' : 'ELYSIUM TOKEN CONTRACTS NOT CONFIGURED';
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-address')!.textContent = '';
     marketZoomImage.hidden = true;
+    const marketLink = marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!;
+    marketLink.href = 'https://elysiumscan.vulcanforged.com';
+    marketLink.textContent = 'OPEN ELYSIUM EXPLORER';
     return;
   }
   marketZoomImage.src = arenaMarket.iconUrl || '';
@@ -457,7 +458,9 @@ function updateMarketZoom() {
   marketZoomPanel.querySelector<HTMLElement>('.market-zoom-liquidity')!.textContent = formatMarketUsd(arenaMarket.liquidity, true);
   marketZoomPanel.querySelector<HTMLElement>('.market-zoom-volume')!.textContent = formatMarketUsd(arenaMarket.volume24h, true);
   marketZoomPanel.querySelector<HTMLElement>('.market-zoom-updated')!.textContent = 'UPDATED ' + new Date(arenaMarket.updatedAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!.href = arenaMarket.pairUrl;
+  const marketLink = marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!;
+  marketLink.href = arenaMarket.pairUrl;
+  marketLink.textContent = 'OPEN TOKEN MARKET';
 }
 marketZoomButton.addEventListener('click', () => { renderMarketTokenList(); updateMarketZoom(); marketZoomPanel.hidden = false; });
 marketZoomPanel.querySelector('.market-zoom-close')!.addEventListener('click', () => { marketZoomPanel.hidden = true; });
@@ -521,8 +524,18 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   scoreboardTexture.needsUpdate = true;
 }
 async function refreshArenaMarket() {
-  // Fetch all tracked Elysium tokens in one request. This avoids five independent
-  // requests and keeps market loading independent from optional logo metadata.
+  // Do not query DexScreener's "elysium" slug here: it currently refers to a
+  // different Elysium network (chain 99901), not this site's chain 1339.
+  // Wait for verified Elysium 1339 token contracts and a matching indexer.
+  if (!ELYSIUM_MARKET_INDEXER_READY || MARKET_TOKEN_ADDRESSES.length === 0) {
+    marketLoading = false;
+    marketError = true;
+    arenaMarket = null;
+    scoreboardMessage = 'ELYSIUM MARKET INDEXER NOT CONFIGURED';
+    updateMarketZoom();
+    drawArenaScoreboard(scoreboardMessage);
+    return;
+  }
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
