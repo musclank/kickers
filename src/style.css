@@ -1159,3 +1159,195 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
   color: #f4c76b;
   font-weight: 900;
 }
+
+
+/* Spect.fun-inspired editorial landing layout for the KICKERS start screen. */
+.start-screen {
+  overflow-y:auto;
+  place-items:start center;
+  padding:clamp(22px,5vw,64px);
+  background:
+    radial-gradient(ellipse at 74% 48%,#28103b66 0%,#140b2050 28%,transparent 58%),
+    radial-gradient(ellipse at 12% 8%,#15172a55 0%,transparent 42%),
+    #050507;
+  backdrop-filter:none;
+}
+.start-card {
+  position:relative;
+  width:min(1120px,100%);
+  max-height:none;
+  overflow:visible;
+  margin:0 auto;
+  padding:clamp(24px,5vw,62px) 0 42px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  text-align:left;
+}
+.start-card::before {
+  content:"KICKERS";
+  display:block;
+  margin-bottom:clamp(34px,7vh,76px);
+  color:#f6f4f1;
+  font-size:13px;
+  font-weight:950;
+  letter-spacing:.22em;
+}
+.start-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#8d8b9b;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:0;
+}
+.start-eyebrow::before {
+  content:"";
+  width:8px;height:8px;border-radius:50%;
+  background:#54d9a2;box-shadow:0 0 14px #54d9a277;
+}
+.start-card h1 {
+  max-width:980px;
+  margin:30px 0 28px;
+  color:#f5f2ed;
+  font:400 clamp(46px,9.2vw,112px)/.99 Georgia,"Times New Roman",serif;
+  letter-spacing:-.065em;
+  text-shadow:none;
+}
+.start-card h1 em { color:#777481;font-style:normal; }
+.start-card>p {
+  max-width:660px;
+  margin:0 0 28px;
+  color:#a5a2ae;
+  font-size:clamp(15px,2vw,20px);
+  line-height:1.7;
+}
+.start-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:0 0 28px;
+}
+.start-actions button,.player-stats-button {
+  min-height:54px;
+  padding:0 25px;
+  border-radius:999px;
+  font-size:13px;
+  font-weight:650;
+  letter-spacing:-.02em;
+  box-shadow:none;
+}
+.start-primary {
+  background:#f4f1ed;
+  color:#111014;
+  border:1px solid #f4f1ed;
+}
+.start-secondary {
+  background:transparent;
+  color:#e9e6ed;
+  border:1px solid #ffffff30;
+}
+.player-stats-button { margin:0 0 26px; }
+.fighter-select {
+  margin:0 0 28px;
+  padding:0;
+  border:0;
+  background:transparent;
+}
+.fighter-select-heading { margin-bottom:14px; }
+.fighter-select-heading strong { color:#9693a1;font-size:10px;letter-spacing:.13em; }
+.fighter-select-heading span { color:#d8b4ff; }
+.fighter-roster { display:flex; flex-wrap:wrap; gap:9px; }
+.fighter-card {
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  padding:7px 15px;
+  border:1px solid #ffffff25;
+  border-radius:999px;
+  background:#ffffff05;
+}
+.fighter-card.selected { border-color:#f4f1ed;background:#f4f1ed;color:#15131a; }
+.fighter-avatar { width:27px;height:27px; }
+.fighter-card strong { font-size:11px;letter-spacing:.04em; }
+.fighter-card small { display:none; }
+.start-character-preview {
+  max-width:650px;
+  border:1px solid #ffffff18;
+  border-radius:15px;
+  background:#ffffff05;
+}
+.start-preview-kicker { color:#8f8b99; }
+.start-preview-copy strong { color:#f5f2ed; }
+.start-preview-state { color:#8b8a98; }
+.spect-visual {
+  position:relative;
+  width:100%;
+  margin:32px 0 28px;
+  padding:20px 0 0;
+  border-top:1px solid #ffffff18;
+  overflow:hidden;
+}
+.spect-visual-head,.spect-visual-foot {
+  display:flex;justify-content:space-between;gap:14px;
+  color:#777482;font-size:9px;letter-spacing:.12em;
+}
+.spect-visual-head strong { color:#b8a1d7;font-weight:600; }
+.spect-bars {
+  display:flex;align-items:end;gap:clamp(2px,.45vw,6px);
+  height:clamp(110px,23vw,240px);
+  margin:26px 0 0;
+  border-bottom:1px solid #ffffff24;
+  background:repeating-linear-gradient(90deg,transparent 0,transparent calc(12.5% - 1px),#ffffff08 calc(12.5% - 1px),#ffffff08 12.5%);
+}
+.spect-bars i {
+  display:block;flex:1;min-width:0;height:var(--bar);
+  background:linear-gradient(0deg,#5268ef,#8e4be1 54%,#f39bba);
+  opacity:.78;transform-origin:bottom;
+  animation:spect-bar-in .8s ease-out both;
+  animation-delay:var(--delay);
+}
+@keyframes spect-bar-in { from{transform:scaleY(.08);opacity:.1} to{transform:scaleY(1);opacity:.78} }
+.spect-range-lines { display:grid;gap:8px;margin:20px 0 22px; }
+.spect-range-lines i { display:block;height:2px;width:var(--w,72%);background:linear-gradient(90deg,#b96d9d,#7658dc,#4c77f0);opacity:.7; }
+.spect-range-lines i:nth-child(1){width:68%;margin-left:9%}
+.spect-range-lines i:nth-child(2){width:53%;margin-left:27%}
+.spect-range-lines i:nth-child(3){width:82%;margin-left:15%}
+.spect-range-lines i:nth-child(4){width:42%;margin-left:5%}
+.spect-range-lines i:nth-child(5){width:61%;margin-left:33%}
+.start-guide { max-width:650px; }
+.start-guide-item { border-color:#ffffff17;background:#ffffff04; }
+.start-guide-item strong { color:#c6a1ed; }
+.start-guide-item span { color:#9d9aa7; }
+.start-tip { max-width:650px!important;border-left-color:#9a62d9;background:#9a62d90b;color:#a5a2ae!important; }
+.start-tip strong { color:#c6a1ed; }
+.start-hint { color:#6f6c79; }
+@media(max-width:700px) {
+  .start-screen { padding:18px 22px; }
+  .start-card { padding:20px 0 28px; }
+  .start-card::before { margin-bottom:44px; }
+  .start-card h1 { margin:24px 0 22px;font-size:clamp(43px,11.2vw,72px); }
+  .start-card>p { font-size:15px;line-height:1.65;margin-bottom:23px; }
+  .start-actions { gap:9px; }
+  .start-actions button,.player-stats-button { min-height:48px;padding:0 19px;font-size:12px; }
+  .fighter-roster { gap:7px; }
+  .fighter-card { min-height:40px;padding:6px 11px;gap:7px; }
+  .fighter-avatar { width:23px;height:23px; }
+  .spect-visual { margin-top:25px; }
+  .spect-visual-head,.spect-visual-foot { font-size:7px;letter-spacing:.07em; }
+  .spect-bars { height:130px;gap:2px;margin-top:18px; }
+  .start-guide { gap:6px; }
+  .start-guide-item { padding:10px 4px; }
+  .start-guide-item span { font-size:8px; }
+}
+@media(max-height:650px) {
+  .start-screen { align-items:start; }
+  .start-card { max-height:none;overflow:visible; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .spect-bars i { animation:none; }
+}
