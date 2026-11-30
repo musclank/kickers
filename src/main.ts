@@ -356,6 +356,8 @@ type ArenaMarketData = {
   dexId: string; pairUrl: string; updatedAt: number;
 };
 const arenaMarkets = new Map<string, ArenaMarketData>();
+let topElysiumTokens: ArenaMarketData[] = [];
+let topTokensLoading = true;
 let arenaMarket: ArenaMarketData | null = null;
 let selectedMarketAddress = MARKET_TOKEN_ADDRESS;
 let marketLoading = true;
@@ -375,7 +377,7 @@ marketZoomPanel.setAttribute('aria-label', 'Live Elysium token market');
 marketZoomPanel.innerHTML = `
   <div class="market-zoom-card">
     <button class="market-zoom-close" type="button" aria-label="Close live market">CLOSE</button>
-    <div class="market-zoom-heading"><span>ELYSIUM NETWORK · LIVE MARKET</span><strong>SELECT A TOKEN </strong></div>
+    <div class="market-zoom-heading"><span>ELYSIUM NETWORK · DEXSCREENER LIVE FEED</span><strong>TOP 10 ELYSIUM TOKENS</strong></div>
     <div class="market-token-list" role="list" aria-label="Tracked tokens"></div>
     <div class="market-zoom-brand"><img class="market-zoom-icon" alt="Token logo"><div><span>SELECTED TOKEN</span><h2 class="market-zoom-name">TOKEN MARKET</h2><code class="market-zoom-address"></code></div></div>
     <div class="market-zoom-price"><strong class="market-zoom-price-value">—</strong><span class="market-zoom-change">WAITING FOR DATA</span></div>
@@ -391,30 +393,48 @@ const marketZoomImage = marketZoomPanel.querySelector<HTMLImageElement>('.market
 const marketTokenList = marketZoomPanel.querySelector<HTMLDivElement>('.market-token-list')!;
 function renderMarketTokenList() {
   marketTokenList.replaceChildren();
-  MARKET_TOKEN_ADDRESSES.forEach(address => {
-    const data = arenaMarkets.get(address);
+  if (topTokensLoading && topElysiumTokens.length === 0) {
+    const loading = document.createElement('p');
+    loading.className = 'market-token-option-empty';
+    loading.textContent = 'SCANNING DEXSCREENER ELYSIUM MARKETS…';
+    marketTokenList.append(loading);
+    return;
+  }
+  if (topElysiumTokens.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'market-token-option-empty';
+    empty.textContent = 'NO INDEXED ELYSIUM TOKENS FOUND';
+    marketTokenList.append(empty);
+    return;
+  }
+  topElysiumTokens.slice(0, 10).forEach((data, index) => {
     const item = document.createElement('button');
     item.type = 'button'; item.className = 'market-token-option';
-    item.classList.toggle('selected', address === selectedMarketAddress);
-    item.setAttribute('aria-pressed', String(address === selectedMarketAddress));
+    item.classList.toggle('selected', data.address === selectedMarketAddress);
+    item.setAttribute('aria-pressed', String(data.address === selectedMarketAddress));
     const logo = document.createElement('img');
-    logo.className = 'market-token-option-icon'; logo.alt = data ? data.name + ' official logo' : 'Token logo';
-    if (data?.iconUrl) logo.src = data.iconUrl;
+    logo.className = 'market-token-option-icon'; logo.alt = data.name + ' token logo';
+    if (data.iconUrl) logo.src = data.iconUrl;
     const fallback = document.createElement('span');
     fallback.className = 'market-token-option-fallback';
-    fallback.textContent = (data?.symbol || '...').slice(0, 5);
+    fallback.textContent = (data.symbol || 'TOKEN').slice(0, 5);
     const identity = document.createElement('span');
     identity.className = 'market-token-option-identity';
-    const name = document.createElement('strong'); name.textContent = data ? data.symbol : marketLoading ? 'LOADING' : 'NO MARKET DATA';
-    const shortAddress = document.createElement('small'); shortAddress.textContent = 'ELYSIUM TOKEN';
+    const name = document.createElement('strong'); name.textContent = `${index + 1}. ${data.symbol}`;
+    const shortAddress = document.createElement('small');
+    shortAddress.textContent = `VOL ${formatMarketUsd(data.volume24h, true)} · LIQ ${formatMarketUsd(data.liquidity, true)}`;
     identity.append(name, shortAddress);
     const quote = document.createElement('span'); quote.className = 'market-token-option-quote';
-    quote.textContent = data ? formatMarketUsd(data.priceUsd) : '—';
+    quote.textContent = formatMarketUsd(data.priceUsd);
     item.append(logo, fallback, identity, quote);
-    if (!data?.iconUrl) logo.hidden = true; else fallback.hidden = true;
-    item.addEventListener('click', () => selectMarket(address));
+    if (!data.iconUrl) logo.hidden = true; else fallback.hidden = true;
+    item.addEventListener('click', () => selectMarket(data.address));
     marketTokenList.append(item);
   });
+  const footer = document.createElement('p');
+  footer.className = 'market-token-option-empty';
+  footer.textContent = topTokensLoading ? 'UPDATING TOKEN RANKING…' : 'RANKED BY 24H VOLUME · LIQUIDITY TIE-BREAKER';
+  marketTokenList.append(footer);
 }
 function loadMarketLogo(data: ArenaMarketData | null) {
   marketLogo = null;
@@ -425,7 +445,7 @@ function loadMarketLogo(data: ArenaMarketData | null) {
   logo.src = data.iconUrl;
 }
 function selectMarket(address: string) {
-  if (!MARKET_TOKEN_ADDRESSES.includes(address)) return;
+  if (!arenaMarkets.has(address)) return;
   selectedMarketAddress = address;
   arenaMarket = arenaMarkets.get(address) || null;
   loadMarketLogo(arenaMarket);
@@ -434,10 +454,9 @@ function selectMarket(address: string) {
   drawArenaScoreboard();
 }
 function updateMarketZoom() {
-  marketZoomButton.textContent = marketLoading ? 'ELYSIUM TOKENS  ·  LOADING' : MARKET_TOKEN_ADDRESSES.length === 0 ? 'ELYSIUM TOKENS  ·  PENDING' : 'ELYSIUM TOKENS  ·  ' + arenaMarkets.size + '/' + MARKET_TOKEN_ADDRESSES.length;
+  marketZoomButton.textContent = topTokensLoading ? 'TOP ELYSIUM TOKENS · SCANNING' : 'TOP ELYSIUM TOKENS · ' + topElysiumTokens.length + '/10';
   if (!arenaMarket) {
-    marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent =
-      MARKET_TOKEN_ADDRESSES.length ? 'MARKET DATA UNAVAILABLE' : 'ELYSIUM TOKEN PAGE';
+    marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent = 'MARKET DATA UNAVAILABLE';
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-address')!.textContent = '';
     marketZoomImage.hidden = true;
     const marketLink = marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!;
@@ -620,6 +639,103 @@ async function refreshArenaMarket() {
     window.clearTimeout(timeout);
   }
 }
+async function refreshTopElysiumTokens() {
+  topTokensLoading = true;
+  renderMarketTokenList();
+  updateMarketZoom();
+  try {
+    const [profilesResponse, latestBoostsResponse, topBoostsResponse, searchResponse] = await Promise.all([
+      fetch('https://api.dexscreener.com/token-profiles/latest/v1', { cache: 'no-store' }),
+      fetch('https://api.dexscreener.com/token-boosts/latest/v1', { cache: 'no-store' }),
+      fetch('https://api.dexscreener.com/token-boosts/top/v1', { cache: 'no-store' }),
+      fetch('https://api.dexscreener.com/latest/dex/search?q=elysium', { cache: 'no-store' })
+    ]);
+    const responses = [profilesResponse, latestBoostsResponse, topBoostsResponse, searchResponse];
+    if (responses.some(response => !response.ok)) throw new Error('DexScreener discovery endpoint returned an error');
+    const [profiles, latestBoosts, topBoosts, searchResult] = await Promise.all([
+      profilesResponse.json(), latestBoostsResponse.json(), topBoostsResponse.json(), searchResponse.json()
+    ]) as [Array<Record<string, unknown>>, Array<Record<string, unknown>>, Array<Record<string, unknown>>, Record<string, unknown>];
+    const addresses = new Set<string>([MARKET_TOKEN_ADDRESS.toLowerCase()]);
+    const addCandidate = (item: Record<string, unknown>) => {
+      if (String(item.chainId || '').toLowerCase() !== 'elysium') return;
+      const address = String(item.tokenAddress || '').toLowerCase();
+      if (/^0x[a-f0-9]{40}$/.test(address)) addresses.add(address);
+    };
+    for (const item of [...(Array.isArray(profiles) ? profiles : []), ...(Array.isArray(latestBoosts) ? latestBoosts : []), ...(Array.isArray(topBoosts) ? topBoosts : [])]) addCandidate(item);
+    const searchPairs = Array.isArray(searchResult.pairs) ? searchResult.pairs as Array<Record<string, unknown>> : [];
+    for (const pair of searchPairs) {
+      if (String(pair.chainId || '').toLowerCase() !== 'elysium') continue;
+      const base = pair.baseToken && typeof pair.baseToken === 'object' ? pair.baseToken as Record<string, unknown> : {};
+      const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? pair.quoteToken as Record<string, unknown> : {};
+      for (const token of [base, quote]) {
+        const address = String(token.address || '').toLowerCase();
+        if (/^0x[a-f0-9]{40}$/.test(address)) addresses.add(address);
+      }
+    }
+    const candidateAddresses = [...addresses].slice(0, 30);
+    const marketData: ArenaMarketData[] = [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < candidateAddresses.length) {
+        const address = candidateAddresses[cursor++];
+        try {
+          const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${address}`, { cache: 'no-store' });
+          if (!response.ok) return;
+          const pairs = await response.json() as Array<Record<string, unknown>>;
+          if (!Array.isArray(pairs)) continue;
+          const matching = pairs.filter(pair => {
+            const base = pair.baseToken && typeof pair.baseToken === 'object' ? (pair.baseToken as Record<string, unknown>).address : '';
+            const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? (pair.quoteToken as Record<string, unknown>).address : '';
+            return String(base).toLowerCase() === address || String(quote).toLowerCase() === address;
+          });
+          const bestPair = matching.sort((a, b) => (marketNumber((b.liquidity as Record<string, unknown> | null)?.usd) ?? 0) - (marketNumber((a.liquidity as Record<string, unknown> | null)?.usd) ?? 0))[0];
+          if (!bestPair) continue;
+          const base = bestPair.baseToken && typeof bestPair.baseToken === 'object' ? bestPair.baseToken as Record<string, unknown> : {};
+          const quote = bestPair.quoteToken && typeof bestPair.quoteToken === 'object' ? bestPair.quoteToken as Record<string, unknown> : {};
+          const token = String(base.address || '').toLowerCase() === address ? base : quote;
+          const priceChange = bestPair.priceChange && typeof bestPair.priceChange === 'object' ? bestPair.priceChange as Record<string, unknown> : {};
+          const volume = bestPair.volume && typeof bestPair.volume === 'object' ? bestPair.volume as Record<string, unknown> : {};
+          const liquidity = bestPair.liquidity && typeof bestPair.liquidity === 'object' ? bestPair.liquidity as Record<string, unknown> : {};
+          const basePrice = marketNumber(bestPair.priceUsd);
+          const nativePrice = marketNumber(bestPair.priceNative);
+          const tokenIsBase = String(base.address || '').toLowerCase() === address;
+          const priceUsd = tokenIsBase ? basePrice : basePrice !== null && nativePrice !== null && nativePrice > 0 ? basePrice / nativePrice : null;
+          if (priceUsd === null || priceUsd < 0) continue;
+          const data: ArenaMarketData = {
+            address, name: String(token.name || 'Elysium Token'), symbol: String(token.symbol || 'TOKEN'),
+            iconUrl: typeof (bestPair.info as Record<string, unknown> | undefined)?.imageUrl === 'string' ? String((bestPair.info as Record<string, unknown>).imageUrl) : null,
+            priceUsd, change24h: marketNumber(priceChange.h24),
+            marketCap: marketNumber(bestPair.marketCap, bestPair.fdv),
+            liquidity: marketNumber(liquidity.usd), volume24h: marketNumber(volume.h24),
+            dexId: String(bestPair.dexId || 'DEXSCREENER'),
+            pairUrl: String(bestPair.url || `https://dexscreener.com/elysium/${bestPair.pairAddress || address}`),
+            updatedAt: Date.now()
+          };
+          arenaMarkets.set(address, data);
+          marketData.push(data);
+        } catch (error) { console.warn('KICKERS Elysium token scan failed:', address, error); }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(5, candidateAddresses.length) }, () => worker()));
+    if (!marketData.some(item => item.address === selectedMarketAddress) && arenaMarkets.has(selectedMarketAddress)) marketData.push(arenaMarkets.get(selectedMarketAddress)!);
+    topElysiumTokens = marketData
+      .filter(item => item.volume24h !== null || item.liquidity !== null)
+      .sort((a, b) => (b.volume24h ?? 0) - (a.volume24h ?? 0) || (b.liquidity ?? 0) - (a.liquidity ?? 0))
+      .slice(0, 10);
+    topTokensLoading = false;
+    if (arenaMarket && topElysiumTokens.some(item => item.address === selectedMarketAddress)) arenaMarket = arenaMarkets.get(selectedMarketAddress) || arenaMarket;
+    renderMarketTokenList();
+    updateMarketZoom();
+  } catch (error) {
+    topTokensLoading = false;
+    renderMarketTokenList();
+    updateMarketZoom();
+    console.warn('KICKERS Top Elysium token feed failed:', error);
+  }
+}
+void refreshTopElysiumTokens();
+window.setInterval(() => { if (!document.hidden) void refreshTopElysiumTokens(); }, 60_000);
+
 void refreshArenaMarket();
 window.setInterval(() => {
   if (!document.hidden) void refreshArenaMarket();
