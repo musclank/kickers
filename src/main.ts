@@ -484,7 +484,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, 768, 256);
   ctx.strokeStyle = '#55e6e0'; ctx.lineWidth = 7; ctx.strokeRect(7, 7, 754, 242);
   ctx.textAlign = 'left'; ctx.shadowColor = '#42e8ff'; ctx.shadowBlur = 3;
-  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('KINETIQ ELYSIUM // MONTRA', 28, 43);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('DEXSCREENER // ELYSIUM MARKET', 28, 43);
   ctx.shadowBlur = 0; ctx.textAlign = 'right'; ctx.fillStyle = '#63f0d2'; ctx.font = '800 17px system-ui';
   ctx.fillText(marketLoading ? 'CONNECTING' : marketError ? 'LIVE FEED DELAYED' : 'LIVE DATA', 738, 41);
   if (arenaMarket) {
@@ -517,7 +517,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'CHAIN 99901  ·  OPEN KINETIQ TOKEN PAGE', 384, 183);
+    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'ELYSIUM NETWORK  ·  OPEN DEXSCREENER PAIR', 384, 183);
   }
   if (message !== 'CONNECTING TO ELYSIUM MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
@@ -549,44 +549,61 @@ async function refreshArenaMarket() {
   marketLoading = true;
   marketError = false;
   updateMarketZoom();
-  drawArenaScoreboard('CONNECTING TO ELYSIUM MARKET');
+  drawArenaScoreboard('CONNECTING TO DEXSCREENER');
   const address = selectedMarketAddress.toLowerCase();
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
-    // Montra documents this public, keyless, CORS-enabled token endpoint.
-    const response = await fetch(`https://api.montraxyz.com/api/tokens/${address}`, {
+    // DexScreener's public token-pairs endpoint returns all indexed pools for this Elysium token.
+    const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${address}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       signal: controller.signal,
       cache: 'no-store'
     });
-    if (!response.ok) throw new Error(`Market API returned HTTP ${response.status}`);
-    const payload = await response.json() as Record<string, unknown>;
-    const stats = payload.stats && typeof payload.stats === 'object' ? payload.stats as Record<string, unknown> : {};
-    const live = payload.live && typeof payload.live === 'object' ? payload.live as Record<string, unknown> : {};
-    const liquidity = payload.liquidity && typeof payload.liquidity === 'object' ? payload.liquidity as Record<string, unknown> : {};
-    const priceUsd = marketNumber(payload.priceUsd, stats.priceUsd, live.priceUsd);
-    if (priceUsd === null || priceUsd < 0) throw new Error('Token price is not available from the market indexer');
+    if (!response.ok) throw new Error(`DexScreener API returned HTTP ${response.status}`);
+    const pairs = await response.json() as Array<Record<string, unknown>>;
+    if (!Array.isArray(pairs) || pairs.length === 0) throw new Error('DexScreener has no indexed pools for this token');
+    const matchingPairs = pairs.filter(pair => {
+      const base = pair.baseToken && typeof pair.baseToken === 'object' ? (pair.baseToken as Record<string, unknown>).address : null;
+      const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? (pair.quoteToken as Record<string, unknown>).address : null;
+      return String(base || '').toLowerCase() === address || String(quote || '').toLowerCase() === address;
+    });
+    const candidates = matchingPairs.length ? matchingPairs : pairs;
+    const pair = candidates.sort((a, b) => {
+      const aLiq = marketNumber((a.liquidity as Record<string, unknown> | null)?.usd) ?? 0;
+      const bLiq = marketNumber((b.liquidity as Record<string, unknown> | null)?.usd) ?? 0;
+      return bLiq - aLiq;
+    })[0];
+    const baseToken = pair.baseToken && typeof pair.baseToken === 'object' ? pair.baseToken as Record<string, unknown> : {};
+    const quoteToken = pair.quoteToken && typeof pair.quoteToken === 'object' ? pair.quoteToken as Record<string, unknown> : {};
+    const priceChange = pair.priceChange && typeof pair.priceChange === 'object' ? pair.priceChange as Record<string, unknown> : {};
+    const volume = pair.volume && typeof pair.volume === 'object' ? pair.volume as Record<string, unknown> : {};
+    const liquidity = pair.liquidity && typeof pair.liquidity === 'object' ? pair.liquidity as Record<string, unknown> : {};
+    const info = pair.info && typeof pair.info === 'object' ? pair.info as Record<string, unknown> : {};
+    const baseAddress = String(baseToken.address || '').toLowerCase();
+    const token = baseAddress === address ? baseToken : quoteToken;
+    const priceUsd = marketNumber(pair.priceUsd);
+    if (priceUsd === null || priceUsd < 0) throw new Error('DexScreener pair does not have a USD price yet');
     const data: ArenaMarketData = {
       address,
-      name: typeof payload.name === 'string' && payload.name ? payload.name : 'Elysium Token',
-      symbol: typeof payload.symbol === 'string' && payload.symbol ? payload.symbol : 'TOKEN',
-      iconUrl: typeof payload.imageUrl === 'string' && payload.imageUrl ? payload.imageUrl : null,
+      name: typeof token.name === 'string' && token.name ? token.name : 'Elysium Token',
+      symbol: typeof token.symbol === 'string' && token.symbol ? token.symbol : 'TOKEN',
+      iconUrl: typeof info.imageUrl === 'string' && info.imageUrl ? info.imageUrl : null,
       priceUsd,
-      change24h: marketNumber(payload.change24hPct, stats.change24hPct),
-      marketCap: marketNumber(payload.marketCapUsd, stats.marketCapUsd),
-      liquidity: marketNumber(payload.liquidityUsd, stats.liquidityUsd, liquidity.liquidityUsd, liquidity.usd, liquidity.totalUsd, live.liquidityUsd, live.liquidity),
-      volume24h: marketNumber(payload.volume24hUsd, stats.volume24hUsd),
-      dexId: 'MONTRA',
-      pairUrl: `https://elysium.kinetiq.xyz/token/${address}`,
+      change24h: marketNumber(priceChange.h24),
+      marketCap: marketNumber(pair.marketCap, pair.fdv),
+      liquidity: marketNumber(liquidity.usd),
+      volume24h: marketNumber(volume.h24),
+      dexId: typeof pair.dexId === 'string' && pair.dexId ? pair.dexId : 'DEXSCREENER',
+      pairUrl: typeof pair.url === 'string' && pair.url ? pair.url : `https://dexscreener.com/elysium/${String(pair.pairAddress || address)}`,
       updatedAt: Date.now()
     };
     arenaMarkets.set(address, data);
     arenaMarket = data;
     marketLoading = false;
     marketError = false;
-    scoreboardMessage = 'LIVE MARKET DATA';
+    scoreboardMessage = 'LIVE DEXSCREENER DATA';
     loadMarketLogo(data);
     updateMarketZoom();
     renderMarketTokenList();
@@ -595,10 +612,10 @@ async function refreshArenaMarket() {
     marketLoading = false;
     marketError = true;
     arenaMarket = arenaMarkets.get(address) || null;
-    scoreboardMessage = 'MARKET FEED UNAVAILABLE';
+    scoreboardMessage = 'DEXSCREENER FEED UNAVAILABLE';
     updateMarketZoom();
     drawArenaScoreboard(scoreboardMessage);
-    console.warn('KICKERS Elysium market refresh failed:', error);
+    console.warn('KICKERS DexScreener market refresh failed:', error);
   } finally {
     window.clearTimeout(timeout);
   }
