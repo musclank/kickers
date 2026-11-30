@@ -1394,3 +1394,25 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
   .brand-profile { gap:7px; }
   .brand-profile-image { width:30px;height:30px; }
 }
+
+
+/* Homepage brand row uses the same X profile avatar as the top header. */
+.start-card::before { display:none; }
+.start-brand {
+  display:inline-flex;align-items:center;gap:11px;
+  margin:0 0 clamp(34px,7vh,76px);
+  color:#f6f4f1;text-decoration:none;
+  font-size:13px;font-weight:950;letter-spacing:.22em;
+}
+.start-brand img {
+  display:block;width:36px;height:36px;flex:none;
+  object-fit:cover;border-radius:50%;
+  border:1px solid #ffffff45;
+  box-shadow:0 0 0 3px #ffffff0b,0 5px 18px #0008;
+  background:#17131f;
+}
+.start-brand:hover img { border-color:#cba4f4; }
+@media(max-width:520px) {
+  .start-brand { gap:9px;margin-bottom:42px; }
+  .start-brand img { width:32px;height:32px; }
+}
