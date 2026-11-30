@@ -438,10 +438,11 @@ function renderMarketTokenList() {
 }
 function loadMarketLogo(data: ArenaMarketData | null) {
   marketLogo = null;
-  if (!data?.iconUrl) return;
+  // Keep the stadium canvas usable even when a token image host blocks CORS or returns a broken URL.
+  if (!data?.iconUrl) { drawArenaScoreboard(); return; }
   const logo = new Image(); logo.crossOrigin = 'anonymous';
   logo.onload = () => { if (arenaMarket?.address === data.address) { marketLogo = logo; drawArenaScoreboard(); } };
-  logo.onerror = () => { if (arenaMarket?.address === data.address) marketLogo = null; };
+  logo.onerror = () => { if (arenaMarket?.address === data.address) { marketLogo = null; drawArenaScoreboard(); } };
   logo.src = data.iconUrl;
 }
 function selectMarket(address: string) {
@@ -510,10 +511,21 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     const change = arenaMarket.change24h;
     ctx.textAlign = 'left'; ctx.fillStyle = '#a9c5e8'; ctx.font = '700 18px system-ui';
     ctx.fillText(`${arenaMarket.name.toUpperCase()}  ·  ${arenaMarket.symbol}`, 30, 76);
+    // Always render a visible MONTRA mark. Remote token artwork can fail to load
+    // (or be blocked by CORS), which previously left the arena display looking blank.
+    ctx.save();
+    ctx.fillStyle = '#f2f5f7';
+    ctx.beginPath(); ctx.roundRect(676, 49, 62, 62, 13); ctx.fill();
     if (marketLogo?.complete && marketLogo.naturalWidth > 0) {
-      ctx.save(); ctx.beginPath(); ctx.roundRect(682, 53, 54, 54, 12); ctx.clip();
-      ctx.drawImage(marketLogo, 682, 53, 54, 54); ctx.restore();
+      ctx.beginPath(); ctx.roundRect(680, 53, 54, 54, 10); ctx.clip();
+      ctx.drawImage(marketLogo, 680, 53, 54, 54);
+    } else {
+      ctx.fillStyle = '#101116';
+      ctx.font = '900 36px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('M', 707, 79);
+      ctx.textBaseline = 'alphabetic';
     }
+    ctx.restore();
     ctx.shadowColor = change !== null && change >= 0 ? '#46f2ad' : '#ff6685';
     ctx.shadowBlur = 4; ctx.fillStyle = '#ffffff'; ctx.font = '900 58px system-ui';
     ctx.fillText(formatMarketUsd(arenaMarket.priceUsd), 28, 143);
