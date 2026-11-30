@@ -46,7 +46,7 @@ npm run preview
 4. Match flow, winner screen, and restart
 5. Local bots and improved character animation
 6. Online multiplayer
-7. Optional Base Sepolia wallet/cosmetic experiments
+7. Optional Elysium Mainnet wallet/cosmetic experiments
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
@@ -68,7 +68,7 @@ Alternatively, deploy from a computer with `npx wrangler login` followed by `npx
 
 Cloudflare Pages continues to host the game frontend. The Worker is a separate service. The first multiplayer phase synchronizes player presence, movement, direction, and kick animation; authoritative hit detection, matchmaking, and persistence are subsequent phases.
 
-## Privy authentication and EVM wallets
+## Privy authentication and Elysium EVM wallets
 
 KICKERS uses Privy for player sign-in and EVM wallet onboarding.
 
@@ -76,7 +76,7 @@ KICKERS uses Privy for player sign-in and EVM wallet onboarding.
 - X/Twitter is the social login method.
 - Privy creates an embedded Ethereum wallet automatically for users who log in without an existing wallet.
 - Players can also connect an external EVM wallet, such as MetaMask.
-- Base Mainnet (chain ID `8453`) is configured as the default and supported network.
+- Elysium Mainnet (chain ID `1339`) is the target network. RPC: `https://rpc.elysiumchain.tech`; explorer: `https://explorer.elysiumchain.tech`.
 - The player's X username (when available) or wallet-shortened identity is shown above their fighter and shared with other clients in the room.
 
 In the Privy Dashboard, ensure X/Twitter login is enabled and the allowed origin includes:
