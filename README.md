@@ -50,7 +50,7 @@ npm run preview
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
-KICKERS tracks the MONTRA token on Kinetiq Elysium Mainnet (chain ID `99901`). The selected token page is [Kinetiq MONTRA](https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327). The in-game market panel fetches pools from DexScreener's public token-pairs API (`https://api.dexscreener.com/token-pairs/v1/elysium/{token}`) and refreshes every 30 seconds while the page is visible. It selects the pool with the highest reported USD liquidity and displays price, 24-hour change, market cap/FDV, liquidity, and volume from DexScreener fields. Missing values remain unavailable rather than being fabricated; the selected pair's DexScreener page is the external market link.
+KICKERS tracks the MONTRA token on Kinetiq Elysium Mainnet (chain ID `99901`). The in-game Live Feed fetches pools from DexScreener's public APIs. It discovers Elysium tokens from latest token profiles, latest/top boosts, and DexScreener search results, then ranks up to 10 discovered tokens by 24-hour volume (liquidity is the tie-breaker). The feed refreshes every 60 seconds; the selected token market refreshes every 30 seconds. Token price, 24-hour change, market cap/FDV, liquidity, and volume come from DexScreener. Missing values are not fabricated. This is the top 10 among tokens discovered and indexed by DexScreener, not a guaranteed exhaustive ranking of every token on Elysium, because DexScreener does not publish a chain-wide token leaderboard endpoint.
 
 
 
