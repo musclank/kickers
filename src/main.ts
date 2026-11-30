@@ -516,106 +516,26 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'ELYSIUM NETWORK  ·  LIVE TOKENS' : 'RETRYING AUTOMATICALLY', 384, 183);
+    ctx.fillText(marketLoading ? 'ELYSIUM NETWORK  ·  LIVE TOKENS' : 'ELYSIUM CHAIN 1339', 384, 183);
   }
   if (message !== 'CONNECTING TO ELYSIUM MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
   }
   scoreboardTexture.needsUpdate = true;
 }
-async function refreshArenaMarket() {
-  // Do not query DexScreener's "elysium" slug here: it currently refers to a
-  // different Elysium network (chain 99901), not this site's chain 1339.
-  // Wait for verified Elysium 1339 token contracts and a matching indexer.
-  if (!ELYSIUM_MARKET_INDEXER_READY || MARKET_TOKEN_ADDRESSES.length === 0) {
-    marketLoading = false;
-    marketError = true;
-    arenaMarket = null;
-    scoreboardMessage = 'ELYSIUM MARKET INDEXER NOT CONFIGURED';
-    updateMarketZoom();
-    drawArenaScoreboard(scoreboardMessage);
-    return;
-  }
-  const controller = new AbortController();
-  const timeout = window.setTimeout(() => controller.abort(), 12000);
-  try {
-    const addresses = MARKET_TOKEN_ADDRESSES.join(',');
-    const response = await fetch(`https://api.dexscreener.com/tokens/v1/elysium/${addresses}`, {
-      headers: { accept: 'application/json' },
-      cache: 'no-store',
-      signal: controller.signal
-    });
-    if (!response.ok) throw new Error(`DexScreener API ${response.status}`);
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload)) throw new Error('Unexpected DexScreener response');
-    type DexPair = {
-      chainId?: string; dexId?: string; url?: string; baseToken?: { address?: string; name?: string; symbol?: string };
-      quoteToken?: { address?: string; name?: string; symbol?: string }; priceUsd?: string; priceNative?: string;
-      priceChange?: { h24?: number }; marketCap?: number; fdv?: number; liquidity?: { usd?: number };
-      volume?: { h24?: number }; info?: { imageUrl?: string };
-    };
-    const pairs = payload as DexPair[];
-    for (const address of MARKET_TOKEN_ADDRESSES) {
-      const matching = pairs.flatMap(pair => {
-        if (pair.chainId?.toLowerCase() !== 'elysium') return [];
-        const baseMatch = pair.baseToken?.address?.toLowerCase() === address.toLowerCase();
-        const quoteMatch = pair.quoteToken?.address?.toLowerCase() === address.toLowerCase();
-        if (!baseMatch && !quoteMatch) return [];
-        const basePrice = Number(pair.priceUsd);
-        const nativePrice = Number(pair.priceNative);
-        const priceUsd = baseMatch ? basePrice : (basePrice > 0 && nativePrice > 0 ? basePrice / nativePrice : 0);
-        if (!Number.isFinite(priceUsd) || priceUsd <= 0) return [];
-        const token = baseMatch ? pair.baseToken : pair.quoteToken;
-        return [{
-          pair, token, priceUsd, isBaseToken: baseMatch,
-          liquidityUsd: Number(pair.liquidity?.usd) || 0
-        }];
-      }).sort((a, b) => b.liquidityUsd - a.liquidityUsd);
-      const best = matching[0];
-      if (!best) {
-        console.warn('KICKERS market: no priced Elysium pair found for', address);
-        continue;
-      }
-      const { pair, token, priceUsd, isBaseToken } = best;
-      arenaMarkets.set(address, {
-        address,
-        iconUrl: pair.info?.imageUrl || null,
-        symbol: token?.symbol || 'TOKEN',
-        name: token?.name || 'Elysium token',
-        priceUsd,
-        // DexScreener price-change and market-cap fields describe baseToken.
-        change24h: isBaseToken && Number.isFinite(pair.priceChange?.h24) ? pair.priceChange!.h24! : null,
-        marketCap: isBaseToken ? (pair.marketCap ?? pair.fdv ?? null) : null,
-        liquidity: pair.liquidity?.usd ?? null,
-        volume24h: pair.volume?.h24 ?? null,
-        dexId: pair.dexId || 'DEX',
-        pairUrl: pair.url || `https://dexscreener.com/elysium/${address}`,
-        updatedAt: Date.now()
-      });
-    }
-  } catch (error) {
-    console.warn('KICKERS token market refresh failed:', error);
-  } finally {
-    window.clearTimeout(timeout);
-    marketLoading = false;
-    marketError = MARKET_TOKEN_ADDRESSES.every(address => !arenaMarkets.has(address));
-    arenaMarket = arenaMarkets.get(selectedMarketAddress) || null;
-    if (!arenaMarket) {
-      const firstAvailable = MARKET_TOKEN_ADDRESSES.find(address => arenaMarkets.has(address));
-      if (firstAvailable) {
-        selectedMarketAddress = firstAvailable;
-        arenaMarket = arenaMarkets.get(firstAvailable) || null;
-      }
-    }
-    loadMarketLogo(arenaMarket);
-    renderMarketTokenList();
-    updateMarketZoom();
-    drawArenaScoreboard();
-  }
+function refreshArenaMarket() {
+  // The old Base token contracts have been removed. DexScreener's "elysium"
+  // market slug points to a different chain (99901), not Vulcan Forged Elysium
+  // (1339). Keep this panel on the correct explorer until a 1339 market source
+  // and verified Elysium token contracts are configured.
+  marketLoading = false;
+  marketError = true;
+  arenaMarket = null;
+  scoreboardMessage = 'ELYSIUM 1339 MARKET FEED PENDING';
+  updateMarketZoom();
+  drawArenaScoreboard(scoreboardMessage);
 }
-// Start live market polling after the refresh function is defined.
 void refreshArenaMarket();
-window.setInterval(() => { void refreshArenaMarket(); }, 30000);
 
 const scoreboard = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 2.4), new THREE.MeshBasicMaterial({ map: scoreboardTexture, side: THREE.DoubleSide }));
 scoreboard.position.set(0, 5.4, -12.8); scoreboard.rotation.x = -0.08; scene.add(scoreboard);
