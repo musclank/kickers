@@ -50,7 +50,7 @@ npm run preview
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
-KICKERS tracks the MONTRA token on Kinetiq Elysium Mainnet (chain ID `99901`). The selected token/market source is the [Kinetiq MONTRA token page](https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327). The page provides live token information in its explorer UI. The in-game panel currently links to this source; it does not yet fetch live price/chart values because a documented public market-data API endpoint has not been configured.
+KICKERS tracks the MONTRA token on Kinetiq Elysium Mainnet (chain ID `99901`). The selected token page is [Kinetiq MONTRA](https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327). The in-game market panel fetches token card data from Montra's documented public, keyless API (`https://api.montraxyz.com/api/tokens/{token}`) and refreshes every 30 seconds while the page is visible. Price, market cap, 24-hour volume, and available liquidity are displayed from API fields; if a value is not provided by the indexer, the UI leaves it unavailable rather than fabricating it. The Kinetiq token page remains the external market link.
 
 
 
