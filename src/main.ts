@@ -525,10 +525,9 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   scoreboardTexture.needsUpdate = true;
 }
 function refreshArenaMarket() {
-  // Previous-network token contracts have been removed. DexScreener's "elysium"
-  // market slug points to a different chain (99901), not Vulcan Forged Elysium
-  // (1339). Keep this panel on the correct explorer until a 1339 market source
-  // and verified Elysium token contracts are configured.
+  // Kinetiq's token page is the selected source for MONTRA on Elysium (99901).
+  // It displays live metrics, but there is no documented public market JSON API
+  // configured here, so avoid inventing or caching stale values in the game.
   marketLoading = false;
   marketError = true;
   arenaMarket = null;
