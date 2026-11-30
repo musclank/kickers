@@ -747,11 +747,11 @@ drawArenaScoreboard();
 let scoreboardRefresh = 0;
 // Grid removed for a clean white arena floor.
 
-// Elysium logo floor decal: a solid blue raised tile guarantees visibility,
-// while the custom Elysium wordmark SVG supplies the brand symbol.
+// MONTRA floor decal: keep the raised arena tile and load the official
+// MONTRA token logo from DexScreener's metadata for the verified token address.
 const baseTile = new THREE.Mesh(
   new THREE.BoxGeometry(3.9, 0.035, 3.9),
-  new THREE.MeshBasicMaterial({ color: 0x6247ff })
+  new THREE.MeshBasicMaterial({ color: 0x171c2d })
 );
 baseTile.position.set(0, -0.065, 0);
 baseTile.renderOrder = 20;
@@ -778,27 +778,50 @@ trophy.visible = false;
 scene.add(trophy);
 
 const baseTextureLoader = new THREE.TextureLoader();
-baseTextureLoader.load(
-  '/elysium-mark.svg',
-  (texture) => {
-    texture.colorSpace = THREE.SRGBColorSpace;
-    const mark = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.9, 0.945),
-      new THREE.MeshBasicMaterial({
-        map: texture,
-        transparent: true,
-        depthWrite: false,
-        side: THREE.DoubleSide
-      })
+void (async () => {
+  try {
+    const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${MARKET_TOKEN_ADDRESS}`, { cache: 'no-store' });
+    if (!response.ok) throw new Error(`DexScreener HTTP ${response.status}`);
+    const pairs = await response.json() as Array<Record<string, unknown>>;
+    const tokenAddress = MARKET_TOKEN_ADDRESS.toLowerCase();
+    const matchingPairs = (Array.isArray(pairs) ? pairs : []).filter(pair => {
+      const base = pair.baseToken && typeof pair.baseToken === 'object' ? String((pair.baseToken as Record<string, unknown>).address || '').toLowerCase() : '';
+      const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? String((pair.quoteToken as Record<string, unknown>).address || '').toLowerCase() : '';
+      return base === tokenAddress || quote === tokenAddress;
+    });
+    matchingPairs.sort((a, b) =>
+      (marketNumber((b.liquidity as Record<string, unknown> | null)?.usd) ?? 0) -
+      (marketNumber((a.liquidity as Record<string, unknown> | null)?.usd) ?? 0)
     );
-    mark.rotation.x = -Math.PI / 2;
-    mark.position.set(0, -0.045, 0);
-    mark.renderOrder = 21;
-    scene.add(mark);
-  },
-  undefined,
-  (error) => console.error('Elysium floor mark failed to load:', error)
-);
+    const logoUrl = matchingPairs[0]?.info && typeof matchingPairs[0].info === 'object'
+      ? (matchingPairs[0].info as Record<string, unknown>).imageUrl
+      : null;
+    if (typeof logoUrl !== 'string' || !logoUrl) throw new Error('Official MONTRA logo not found in token metadata');
+    baseTextureLoader.load(
+      logoUrl,
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        const mark = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.55, 2.55),
+          new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          })
+        );
+        mark.rotation.x = -Math.PI / 2;
+        mark.position.set(0, -0.045, 0);
+        mark.renderOrder = 21;
+        scene.add(mark);
+      },
+      undefined,
+      (error) => console.error('MONTRA floor logo failed to load:', error)
+    );
+  } catch (error) {
+    console.error('MONTRA floor logo metadata failed:', error);
+  }
+})();
 
 function material(color: string) { return new THREE.MeshStandardMaterial({ color, roughness: 0.56, metalness: 0.12 }); }
 function addMesh(parent: THREE.Group, geometry: THREE.BufferGeometry, color: string, x: number, y: number, z: number) {
