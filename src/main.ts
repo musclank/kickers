@@ -347,7 +347,6 @@ scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 // Base-chain contracts were removed. Add verified Elysium Chain (1339) contracts here
 // after a market-data provider that indexes this exact network is configured.
 const MARKET_TOKEN_ADDRESSES: string[] = [];
-const ELYSIUM_MARKET_INDEXER_READY = false;
 const MARKET_TOKEN_ADDRESS = MARKET_TOKEN_ADDRESSES[0];
 type ArenaMarketData = {
   address: string; symbol: string; name: string; iconUrl: string | null; priceUsd: number; change24h: number | null;
@@ -433,7 +432,7 @@ function selectMarket(address: string) {
   drawArenaScoreboard();
 }
 function updateMarketZoom() {
-  marketZoomButton.textContent = marketLoading ? 'LIVE TOKENS  ·  LOADING' : 'LIVE TOKENS  ·  ' + arenaMarkets.size + '/' + MARKET_TOKEN_ADDRESSES.length;
+  marketZoomButton.textContent = marketLoading ? 'ELYSIUM TOKENS  ·  LOADING' : MARKET_TOKEN_ADDRESSES.length === 0 ? 'ELYSIUM TOKENS  ·  PENDING' : 'ELYSIUM TOKENS  ·  ' + arenaMarkets.size + '/' + MARKET_TOKEN_ADDRESSES.length;
   if (!arenaMarket) {
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent =
       MARKET_TOKEN_ADDRESSES.length ? 'MARKET DATA UNAVAILABLE' : 'ELYSIUM TOKEN CONTRACTS NOT CONFIGURED';
@@ -483,7 +482,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, 768, 256);
   ctx.strokeStyle = '#55e6e0'; ctx.lineWidth = 7; ctx.strokeRect(7, 7, 754, 242);
   ctx.textAlign = 'left'; ctx.shadowColor = '#42e8ff'; ctx.shadowBlur = 3;
-  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('CLANKER // LIVE MARKET', 28, 43);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('ELYSIUM // LIVE MARKET', 28, 43);
   ctx.shadowBlur = 0; ctx.textAlign = 'right'; ctx.fillStyle = '#63f0d2'; ctx.font = '800 17px system-ui';
   ctx.fillText(marketLoading ? 'CONNECTING' : marketError ? 'LIVE FEED DELAYED' : 'LIVE DATA', 738, 41);
   if (arenaMarket) {
