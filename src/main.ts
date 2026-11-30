@@ -408,7 +408,7 @@ function renderMarketTokenList() {
     const identity = document.createElement('span');
     identity.className = 'market-token-option-identity';
     const name = document.createElement('strong'); name.textContent = data ? data.symbol : marketLoading ? 'LOADING' : 'NO MARKET DATA';
-    const shortAddress = document.createElement('small'); shortAddress.textContent = address === OFFICIAL_KICK_TOKEN_ADDRESS ? 'OFFICIAL KICKERS TOKEN · ' + address.slice(0, 8) + '…' + address.slice(-6) : address.slice(0, 8) + '…' + address.slice(-6);
+    const shortAddress = document.createElement('small'); shortAddress.textContent = 'BASE TOKEN';
     identity.append(name, shortAddress);
     const quote = document.createElement('span'); quote.className = 'market-token-option-quote';
     quote.textContent = data ? formatMarketUsd(data.priceUsd) : '—';
