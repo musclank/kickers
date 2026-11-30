@@ -1351,3 +1351,25 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 @media(prefers-reduced-motion:reduce) {
   .spect-bars i { animation:none; }
 }
+
+
+.start-social-link {
+  display:flex;align-items:center;gap:11px;
+  width:max-content;max-width:100%;
+  margin:0 0 30px;padding:12px 17px;
+  border:1px solid #ffffff24;border-radius:999px;
+  color:#eae7ed;text-decoration:none;background:#ffffff05;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.start-social-link:hover {
+  background:#ffffff0c;border-color:#ffffff55;transform:translateY(-1px);
+}
+.start-social-link svg { width:18px;height:18px;fill:currentColor;flex:none; }
+.start-social-link span { color:#a6a2af;font-size:10px;letter-spacing:.08em; }
+.start-social-link strong { color:#f5f2ed;font-size:12px;font-weight:650; }
+.start-social-link .start-social-arrow { margin-left:8px;color:#c9a4f0;font-size:16px;letter-spacing:0; }
+@media(max-width:520px) {
+  .start-social-link { gap:8px;padding:10px 13px; }
+  .start-social-link span { font-size:9px; }
+  .start-social-link strong { font-size:11px; }
+}
