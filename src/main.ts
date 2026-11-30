@@ -344,7 +344,7 @@ scoreboardTexture.magFilter = THREE.LinearFilter;
 scoreboardTexture.minFilter = THREE.LinearMipmapLinearFilter;
 scoreboardTexture.generateMipmaps = true;
 scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-// Base-chain contracts were removed. Add verified Elysium Chain (1339) contracts here
+// Previous-network contracts were removed. Add verified Elysium Chain (1339) contracts here
 // after a market-data provider that indexes this exact network is configured.
 const MARKET_TOKEN_ADDRESSES: string[] = [];
 const MARKET_TOKEN_ADDRESS = MARKET_TOKEN_ADDRESSES[0];
@@ -523,7 +523,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   scoreboardTexture.needsUpdate = true;
 }
 function refreshArenaMarket() {
-  // The old Base token contracts have been removed. DexScreener's "elysium"
+  // Previous-network token contracts have been removed. DexScreener's "elysium"
   // market slug points to a different chain (99901), not Vulcan Forged Elysium
   // (1339). Keep this panel on the correct explorer until a 1339 market source
   // and verified Elysium token contracts are configured.
