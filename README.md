@@ -50,7 +50,7 @@ npm run preview
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
-The token market panel is currently waiting for verified Elysium Chain (1339) token contracts and a matching market-data indexer. Base-chain token addresses were removed to avoid displaying data from the wrong network. The Elysium market slug on some third-party trackers may refer to a different chain.
+The token market panel is currently waiting for verified Elysium Chain (1339) token contracts and a matching market-data indexer. Previous-network token addresses were removed to avoid displaying data from the wrong network. The Elysium market slug on some third-party trackers may refer to a different chain.
 
 
 
