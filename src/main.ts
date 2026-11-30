@@ -346,7 +346,9 @@ scoreboardTexture.generateMipmaps = true;
 scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 // Previous-network contracts were removed. Add verified Elysium Chain (1339) contracts here
 // after a market-data provider that indexes this exact network is configured.
-const MARKET_TOKEN_ADDRESSES: string[] = [];
+const MARKET_TOKEN_ADDRESSES: string[] = [
+  '0x063f7cc5339f92a5fd7baf3d22233044fda1f327'
+];
 const MARKET_TOKEN_ADDRESS = MARKET_TOKEN_ADDRESSES[0];
 type ArenaMarketData = {
   address: string; symbol: string; name: string; iconUrl: string | null; priceUsd: number; change24h: number | null;
