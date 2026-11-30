@@ -362,7 +362,7 @@ let arenaMarket: ArenaMarketData | null = null;
 let selectedMarketAddress = MARKET_TOKEN_ADDRESS;
 let marketLoading = true;
 let marketError = false;
-let scoreboardMessage = 'CONNECTING TO BASE MARKET';
+let scoreboardMessage = 'CONNECTING TO ELYSIUM MARKET';
 let marketLogo: HTMLImageElement | null = null;
 const marketZoomButton = document.createElement('button');
 marketZoomButton.id = 'market-zoom-toggle'; marketZoomButton.type = 'button';
@@ -373,11 +373,11 @@ const marketZoomPanel = document.createElement('section');
 marketZoomPanel.id = 'market-zoom-panel'; marketZoomPanel.className = 'market-zoom-panel';
 marketZoomPanel.hidden = true;
 marketZoomPanel.setAttribute('role', 'dialog'); marketZoomPanel.setAttribute('aria-modal', 'true');
-marketZoomPanel.setAttribute('aria-label', 'Live Base token market');
+marketZoomPanel.setAttribute('aria-label', 'Live Elysium token market');
 marketZoomPanel.innerHTML = `
   <div class="market-zoom-card">
     <button class="market-zoom-close" type="button" aria-label="Close live market">CLOSE</button>
-    <div class="market-zoom-heading"><span>BASE NETWORK · LIVE MARKET</span><strong>SELECT A TOKEN </strong></div>
+    <div class="market-zoom-heading"><span>ELYSIUM NETWORK · LIVE MARKET</span><strong>SELECT A TOKEN </strong></div>
     <div class="market-token-list" role="list" aria-label="Tracked tokens"></div>
     <div class="market-zoom-brand"><img class="market-zoom-icon" alt="Token logo"><div><span>SELECTED TOKEN</span><h2 class="market-zoom-name">TOKEN MARKET</h2><code class="market-zoom-address"></code></div></div>
     <div class="market-zoom-price"><strong class="market-zoom-price-value">—</strong><span class="market-zoom-change">WAITING FOR DATA</span></div>
@@ -386,7 +386,7 @@ marketZoomPanel.innerHTML = `
       <div><span>LIQUIDITY</span><strong class="market-zoom-liquidity">—</strong></div>
       <div><span>24H VOLUME</span><strong class="market-zoom-volume">—</strong></div>
     </div>
-    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://dexscreener.com/base" target="_blank" rel="noopener noreferrer">OPEN DEXSCREENER</a></div>
+    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://dexscreener.com/elysium" target="_blank" rel="noopener noreferrer">OPEN DEXSCREENER</a></div>
   </div>`;
 document.getElementById('app')?.append(marketZoomPanel);
 const marketZoomImage = marketZoomPanel.querySelector<HTMLImageElement>('.market-zoom-icon')!;
@@ -408,7 +408,7 @@ function renderMarketTokenList() {
     const identity = document.createElement('span');
     identity.className = 'market-token-option-identity';
     const name = document.createElement('strong'); name.textContent = data ? data.symbol : marketLoading ? 'LOADING' : 'NO MARKET DATA';
-    const shortAddress = document.createElement('small'); shortAddress.textContent = 'BASE TOKEN';
+    const shortAddress = document.createElement('small'); shortAddress.textContent = 'ELYSIUM TOKEN';
     identity.append(name, shortAddress);
     const quote = document.createElement('span'); quote.className = 'market-token-option-quote';
     quote.textContent = data ? formatMarketUsd(data.priceUsd) : '—';
@@ -513,21 +513,21 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'BASE NETWORK  ·  CLANKER' : 'RETRYING AUTOMATICALLY', 384, 183);
+    ctx.fillText(marketLoading ? 'ELYSIUM NETWORK  ·  LIVE TOKENS' : 'RETRYING AUTOMATICALLY', 384, 183);
   }
-  if (message !== 'CONNECTING TO BASE MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
+  if (message !== 'CONNECTING TO ELYSIUM MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
   }
   scoreboardTexture.needsUpdate = true;
 }
 async function refreshArenaMarket() {
-  // Fetch all tracked Base tokens in one request. This avoids five independent
+  // Fetch all tracked Elysium tokens in one request. This avoids five independent
   // requests and keeps market loading independent from optional logo metadata.
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
     const addresses = MARKET_TOKEN_ADDRESSES.join(',');
-    const response = await fetch(`https://api.dexscreener.com/tokens/v1/base/${addresses}`, {
+    const response = await fetch(`https://api.dexscreener.com/tokens/v1/elysium/${addresses}`, {
       headers: { accept: 'application/json' },
       cache: 'no-store',
       signal: controller.signal
@@ -544,7 +544,7 @@ async function refreshArenaMarket() {
     const pairs = payload as DexPair[];
     for (const address of MARKET_TOKEN_ADDRESSES) {
       const matching = pairs.flatMap(pair => {
-        if (pair.chainId?.toLowerCase() !== 'base') return [];
+        if (pair.chainId?.toLowerCase() !== 'elysium') return [];
         const baseMatch = pair.baseToken?.address?.toLowerCase() === address.toLowerCase();
         const quoteMatch = pair.quoteToken?.address?.toLowerCase() === address.toLowerCase();
         if (!baseMatch && !quoteMatch) return [];
@@ -560,7 +560,7 @@ async function refreshArenaMarket() {
       }).sort((a, b) => b.liquidityUsd - a.liquidityUsd);
       const best = matching[0];
       if (!best) {
-        console.warn('KICKERS market: no priced Base pair found for', address);
+        console.warn('KICKERS market: no priced Elysium pair found for', address);
         continue;
       }
       const { pair, token, priceUsd, isBaseToken } = best;
@@ -568,7 +568,7 @@ async function refreshArenaMarket() {
         address,
         iconUrl: pair.info?.imageUrl || null,
         symbol: token?.symbol || 'TOKEN',
-        name: token?.name || 'Base token',
+        name: token?.name || 'Elysium token',
         priceUsd,
         // DexScreener price-change and market-cap fields describe baseToken.
         change24h: isBaseToken && Number.isFinite(pair.priceChange?.h24) ? pair.priceChange!.h24! : null,
@@ -576,7 +576,7 @@ async function refreshArenaMarket() {
         liquidity: pair.liquidity?.usd ?? null,
         volume24h: pair.volume?.h24 ?? null,
         dexId: pair.dexId || 'DEX',
-        pairUrl: pair.url || `https://dexscreener.com/base/${address}`,
+        pairUrl: pair.url || `https://dexscreener.com/elysium/${address}`,
         updatedAt: Date.now()
       });
     }
@@ -610,11 +610,11 @@ drawArenaScoreboard();
 let scoreboardRefresh = 0;
 // Grid removed for a clean white arena floor.
 
-// Base logo floor decal: a solid blue raised tile guarantees visibility,
-// while the official white Basemark SVG supplies the brand symbol.
+// Elysium logo floor decal: a solid blue raised tile guarantees visibility,
+// while the custom Elysium wordmark SVG supplies the brand symbol.
 const baseTile = new THREE.Mesh(
   new THREE.BoxGeometry(3.9, 0.035, 3.9),
-  new THREE.MeshBasicMaterial({ color: 0x0052ff })
+  new THREE.MeshBasicMaterial({ color: 0x6247ff })
 );
 baseTile.position.set(0, -0.065, 0);
 baseTile.renderOrder = 20;
@@ -642,7 +642,7 @@ scene.add(trophy);
 
 const baseTextureLoader = new THREE.TextureLoader();
 baseTextureLoader.load(
-  '/base-basemark-white.svg',
+  '/elysium-mark.svg',
   (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
     const mark = new THREE.Mesh(
@@ -660,7 +660,7 @@ baseTextureLoader.load(
     scene.add(mark);
   },
   undefined,
-  (error) => console.error('Base floor mark failed to load:', error)
+  (error) => console.error('Elysium floor mark failed to load:', error)
 );
 
 function material(color: string) { return new THREE.MeshStandardMaterial({ color, roughness: 0.56, metalness: 0.12 }); }
