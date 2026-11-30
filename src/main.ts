@@ -344,8 +344,8 @@ scoreboardTexture.magFilter = THREE.LinearFilter;
 scoreboardTexture.minFilter = THREE.LinearMipmapLinearFilter;
 scoreboardTexture.generateMipmaps = true;
 scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-// Previous-network contracts were removed. Add verified Elysium Chain (1339) contracts here
-// after a market-data provider that indexes this exact network is configured.
+// KICKERS tracks the MONTRA token on Kinetiq Elysium (chain ID 99901).
+// Kinetiq's token page is the authoritative market/explorer source for this contract.
 const MARKET_TOKEN_ADDRESSES: string[] = [
   '0x063f7cc5339f92a5fd7baf3d22233044fda1f327'
 ];
@@ -384,7 +384,7 @@ marketZoomPanel.innerHTML = `
       <div><span>LIQUIDITY</span><strong class="market-zoom-liquidity">—</strong></div>
       <div><span>24H VOLUME</span><strong class="market-zoom-volume">—</strong></div>
     </div>
-    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://elysiumscan.vulcanforged.com" target="_blank" rel="noopener noreferrer">OPEN ELYSIUM EXPLORER</a></div>
+    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327" target="_blank" rel="noopener noreferrer">OPEN KINETIQ TOKEN PAGE</a></div>
   </div>`;
 document.getElementById('app')?.append(marketZoomPanel);
 const marketZoomImage = marketZoomPanel.querySelector<HTMLImageElement>('.market-zoom-icon')!;
@@ -437,12 +437,12 @@ function updateMarketZoom() {
   marketZoomButton.textContent = marketLoading ? 'ELYSIUM TOKENS  ·  LOADING' : MARKET_TOKEN_ADDRESSES.length === 0 ? 'ELYSIUM TOKENS  ·  PENDING' : 'ELYSIUM TOKENS  ·  ' + arenaMarkets.size + '/' + MARKET_TOKEN_ADDRESSES.length;
   if (!arenaMarket) {
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent =
-      MARKET_TOKEN_ADDRESSES.length ? 'MARKET DATA UNAVAILABLE' : 'ELYSIUM TOKEN CONTRACTS NOT CONFIGURED';
+      MARKET_TOKEN_ADDRESSES.length ? 'MARKET DATA UNAVAILABLE' : 'ELYSIUM TOKEN PAGE';
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-address')!.textContent = '';
     marketZoomImage.hidden = true;
     const marketLink = marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!;
-    marketLink.href = 'https://elysiumscan.vulcanforged.com';
-    marketLink.textContent = 'OPEN ELYSIUM EXPLORER';
+    marketLink.href = 'https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
+    marketLink.textContent = 'OPEN KINETIQ TOKEN PAGE';
     return;
   }
   marketZoomImage.src = arenaMarket.iconUrl || '';
@@ -484,7 +484,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, 768, 256);
   ctx.strokeStyle = '#55e6e0'; ctx.lineWidth = 7; ctx.strokeRect(7, 7, 754, 242);
   ctx.textAlign = 'left'; ctx.shadowColor = '#42e8ff'; ctx.shadowBlur = 3;
-  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('ELYSIUM // LIVE MARKET', 28, 43);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('KINETIQ ELYSIUM // MONTRA', 28, 43);
   ctx.shadowBlur = 0; ctx.textAlign = 'right'; ctx.fillStyle = '#63f0d2'; ctx.font = '800 17px system-ui';
   ctx.fillText(marketLoading ? 'CONNECTING' : marketError ? 'LIVE FEED DELAYED' : 'LIVE DATA', 738, 41);
   if (arenaMarket) {
@@ -517,7 +517,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'ELYSIUM NETWORK  ·  LIVE TOKENS' : 'ELYSIUM CHAIN 1339', 384, 183);
+    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'CHAIN 99901  ·  OPEN KINETIQ TOKEN PAGE', 384, 183);
   }
   if (message !== 'CONNECTING TO ELYSIUM MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
@@ -532,7 +532,7 @@ function refreshArenaMarket() {
   marketLoading = false;
   marketError = true;
   arenaMarket = null;
-  scoreboardMessage = 'ELYSIUM 1339 MARKET FEED PENDING';
+  scoreboardMessage = 'KINETIQ MONTRA MARKET SOURCE';
   updateMarketZoom();
   drawArenaScoreboard(scoreboardMessage);
 }
