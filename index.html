@@ -276,45 +276,67 @@
         const fmtUsd = (value) => {
           const n = Number(value);
           if (!Number.isFinite(n) || n < 0) return '—';
-          if (n >= 1) return n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
-          if (n > 0) return '
-</html> + n.toLocaleString('en-US',{maximumFractionDigits:8});
-          return '$0.00';
+          if (n === 0) return '$0.00';
+          return '$' + n.toLocaleString('en-US', { maximumSignificantDigits: 7 });
         };
         const fmtCompact = (value) => {
           const n = Number(value);
-          return Number.isFinite(n) && n >= 0 ? '
-</html> + Intl.NumberFormat('en-US',{notation:'compact',maximumFractionDigits:2}).format(n) : '—';
+          return Number.isFinite(n) && n >= 0
+            ? '$' + Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n)
+            : '—';
         };
-        const set = (id,value) => { const node=el(id); if(node) node.textContent=value; };
+        const set = (id, value) => {
+          const node = el(id);
+          if (node) node.textContent = value;
+        };
         async function loadMarket() {
           try {
-            status.textContent='UPDATING';
-            const response=await fetch('https://api.dexscreener.com/latest/dex/tokens/'+ca,{cache:'no-store'});
-            if(!response.ok) throw new Error('API response '+response.status);
-            const data=await response.json();
-            const pairs=Array.isArray(data.pairs)?data.pairs.filter(p=>p&&p.baseToken&&p.baseToken.address&&p.baseToken.address.toLowerCase()===ca.toLowerCase()):[];
-            if(!pairs.length) {
-              status.textContent='NO MARKET PAIR';
-              set('token-live-price','—');set('token-live-change','—');set('token-live-mcap','—');set('token-live-liquidity','—');set('token-live-volume','—');set('token-live-txns','—');
+            status.textContent = 'UPDATING';
+            const response = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + ca, { cache: 'no-store' });
+            if (!response.ok) throw new Error('API response ' + response.status);
+            const data = await response.json();
+            const pairs = Array.isArray(data.pairs)
+              ? data.pairs.filter(p => {
+                  const base = p && p.baseToken && p.baseToken.address;
+                  const quote = p && p.quoteToken && p.quoteToken.address;
+                  return (base && base.toLowerCase() === ca.toLowerCase()) ||
+                    (quote && quote.toLowerCase() === ca.toLowerCase());
+                })
+              : [];
+            if (!pairs.length) {
+              status.textContent = 'NO MARKET PAIR';
+              set('token-live-price', '—');
+              set('token-live-change', '—');
+              set('token-live-mcap', '—');
+              set('token-live-liquidity', '—');
+              set('token-live-volume', '—');
+              set('token-live-txns', '—');
               return;
             }
-            pairs.sort((a,b)=>(Number(b.liquidity&&b.liquidity.usd)||0)-(Number(a.liquidity&&a.liquidity.usd)||0));
-            const p=pairs[0], change=Number(p.priceChange&&p.priceChange.h24);
-            set('token-live-price',fmtUsd(p.priceUsd));
-            set('token-live-change',Number.isFinite(change)?(change>0?'+':'')+change.toFixed(2)+'%':'—');
-            el('token-live-change').classList.toggle('is-negative',Number.isFinite(change)&&change<0);
-            el('token-live-change').classList.toggle('is-positive',Number.isFinite(change)&&change>=0);
-            set('token-live-mcap',fmtCompact(p.marketCap||p.fdv));
-            set('token-live-liquidity',fmtCompact(p.liquidity&&p.liquidity.usd));
-            set('token-live-volume',fmtCompact(p.volume&&p.volume.h24));
-            const buys=Number(p.txns&&p.txns.h24&&p.txns.h24.buys)||0, sells=Number(p.txns&&p.txns.h24&&p.txns.h24.sells)||0;
-            set('token-live-txns',(buys+sells).toLocaleString('en-US'));
-            const link=el('token-live-link');
-            if(p.url) link.href=p.url;
-            status.textContent='LIVE';
-          } catch(error) {
-            status.textContent='DATA UNAVAILABLE';
+            pairs.sort((a, b) => (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0));
+            const p = pairs[0];
+            const isBaseToken = p.baseToken.address.toLowerCase() === ca.toLowerCase();
+            const basePriceUsd = Number(p.priceUsd);
+            const basePriceNative = Number(p.priceNative);
+            const tokenPriceUsd = isBaseToken
+              ? basePriceUsd
+              : (Number.isFinite(basePriceNative) && basePriceNative > 0 ? basePriceUsd / basePriceNative : NaN);
+            const change = Number(p.priceChange && p.priceChange.h24);
+            set('token-live-price', fmtUsd(tokenPriceUsd));
+            set('token-live-change', Number.isFinite(change) ? (change > 0 ? '+' : '') + change.toFixed(2) + '%' : '—');
+            el('token-live-change').classList.toggle('is-negative', Number.isFinite(change) && change < 0);
+            el('token-live-change').classList.toggle('is-positive', Number.isFinite(change) && change >= 0);
+            set('token-live-mcap', isBaseToken ? fmtCompact(p.marketCap || p.fdv) : '—');
+            set('token-live-liquidity', fmtCompact(p.liquidity && p.liquidity.usd));
+            set('token-live-volume', fmtCompact(p.volume && p.volume.h24));
+            const buys = Number(p.txns && p.txns.h24 && p.txns.h24.buys) || 0;
+            const sells = Number(p.txns && p.txns.h24 && p.txns.h24.sells) || 0;
+            set('token-live-txns', (buys + sells).toLocaleString('en-US'));
+            const link = el('token-live-link');
+            if (p.url && link) link.href = p.url;
+            status.textContent = Number.isFinite(tokenPriceUsd) && tokenPriceUsd > 0 ? 'LIVE' : 'PAIR FOUND · PRICE PENDING';
+          } catch (error) {
+            status.textContent = 'DATA UNAVAILABLE';
           }
         }
         loadMarket();
