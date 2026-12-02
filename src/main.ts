@@ -245,6 +245,108 @@ floor.position.y = -0.45; floor.receiveShadow = true; scene.add(floor);
 const rim = new THREE.Mesh(new THREE.TorusGeometry(9, 0.22, 12, 80), new THREE.MeshStandardMaterial({ color: 0xffc857, metalness: 0.35, roughness: 0.45 }));
 rim.rotation.x = Math.PI / 2; rim.position.y = -0.05; scene.add(rim);
 
+// Arena upgrade: layered titanium deck, segmented armor, and compact energy pylons.
+// Instanced geometry keeps the added detail inexpensive on Android and desktop.
+const arenaTrimMaterial = new THREE.MeshStandardMaterial({
+  color: 0x8fa7c8, metalness: 0.82, roughness: 0.24
+});
+const arenaNeonMaterial = new THREE.MeshStandardMaterial({
+  color: 0x35dff1, emissive: 0x0b9cb7, emissiveIntensity: 0.72,
+  metalness: 0.42, roughness: 0.28
+});
+const arenaGoldMaterial = new THREE.MeshStandardMaterial({
+  color: 0xf5bb55, emissive: 0x8b4d12, emissiveIntensity: 0.34,
+  metalness: 0.76, roughness: 0.3
+});
+const innerEnergyRing = new THREE.Mesh(new THREE.TorusGeometry(7.18, 0.055, 8, 96), arenaNeonMaterial);
+innerEnergyRing.rotation.x = Math.PI / 2;
+innerEnergyRing.position.y = -0.025;
+scene.add(innerEnergyRing);
+const outerArmorRing = new THREE.Mesh(new THREE.TorusGeometry(8.48, 0.09, 10, 96), arenaTrimMaterial);
+outerArmorRing.rotation.x = Math.PI / 2;
+outerArmorRing.position.y = 0.02;
+scene.add(outerArmorRing);
+const outerEnergyRing = new THREE.Mesh(new THREE.TorusGeometry(8.72, 0.035, 8, 96), arenaNeonMaterial);
+outerEnergyRing.rotation.x = Math.PI / 2;
+outerEnergyRing.position.y = 0.12;
+scene.add(outerEnergyRing);
+
+// 24 radial armor tiles, drawn as one instanced mesh rather than 24 separate objects.
+const armorTileGeometry = new THREE.BoxGeometry(1.55, 0.17, 0.68);
+const armorTiles = new THREE.InstancedMesh(armorTileGeometry, arenaTrimMaterial, 24);
+const armorDummy = new THREE.Object3D();
+for (let i = 0; i < 24; i++) {
+  const angle = (i / 24) * Math.PI * 2;
+  armorDummy.position.set(Math.sin(angle) * 7.82, -0.015, Math.cos(angle) * 7.82);
+  armorDummy.rotation.set(0, angle, 0);
+  armorDummy.scale.set(0.88 + (i % 3) * 0.08, 1, 1);
+  armorDummy.updateMatrix();
+  armorTiles.setMatrixAt(i, armorDummy.matrix);
+  armorTiles.setColorAt(i, new THREE.Color(i % 4 === 0 ? 0x647f9e : 0x9aabc1));
+}
+armorTiles.instanceMatrix.needsUpdate = true;
+if (armorTiles.instanceColor) armorTiles.instanceColor.needsUpdate = true;
+armorTiles.castShadow = true;
+armorTiles.receiveShadow = true;
+scene.add(armorTiles);
+
+// Eight perimeter pylons make the platform edge readable without blocking fighters.
+const pylonCount = 8;
+const pylonBody = new THREE.InstancedMesh(
+  new THREE.CylinderGeometry(0.22, 0.31, 1.32, 8),
+  arenaTrimMaterial, pylonCount
+);
+const pylonBeaconMaterial = new THREE.MeshStandardMaterial({
+  color: 0x8dfaff, emissive: 0x24d9ee, emissiveIntensity: 0.9,
+  metalness: 0.25, roughness: 0.22
+});
+const pylonBeacons = new THREE.InstancedMesh(
+  new THREE.SphereGeometry(0.16, 8, 6), pylonBeaconMaterial, pylonCount
+);
+const pylonLightStrips = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.075, 0.78, 0.075), arenaNeonMaterial, pylonCount
+);
+for (let i = 0; i < pylonCount; i++) {
+  const angle = (i / pylonCount) * Math.PI * 2;
+  const x = Math.sin(angle) * 8.56;
+  const z = Math.cos(angle) * 8.56;
+  armorDummy.position.set(x, 0.42, z);
+  armorDummy.rotation.set(0, angle, 0);
+  armorDummy.scale.set(1, 1, 1);
+  armorDummy.updateMatrix();
+  pylonBody.setMatrixAt(i, armorDummy.matrix);
+  armorDummy.position.set(x, 1.16, z);
+  armorDummy.updateMatrix();
+  pylonBeacons.setMatrixAt(i, armorDummy.matrix);
+  armorDummy.position.set(x, 0.45, z);
+  armorDummy.updateMatrix();
+  pylonLightStrips.setMatrixAt(i, armorDummy.matrix);
+}
+pylonBody.instanceMatrix.needsUpdate = true;
+pylonBeacons.instanceMatrix.needsUpdate = true;
+pylonLightStrips.instanceMatrix.needsUpdate = true;
+pylonBody.castShadow = true;
+scene.add(pylonBody, pylonBeacons, pylonLightStrips);
+
+// Small amber service markers add visual rhythm around the MONTRA center decal.
+const deckMarkerMaterial = new THREE.MeshStandardMaterial({
+  color: 0xffd078, emissive: 0x8b4c13, emissiveIntensity: 0.48,
+  metalness: 0.55, roughness: 0.32
+});
+const deckMarkers = new THREE.InstancedMesh(
+  new THREE.BoxGeometry(0.24, 0.045, 0.12), deckMarkerMaterial, 16
+);
+for (let i = 0; i < 16; i++) {
+  const angle = (i / 16) * Math.PI * 2;
+  armorDummy.position.set(Math.sin(angle) * 6.52, -0.035, Math.cos(angle) * 6.52);
+  armorDummy.rotation.set(0, angle, 0);
+  armorDummy.scale.set(1, 1, 1);
+  armorDummy.updateMatrix();
+  deckMarkers.setMatrixAt(i, armorDummy.matrix);
+}
+deckMarkers.instanceMatrix.needsUpdate = true;
+scene.add(deckMarkers);
+
 // Compact spectator stands surrounding the arena. Instanced meshes keep the crowd
 // lightweight on mobile while giving the stadium a lively, cheering atmosphere.
 const crowdStandMaterial = new THREE.MeshStandardMaterial({
