@@ -1830,3 +1830,96 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 .official-social-featured .official-social-copy>span{color:#aab7cc!important;font-size:10px!important;overflow-wrap:anywhere!important}
 .official-social-featured .official-social-arrow{margin-left:auto!important;color:#8ce9dc!important;font-size:17px!important;flex:0 0 auto!important}
 @media(max-width:540px){.official-social-featured{margin:10px auto 14px!important;padding:11px!important}.official-social-featured .official-social-heading{align-items:flex-start!important;flex-direction:column!important;gap:5px!important}.official-social-featured .official-social-grid{grid-template-columns:1fr!important;gap:7px!important}.official-social-featured .official-social-card{padding:9px!important}.official-social-featured .official-social-avatar{width:34px!important;height:34px!important;flex-basis:34px!important}}
+
+
+/* Fighter roster cleanup: consistent card grid, vertical labels, balanced selection. */
+.fighter-select .fighter-roster{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+  max-width:1080px!important;
+  margin:0 auto!important;
+  align-items:stretch!important;
+}
+.fighter-select .fighter-card{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:10px!important;
+  min-width:0!important;
+  min-height:148px!important;
+  padding:16px 10px!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:16px!important;
+  background:rgba(255,255,255,.025)!important;
+  color:#edf3ff!important;
+  text-align:center!important;
+}
+.fighter-select .fighter-card.selected{
+  border-color:rgba(101,231,217,.82)!important;
+  background:linear-gradient(150deg,rgba(101,231,217,.14),rgba(101,231,217,.045))!important;
+  color:#f1fffc!important;
+  box-shadow:inset 0 0 0 1px rgba(101,231,217,.16),0 8px 22px rgba(0,0,0,.12)!important;
+}
+.fighter-select .fighter-avatar{
+  width:64px!important;
+  height:64px!important;
+  flex:0 0 64px!important;
+  border-radius:18px!important;
+}
+.fighter-select .fighter-card strong{
+  display:block!important;
+  max-width:100%!important;
+  overflow:visible!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  letter-spacing:.09em!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.fighter-select .fighter-card small{
+  display:block!important;
+  max-width:100%!important;
+  color:#a6b4ce!important;
+  font-size:9px!important;
+  line-height:1.35!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+}
+.fighter-select .fighter-card.selected .fighter-avatar{
+  border-color:rgba(101,231,217,.75)!important;
+  box-shadow:0 0 0 3px rgba(101,231,217,.12),0 6px 16px rgba(0,0,0,.24)!important;
+}
+.fighter-select .fighter-select-heading{
+  align-items:center!important;
+  margin-bottom:16px!important;
+}
+.fighter-select .fighter-select-heading strong{
+  font-size:clamp(10px,1.1vw,13px)!important;
+  letter-spacing:.12em!important;
+}
+.fighter-select .fighter-select-heading span{
+  font-size:clamp(10px,1.1vw,13px)!important;
+  letter-spacing:.1em!important;
+}
+@media(max-width:900px){
+  .fighter-select .fighter-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+  .fighter-select .fighter-card{min-height:136px!important;padding:13px 8px!important}
+  .fighter-select .fighter-avatar{width:58px!important;height:58px!important;flex-basis:58px!important}
+}
+@media(max-width:520px){
+  .fighter-select .fighter-roster{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .fighter-select .fighter-card{min-height:118px!important;padding:11px 5px!important;border-radius:13px!important;gap:8px!important}
+  .fighter-select .fighter-avatar{width:48px!important;height:48px!important;flex-basis:48px!important;border-radius:14px!important}
+  .fighter-select .fighter-card strong{font-size:10px!important;letter-spacing:.06em!important}
+  .fighter-select .fighter-card small{font-size:8px!important}
+  .fighter-select .fighter-select-heading{gap:8px!important;margin-bottom:12px!important}
+}
+@media(max-width:350px){
+  .fighter-select .fighter-roster{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .fighter-select .fighter-card{min-height:112px!important}
+}
