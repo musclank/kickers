@@ -412,7 +412,76 @@
   
     <script>
       (() => {
-        const countdown = document.querySelector('[data-treasure-countdown]');
+        
+    <script>
+      (() => {
+        const tokenAddress = '0x7aa65f981c53ea095617468a789a5c502da5e2e5';
+        const body = document.getElementById('token-holders-body');
+        const status = document.getElementById('token-holders-status');
+        const updated = document.getElementById('token-holders-updated');
+        if (!body || !status) return;
+        const shorten = (value) => value.length > 18 ? value.slice(0, 8) + '…' + value.slice(-6) : value;
+        const formatBalance = (value) => {
+          if (value === null || value === undefined || value === '') return '—';
+          const n = Number(value);
+          if (!Number.isFinite(n)) return String(value);
+          if (Math.abs(n) >= 1e9) return n.toLocaleString('en-US', { maximumFractionDigits: 2, notation: 'compact' });
+          return n.toLocaleString('en-US', { maximumFractionDigits: 5 });
+        };
+        const formatShare = (value) => {
+          if (value === null || value === undefined || value === '') return '—';
+          let n = Number(value);
+          if (!Number.isFinite(n)) return String(value);
+          if (n > 0 && n <= 1) n *= 100;
+          return n.toFixed(2) + '%';
+        };
+        function emptyRow(message) {
+          body.replaceChildren();
+          const row = document.createElement('tr');
+          const cell = document.createElement('td');
+          cell.colSpan = 4; cell.className = 'token-holders-empty'; cell.textContent = message;
+          row.append(cell); body.append(row);
+        }
+        async function loadTokenHolders() {
+          try {
+            status.textContent = 'UPDATING';
+            const response = await fetch('https://styxn.fun/api/tokens/' + encodeURIComponent(tokenAddress) + '/holders?limit=10', { cache: 'no-store' });
+            if (!response.ok) throw new Error('Holder API ' + response.status);
+            const payload = await response.json();
+            const rows = Array.isArray(payload) ? payload : (payload.holders || payload.items || payload.results || (payload.data && (payload.data.holders || payload.data.items || payload.data.results)) || []);
+            if (!Array.isArray(rows) || !rows.length) {
+              status.textContent = 'NO HOLDER DATA';
+              emptyRow('No holder records returned by the Elysium indexer.');
+              return;
+            }
+            body.replaceChildren();
+            rows.slice(0, 10).forEach((holder, index) => {
+              const address = String(holder.address || holder.wallet || holder.holder || holder.owner || holder.account || '');
+              const balance = holder.balance ?? holder.amount ?? holder.tokenAmount ?? holder.quantity ?? holder.value;
+              const share = holder.percentage ?? holder.percent ?? holder.share ?? holder.supplyShare;
+              const tr = document.createElement('tr');
+              const rank = document.createElement('td'); rank.textContent = String(index + 1);
+              const wallet = document.createElement('td'); const addressText = document.createElement('span');
+              addressText.className = 'token-holder-address'; addressText.textContent = address ? shorten(address) : 'ADDRESS N/A';
+              if (address) addressText.title = address;
+              wallet.append(addressText);
+              const amount = document.createElement('td'); amount.textContent = formatBalance(balance);
+              const pct = document.createElement('td'); pct.textContent = formatShare(share);
+              tr.append(rank, wallet, amount, pct); body.append(tr);
+            });
+            status.textContent = 'LIVE HOLDERS';
+            if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' · REFRESH 60S';
+          } catch (error) {
+            status.textContent = 'DATA UNAVAILABLE';
+            emptyRow('Holder data could not be loaded from the indexer.');
+          }
+        }
+        loadTokenHolders();
+        window.setInterval(loadTokenHolders, 60000);
+      })();
+    </script>
+
+const countdown = document.querySelector('[data-treasure-countdown]');
         const status = document.querySelector('[data-treasure-status]');
         if (!countdown || !status) return;
         const unlockAt = new Date(countdown.dataset.unlock).getTime();
