@@ -1723,3 +1723,7 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 @media(max-width:600px){.kick-duel{margin:17px 0 20px;border-radius:14px}.kick-duel-top,.kick-duel-bottom{padding:11px 13px;font-size:8px}.kick-duel-stage{height:220px}.duel-fighter{bottom:20%;transform:scale(.78);transform-origin:bottom center}.duel-fighter-left{left:calc(50% - 145px)}.duel-fighter-right{right:calc(50% - 145px);transform:scaleX(-1) scale(.78);transform-origin:bottom center}.duel-impact{top:42%;font-size:35px}}
 @media(max-width:360px){.kick-duel-stage{height:195px}.duel-fighter{transform:scale(.65);transform-origin:bottom center}.duel-fighter-left{left:calc(50% - 126px)}.duel-fighter-right{right:calc(50% - 126px);transform:scaleX(-1) scale(.65);transform-origin:bottom center}}
 @media(prefers-reduced-motion:reduce){.kick-duel *{animation:none!important}.duel-fighter-left .duel-leg-kick{transform:rotate(-42deg)}.duel-fighter-right .duel-leg-kick{transform:rotate(-42deg)}.duel-impact{opacity:.7;transform:translate(-50%,-50%) scale(.7)}}
+
+/* Official X profile avatars for network cards */
+.official-social-avatar{display:block;object-fit:cover;width:46px;height:46px;flex:0 0 46px;border-radius:13px;border:1px solid #ffffff28;background:#171927;box-shadow:0 5px 18px #0003}
+@media(max-width:600px){.official-social-avatar{width:42px;height:42px;flex-basis:42px;border-radius:11px}}
