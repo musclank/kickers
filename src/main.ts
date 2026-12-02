@@ -2357,6 +2357,10 @@ function animate() {
   requestAnimationFrame(animate);
   const delta = Math.min(clock.getDelta(), 0.04);
   crowdAnimationTime += delta;
+  const arenaPulse = 0.72 + Math.sin(crowdAnimationTime * 2.15) * 0.2;
+  arenaNeonMaterial.emissiveIntensity = arenaPulse;
+  pylonBeaconMaterial.emissiveIntensity = 0.72 + Math.sin(crowdAnimationTime * 3.1) * 0.3;
+  deckMarkerMaterial.emissiveIntensity = 0.34 + Math.sin(crowdAnimationTime * 1.7 + 1.2) * 0.18;
   crowdCheer = Math.max(0, crowdCheer - delta * 0.48);
   const cheerPulse = 1 + crowdCheer * 0.9;
   const bodyMatrix = new THREE.Matrix4();
