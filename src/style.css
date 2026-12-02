@@ -1784,3 +1784,33 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 .official-social-arrow{margin-left:auto;color:#8ce9dc;font-size:18px;flex:0 0 auto}
 @media(max-width:520px){.official-social-section{margin-top:16px;padding:14px;border-radius:16px}.official-social-heading{align-items:flex-start;flex-direction:column;gap:5px}.official-social-grid{grid-template-columns:1fr;gap:8px}.official-social-card{padding:11px}.official-social-avatar{width:38px;height:38px;flex-basis:38px}}
 @media(prefers-reduced-motion:reduce){.official-social-card{transition:none}.official-social-card:hover{transform:none}}
+
+
+/* Homepage robot treasure drop with live unlock countdown */
+.robot-treasure{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:clamp(18px,4vw,42px);width:100%;margin:22px 0 18px;padding:clamp(18px,3.5vw,34px);box-sizing:border-box;overflow:hidden;border:1px solid rgba(241,190,85,.28);border-radius:22px;background:radial-gradient(ellipse at 18% 48%,rgba(241,173,61,.13),transparent 38%),linear-gradient(135deg,#1b1a25 0%,#101522 55%,#0b111d 100%);box-shadow:0 20px 50px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,238,183,.08)}
+.robot-treasure::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgba(255,221,143,.035) 50%,transparent 70%)}
+.robot-treasure-art{position:relative;display:grid;place-items:center;min-width:0;min-height:250px;border-radius:16px;background:radial-gradient(ellipse at 50% 65%,rgba(240,175,69,.14),transparent 58%)}
+.treasure-robot{position:relative;z-index:2;width:min(100%,240px);height:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.34));animation:treasure-bob 3.4s ease-in-out infinite}
+.treasure-glow{position:absolute;bottom:24px;width:55%;height:24px;border-radius:50%;background:#e9ad4c38;filter:blur(16px)}
+.treasure-spark{position:absolute;z-index:3;color:#ffe8a1;text-shadow:0 0 15px #ffc65e;font-size:24px;animation:treasure-sparkle 2.2s ease-in-out infinite}
+.treasure-spark-one{top:18%;left:16%}.treasure-spark-two{right:15%;top:29%;animation-delay:1s;font-size:18px}
+.robot-treasure-copy{position:relative;z-index:2;min-width:0}
+.robot-treasure-eyebrow{display:flex;align-items:center;gap:8px;color:#dcb66d;font-size:9px;font-weight:900;letter-spacing:.16em}
+.robot-treasure-eyebrow i{width:6px;height:6px;border-radius:50%;background:#f0bc59;box-shadow:0 0 10px #f0bc59;animation:treasure-pulse 1.6s ease-in-out infinite}
+.robot-treasure-copy h2{margin:14px 0 10px;color:#f5f1e8;font-size:clamp(27px,4.6vw,48px);font-weight:950;letter-spacing:-.055em;line-height:.98}
+.robot-treasure-copy h2 em{color:#f0bd60;font-style:normal;text-shadow:0 0 25px #e5a84220}
+.robot-treasure-copy p{max-width:440px;margin:0 0 18px;color:#aeb7c8;font-size:12px;line-height:1.65}
+.treasure-countdown{display:flex;align-items:center;gap:clamp(5px,1.2vw,12px);max-width:460px}
+.treasure-countdown>div:not(.treasure-open-label){display:grid;justify-items:center;gap:6px;flex:1;min-width:0;padding:11px 7px;border:1px solid rgba(240,189,96,.19);border-radius:10px;background:rgba(255,218,142,.045)}
+.treasure-countdown>div strong{color:#fff0c5;font:900 clamp(20px,3.5vw,32px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.treasure-countdown>div span{color:#8f98aa;font:800 7px/1 system-ui,sans-serif;letter-spacing:.13em}
+.treasure-countdown>b{color:#b78c4b;font-size:16px}
+.treasure-lock-status{display:block;margin-top:13px;color:#a98c5a;font-size:8px;font-weight:900;letter-spacing:.14em}
+.treasure-countdown.is-unlocked{justify-content:flex-start}
+.treasure-open-label{width:100%;padding:15px 18px;border:1px solid #f0bd60;border-radius:11px;background:linear-gradient(110deg,#f0bd6024,#f0bd6008);color:#ffe7a4;font-size:12px;font-weight:950;letter-spacing:.12em;text-align:center}
+.robot-treasure:has(.is-unlocked){border-color:#f0bd6070}
+@keyframes treasure-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+@keyframes treasure-sparkle{0%,100%{opacity:.45;transform:scale(.8) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(14deg)}}
+@keyframes treasure-pulse{50%{opacity:.45;box-shadow:0 0 3px #f0bc59}}
+@media(max-width:620px){.robot-treasure{grid-template-columns:minmax(0,1fr);gap:4px;margin:16px 0;padding:17px;border-radius:17px}.robot-treasure-art{min-height:175px}.treasure-robot{width:175px}.treasure-glow{bottom:13px}.treasure-spark-one{left:22%;top:14%}.treasure-spark-two{right:21%;top:23%}.robot-treasure-copy h2{font-size:34px;margin-top:12px}.robot-treasure-copy p{font-size:11px;margin-bottom:14px}.treasure-countdown>div:not(.treasure-open-label){padding:10px 4px}.treasure-countdown>div strong{font-size:clamp(18px,6vw,25px)}.treasure-countdown>div span{font-size:6px}}
+@media(prefers-reduced-motion:reduce){.treasure-robot,.treasure-spark,.robot-treasure-eyebrow i{animation:none!important}}
