@@ -149,6 +149,10 @@
               <article class="home-fighter-tile home-fighter-shadow"><span class="home-fighter-number">F-03</span><span class="home-fighter-mark" aria-hidden="true">S</span><div><h3>SHADOW</h3><p>Fast, agile combat style</p></div><span class="home-fighter-tag">AGILITY</span></article>
               <article class="home-fighter-tile home-fighter-titan"><span class="home-fighter-number">F-04</span><span class="home-fighter-mark" aria-hidden="true">T</span><div><h3>TITAN</h3><p>Heavy defensive fighter</p></div><span class="home-fighter-tag">DEFENSE</span></article>
             </div>
+            <div class="home-fighter-actions">
+              <button type="button" class="home-fighter-cta home-fighter-cta-primary" data-home-action="start">START GAME <span aria-hidden="true">↗</span></button>
+              <button type="button" class="home-fighter-cta" data-home-action="customize">CUSTOMIZE FIGHTER <span aria-hidden="true">↗</span></button>
+            </div>
           </section>
           <section class="home-community-section" aria-label="Community leaderboard and development roadmap">
             <article class="home-leaderboard-panel">
@@ -285,6 +289,17 @@
     
       
 </main>
+    <script>
+      (() => {
+        document.querySelectorAll('[data-home-action]').forEach((button) => {
+          button.addEventListener('click', () => {
+            const action = button.getAttribute('data-home-action');
+            const target = document.getElementById(action === 'customize' ? 'start-customize' : 'start-game');
+            if (target) target.click();
+          });
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.ts"></script>
     <script type="module" src="/src/creator2.ts"></script>
   
