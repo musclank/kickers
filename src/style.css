@@ -1426,3 +1426,57 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 .token-contract-value{color:#c9a4f0;font-size:clamp(16px,4vw,20px);font-weight:900;letter-spacing:.12em}
 .token-contract-note{color:#969db1;font-size:10px;line-height:1.5}
 @media(max-width:520px){.token-contract-card{margin-top:12px;padding:12px 14px}.token-contract-note{font-size:9px}}
+
+/* Refined official contract card layout */
+.token-contract-card{
+  box-sizing:border-box;
+  width:min(100%,460px);
+  gap:10px;
+  margin:18px auto 0;
+  padding:16px 18px;
+  border:1px solid #c9a4f055;
+  border-radius:16px;
+  background:linear-gradient(145deg,#1b1729f2 0%,#111827f2 100%);
+  box-shadow:0 10px 28px #0003,inset 0 1px 0 #ffffff08;
+}
+.token-contract-label{display:block;font-size:10px;letter-spacing:.17em;color:#b7afc7}
+.token-contract-address-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+}
+.token-contract-value{
+  display:block;
+  min-width:0;
+  color:#d7b8ff;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:clamp(10px,2.7vw,13px);
+  line-height:1.55;
+  letter-spacing:.015em;
+  overflow-wrap:anywhere;
+  word-break:break-all;
+}
+.token-contract-copy{
+  min-height:34px;
+  padding:0 12px;
+  border:1px solid #c9a4f077;
+  border-radius:9px;
+  background:#c9a4f018;
+  color:#e1caff;
+  font:800 10px/1 system-ui,sans-serif;
+  letter-spacing:.08em;
+  cursor:pointer;
+  white-space:nowrap;
+}
+.token-contract-copy:hover{background:#c9a4f02e;border-color:#d9baff}
+.token-contract-copy:focus-visible{outline:2px solid #d9baff;outline-offset:3px}
+.token-contract-note{display:block;font-size:11px;line-height:1.45;color:#9fa6b8}
+@media(max-width:520px){
+  .token-contract-card{width:100%;margin-top:14px;padding:13px 14px;gap:9px;border-radius:13px}
+  .token-contract-address-row{gap:7px}
+  .token-contract-value{font-size:10px;letter-spacing:0}
+  .token-contract-copy{min-height:32px;padding:0 9px;font-size:9px}
+  .token-contract-note{font-size:10px}
+}
