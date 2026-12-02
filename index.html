@@ -435,9 +435,8 @@
         };
         const formatShare = (value) => {
           if (value === null || value === undefined || value === '') return '—';
-          let n = Number(value);
+          const n = Number(value);
           if (!Number.isFinite(n)) return String(value);
-          if (n > 0 && n <= 1) n *= 100;
           return n.toFixed(2) + '%';
         };
         function emptyRow(message) {
@@ -453,7 +452,7 @@
             const response = await fetch('https://api.montraxyz.com/api/tokens/' + encodeURIComponent(tokenAddress) + '/holders?limit=10', { cache: 'no-store' });
             if (!response.ok) throw new Error('Holder API ' + response.status);
             const payload = await response.json();
-            const rows = Array.isArray(payload) ? payload : (payload.holders || payload.items || payload.results || (payload.data && (payload.data.holders || payload.data.items || payload.data.results)) || []);
+            const rows = Array.isArray(payload) ? payload : (payload.holders || payload.items || payload.results || (Array.isArray(payload.data) ? payload.data : (payload.data && (payload.data.holders || payload.data.items || payload.data.results))) || []);
             if (!Array.isArray(rows) || !rows.length) {
               status.textContent = 'NO HOLDER DATA';
               emptyRow('No holder records returned by the Elysium indexer.');
@@ -461,8 +460,8 @@
             }
             body.replaceChildren();
             rows.slice(0, 10).forEach((holder, index) => {
-              const address = String(holder.address || holder.wallet || holder.holder || holder.owner || holder.account || '');
-              const balance = holder.balance ?? holder.amount ?? holder.tokenAmount ?? holder.quantity ?? holder.value;
+              const address = String(holder.address || holder.wallet || holder.holder || holder.owner || holder.account || holder.holderAddress || holder.walletAddress || '');
+              const balance = holder.balance ?? holder.amount ?? holder.tokenAmount ?? holder.quantity ?? holder.value ?? holder.rawBalance ?? holder.tokenBalance;
               const share = holder.pct ?? holder.percentage ?? holder.percent ?? holder.share ?? holder.supplyShare;
               const tr = document.createElement('tr');
               const rank = document.createElement('td'); rank.textContent = String(index + 1);
@@ -486,7 +485,7 @@
       })();
     </script>
 
-const countdown = document.querySelector('[data-treasure-countdown]');
+<script>\n      (() => {\n        const countdown = document.querySelector('[data-treasure-countdown]');
         const status = document.querySelector('[data-treasure-status]');
         if (!countdown || !status) return;
         const unlockAt = new Date(countdown.dataset.unlock).getTime();
