@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1018">
+<meta name="description" content="Enter the KICKERS mechanical training gym. Move your fighter and practice precision kicks.">
+<title>KICKERS — Training Gym</title>
+<style>
+:root{color-scheme:dark;--mint:#6ff3d4;--violet:#b89aff;--ink:#080d13;--panel:#111923;--line:#ffffff18;--muted:#8d9aa8}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080d13;color:#eef5f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif}body{overflow-x:hidden}
+.gym-page{min-height:100svh;background:radial-gradient(ellipse at 50% -20%,#263a4a 0,transparent 50%),#080d13;padding:clamp(12px,2.5vw,28px)}
+.gym-shell{width:min(1220px,100%);margin:auto}
+.gym-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.gym-brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#f4f7fb;font-weight:950;letter-spacing:.13em;font-size:14px}
+.gym-brand img{width:38px;height:38px;object-fit:cover;border-radius:12px;border:1px solid #ffffff25}
+.gym-brand small{display:block;margin-top:4px;color:#8d9aa8;font-size:8px;letter-spacing:.18em}
+.gym-back{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border:1px solid #ffffff25;border-radius:11px;color:#c8d2de;text-decoration:none;font-size:10px;font-weight:850;letter-spacing:.08em;background:#ffffff06}
+.gym-heading{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:22px 0 15px}
+.gym-eyebrow{font-size:9px;letter-spacing:.2em;font-weight:900;color:var(--mint)}
+h1{font-size:clamp(30px,5vw,54px);line-height:.98;letter-spacing:-.055em;margin:9px 0 0;font-weight:850}h1 em{font-style:normal;color:#a6b5c5}
+.gym-sub{max-width:330px;color:#8e9aa8;font-size:12px;line-height:1.65;margin:0}
+.gym-layout{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:14px;align-items:stretch}
+.gym-stage{position:relative;min-width:0;overflow:hidden;border:1px solid #ffffff20;border-radius:20px;background:#101b25;box-shadow:0 22px 70px #0005,inset 0 1px 0 #ffffff0c}
+.stage-top{position:absolute;z-index:5;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+.stage-label{font-size:9px;font-weight:900;letter-spacing:.15em;color:#b6c5d1}.stage-label small{display:block;color:#758493;font-size:8px;margin-top:5px;font-weight:700}
+.stage-state{display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #6ff3d433;border-radius:8px;background:#07100ebf;color:#6ff3d4;font-size:8px;font-weight:900;letter-spacing:.12em}
+.stage-state i{width:5px;height:5px;border-radius:50%;background:#6ff3d4;box-shadow:0 0 10px #6ff3d4}
+.gym-scene{display:block;width:100%;height:auto;aspect-ratio:1.48;min-height:300px;max-height:600px}
+.scene-room{fill:#17232e}.room-back{fill:#202e3b}.room-wall{fill:#182530}.room-panel{fill:#243543;stroke:#526575;stroke-opacity:.35}.room-light{fill:#6ff3d4;opacity:.15}.room-window{fill:#0c1720;stroke:#7b8b9b;stroke-opacity:.35}.floor{fill:#111b25}.floor-grid{fill:none;stroke:#5e7788;stroke-opacity:.23;stroke-width:1}.floor-line{fill:none;stroke:#6ff3d4;stroke-opacity:.3;stroke-width:2}.gym-equipment{fill:#263744;stroke:#637786;stroke-opacity:.7;stroke-width:2}.gym-equipment-dark{fill:#101820;stroke:#516372;stroke-width:2}.equipment-accent{fill:#6ff3d4}.bag-chain{stroke:#9eacb7;stroke-width:3;stroke-dasharray:5 4}.bag-body{fill:#253745;stroke:#8ca0ad;stroke-width:2}.bag-stripe{fill:#6ff3d4;opacity:.8}
+#fighter{transform-origin:0 0;transition:filter .12s}#fighter .robot-leg,#fighter .robot-arm{transform-box:fill-box;transform-origin:top center}#fighter .kick-leg{transform-origin:top center;transition:transform .12s}#fighter.kicking .kick-leg{animation:robotKick .42s cubic-bezier(.2,.8,.2,1)}#fighter.kicking .robot-arm-front{animation:guardKick .42s ease}
+.robot-shadow{fill:#000;opacity:.28;filter:blur(5px)}.robot-metal{fill:#8797a6;stroke:#d2e0e8;stroke-width:2}.robot-dark{fill:#25323f;stroke:#7d91a1;stroke-width:2}.robot-joint{fill:#101923;stroke:#a9bac6;stroke-width:2}.robot-glow{fill:#6ff3d4;filter:drop-shadow(0 0 5px #6ff3d4)}.robot-mark{fill:#17222c;stroke:#6ff3d4;stroke-width:1.5}.robot-foot{fill:#1c2934;stroke:#a6bac8;stroke-width:2}
+.target-ring{fill:none;stroke:#6ff3d4;stroke-width:2;opacity:.6}.target-hit{fill:#6ff3d4;opacity:0}.target-hit.active{animation:targetHit .55s ease-out}
+.stage-hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);padding:8px 12px;border:1px solid #ffffff15;border-radius:9px;background:#081019c9;color:#9caab7;font-size:8px;font-weight:850;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
+.gym-sidebar{display:flex;flex-direction:column;gap:12px;min-width:0}
+.gym-panel{padding:17px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(145deg,#151f2a,#0d141c)}
+.panel-top{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#8292a0;font-size:8px;font-weight:900;letter-spacing:.16em}
+.panel-top b{color:var(--mint);font-size:8px}
+.score-number{font-size:36px;font-weight:900;letter-spacing:-.06em;margin:15px 0 4px;font-variant-numeric:tabular-nums}.score-number span{font-size:11px;color:#7f8d9a;letter-spacing:0}
+.score-caption{font-size:9px;color:#82909e;letter-spacing:.1em;font-weight:800}
+.score-progress{height:5px;margin-top:16px;border-radius:99px;background:#ffffff0d;overflow:hidden}.score-progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6ff3d4,#b89aff);border-radius:inherit;transition:width .25s}
+.target-card{display:flex;align-items:center;gap:12px;margin-top:16px;padding:11px;border:1px solid #ffffff13;border-radius:11px;background:#ffffff04}
+.target-icon{display:grid;place-items:center;width:38px;height:38px;flex:none;border-radius:10px;background:#6ff3d414;color:var(--mint);font-size:20px}
+.target-card strong{display:block;font-size:10px}.target-card small{display:block;margin-top:4px;color:#8594a2;font-size:8px}
+.gym-actions{display:grid;gap:8px;margin-top:auto}
+.gym-action{min-height:46px;border:1px solid #6ff3d44d;border-radius:11px;background:linear-gradient(120deg,#6ff3d41c,#ffffff05);color:#dffff8;font-size:10px;font-weight:950;letter-spacing:.12em;cursor:pointer;touch-action:manipulation}
+.gym-action.secondary{border-color:#ffffff1c;background:#ffffff05;color:#aab7c3}
+.gym-action:active{transform:scale(.985)}
+.gym-controls-note{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.key-note{padding:10px;border:1px solid #ffffff12;border-radius:9px;color:#8c9aa7;font-size:8px;line-height:1.5}
+.key-note b{display:block;color:#d1dce4;font-size:9px;margin-bottom:3px}
+.gym-mobile-controls{display:none;position:absolute;z-index:8;left:12px;right:12px;bottom:12px;align-items:end;justify-content:space-between;pointer-events:none}
+.joy-wrap{width:126px;height:126px;position:relative;pointer-events:auto;touch-action:none}
+.joy-base{position:absolute;inset:0;border:1px solid #ffffff2c;border-radius:50%;background:#09111cc9;box-shadow:inset 0 0 0 10px #ffffff05,0 8px 25px #0004}
+.joy-base::before,.joy-base::after{content:"";position:absolute;background:#ffffff12}.joy-base::before{left:50%;top:15%;bottom:15%;width:1px}.joy-base::after{top:50%;left:15%;right:15%;height:1px}
+.joy-knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border:1px solid #6ff3d488;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6ff3d455,#16252f);box-shadow:0 0 18px #6ff3d41f;transform:translate(0,0);pointer-events:none}
+.touch-actions{display:grid;grid-template-columns:repeat(2,64px);gap:9px;pointer-events:auto}
+.touch-action{width:64px;height:64px;border:1px solid #6ff3d455;border-radius:50%;background:#09111cdd;color:#c9fff2;font-size:9px;font-weight:950;letter-spacing:.08em;touch-action:manipulation;box-shadow:0 8px 22px #0004}
+.touch-action.primary{background:radial-gradient(circle at 30% 20%,#6ff3d433,#0b151e);border-color:#6ff3d4a0}
+.gym-footer{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#687784;font-size:8px;font-weight:800;letter-spacing:.12em}
+@keyframes robotKick{0%{transform:rotate(0)}35%{transform:rotate(-70deg)}65%{transform:rotate(-92deg)}100%{transform:rotate(0)}}@keyframes guardKick{0%,100%{transform:rotate(0)}40%,65%{transform:rotate(-22deg)}}@keyframes targetHit{0%{opacity:.95;transform:scale(.4)}100%{opacity:0;transform:scale(2.2)}}
+@media(max-width:900px){.gym-layout{grid-template-columns:minmax(0,1fr)}.gym-sidebar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.gym-actions{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.gym-controls-note{display:none}.gym-heading{align-items:flex-start;flex-direction:column;gap:8px}.gym-sub{max-width:520px}}
+@media(max-width:600px){.gym-page{padding:12px}.gym-header{margin-bottom:12px}.gym-heading{margin:18px 0 13px}.gym-layout{gap:10px}.gym-stage{border-radius:15px}.gym-scene{aspect-ratio:1.02;min-height:300px;max-height:none}.stage-top{left:11px;right:11px;top:11px}.stage-label{font-size:8px}.stage-state{font-size:7px;padding:6px 7px}.stage-hint{bottom:144px;font-size:7px}.gym-mobile-controls{display:flex}.gym-sidebar{grid-template-columns:minmax(0,1fr)}.gym-panel{padding:15px}.gym-actions{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.gym-footer{font-size:7px}.gym-sub{font-size:11px}}
+@media(max-width:380px){.joy-wrap{width:108px;height:108px}.joy-knob{width:46px;height:46px;margin:-23px}.touch-actions{grid-template-columns:repeat(2,56px);gap:7px}.touch-action{width:56px;height:56px}.stage-hint{bottom:126px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<main class="gym-page"><div class="gym-shell">
+<header class="gym-header"><a class="gym-brand" href="/" aria-label="KICKERS home"><img src="https://unavatar.io/twitter/kickerszone" alt=""><span>KICKERS<small>MECHANICAL TRAINING DIVISION</small></span></a><a class="gym-back" href="/">← BACK TO ARENA</a></header>
+<section class="gym-heading"><div><span class="gym-eyebrow">TRAINING FACILITY 01</span><h1>MECHANICAL<br><em>GYM ROOM</em></h1></div><p class="gym-sub">Move your fighter freely, line up your stance, and practice precision kicks against the training target.</p></section>
+<div class="gym-layout">
+<section class="gym-stage" aria-label="Interactive training gym">
+<div class="stage-top"><div class="stage-label">KICKERS TRAINING GYM<small>ROBOT MOVEMENT SIMULATOR</small></div><div class="stage-state"><i></i><span id="gym-state">SYSTEM ONLINE</span></div></div>
+<svg class="gym-scene" id="gym-scene" viewBox="0 0 760 515" role="img" aria-label="A mechanical fighter in a futuristic indoor gym with a kick target">
+<defs><linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#263846"/><stop offset="1" stop-color="#17232e"/></linearGradient><linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1a2834"/><stop offset="1" stop-color="#0c141d"/></linearGradient><linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d3e0e8"/><stop offset=".42" stop-color="#8294a3"/><stop offset="1" stop-color="#344452"/></linearGradient><linearGradient id="bagGrad" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#15232e"/><stop offset=".5" stop-color="#415564"/><stop offset="1" stop-color="#18232d"/></linearGradient><pattern id="wallPattern" width="68" height="68" patternUnits="userSpaceOnUse"><path d="M0 0H68V68" fill="none" stroke="#9aabb8" stroke-opacity=".08"/></pattern></defs>
+<rect width="760" height="515" fill="url(#wallGrad)"/><path class="room-back" d="M0 0H760V290L380 350 0 290Z"/><path fill="url(#wallPattern)" d="M0 0H760V290L380 350 0 290Z"/>
+<g opacity=".9"><path class="room-panel" d="M30 55H190V220L30 248Z"/><path class="room-panel" d="M212 55H350V242L212 225Z"/><path class="room-panel" d="M410 55H548V225L410 242Z"/><path class="room-panel" d="M570 55H730V248L570 220Z"/>
+<path class="room-window" d="M48 72H172V195L48 218Z"/><path class="room-window" d="M228 72H334V211L228 198Z"/><path class="room-window" d="M426 72H532V198L426 211Z"/><path class="room-window" d="M588 72H712V218L588 195Z"/>
+<path class="room-light" d="M52 76H166V82H52Z M232 76H330V82H232Z M430 76H528V82H430Z M592 76H706V82H592Z"/>
+<path d="M0 275 380 330 760 275" fill="none" stroke="#7e94a4" stroke-opacity=".2" stroke-width="3"/>
+<g class="gym-equipment"><path d="M72 244V285M112 237V290M62 247H122V258H62Z"/><path d="M645 238V282M687 245V290M634 242H700V253H634Z"/></g>
+</g>
+<path class="floor" d="M0 290 380 350 760 290V515H0Z" fill="url(#floorGrad)"/><path class="floor-grid" d="M0 326 380 382 760 326M0 366 380 416 760 366M0 412 380 456 760 412M0 466 380 497 760 466M80 302 0 515M190 320 130 515M300 338 280 515M460 338 480 515M570 320 630 515M680 302 760 515"/>
+<path class="floor-line" d="M85 337 380 385 675 337M160 400 380 436 600 400"/><ellipse cx="380" cy="436" rx="190" ry="42" fill="#6ff3d4" opacity=".035"/><ellipse cx="380" cy="436" rx="145" ry="30" fill="none" stroke="#6ff3d4" stroke-opacity=".15" stroke-width="2"/>
+<!-- gym equipment: bench and plates -->
+<g transform="translate(72 340)"><path class="gym-equipment-dark" d="M0 34H116V46H0Z"/><path class="gym-equipment" d="M15 0H103V27H15Z"/><path class="gym-equipment-dark" d="M22 46 10 84H24L36 46M90 46 102 84H88L76 46"/><path class="gym-equipment" d="M-7 8H7V58H-7Z M111 8H125V58H111Z"/></g>
+<g transform="translate(605 343)"><path class="gym-equipment-dark" d="M0 52H95V62H0Z"/><path class="gym-equipment" d="M12 18H82V50H12Z"/><path class="gym-equipment-dark" d="M20 62 10 95H24L36 62M74 62 84 95H70L58 62"/><circle cx="27" cy="31" r="17" fill="#17232e" stroke="#91a3b0" stroke-width="4"/><circle cx="67" cy="31" r="17" fill="#17232e" stroke="#91a3b0" stroke-width="4"/></g>
+<!-- hanging kick bag -->
+<g id="kick-target"><path class="bag-chain" d="M520 85V188"/><path class="bag-body" d="M493 188Q493 176 505 176H535Q547 176 547 188L542 290Q540 309 520 309Q500 309 498 290Z" fill="url(#bagGrad)"/><path class="bag-stripe" d="M499 202H541L540 211H499ZM500 275H539L539 284H500Z"/><path d="M520 188V299" stroke="#b3c2cc" stroke-opacity=".22" stroke-width="2"/><circle class="target-ring" id="target-ring" cx="520" cy="242" r="27"/><circle class="target-hit" id="target-hit" cx="520" cy="242" r="24"/><text x="520" y="247" text-anchor="middle" fill="#c7fff1" font-size="12" font-weight="900">K</text></g>
+<!-- stylized articulated mechanical fighter -->
+<g id="fighter" transform="translate(355 400)">
+<ellipse class="robot-shadow" cx="0" cy="16" rx="62" ry="19"/>
+<g class="robot-leg back-leg" transform="translate(-20 -64)"><path class="robot-dark" d="M-13 0H13L17 42 8 65H-16L-22 44Z"/><path class="robot-metal" d="M-16 8H12L10 20H-15Z"/><circle class="robot-joint" cx="0" cy="43" r="12"/><path class="robot-foot" d="M-16 60H10L25 71Q28 77 18 79H-22Q-29 76-24 69Z"/></g>
+<g class="robot-leg kick-leg" transform="translate(20 -64)"><path class="robot-dark" d="M-13 0H13L18 42 10 65H-16L-20 44Z"/><path class="robot-metal" d="M-15 8H13L10 20H-14Z"/><circle class="robot-joint" cx="0" cy="43" r="12"/><path class="robot-foot" d="M-16 60H10L25 71Q28 77 18 79H-22Q-29 76-24 69Z"/></g>
+<path class="robot-dark" d="M-34-122 -24-145 24-145 35-122 28-72 16-58H-16L-29-73Z"/><path class="robot-metal" d="M-28-121 -20-138 20-138 29-121 22-78-22-78Z"/><path class="robot-mark" d="M-17-119H17L12-89H-12Z"/><path class="robot-glow" d="M-12-109H12V-103H-12Z"/><path class="robot-dark" d="M-12-88H12L8-76H-8Z"/><path class="robot-metal" d="M-39-118 -51-106 -47-82 -32-78 -25-96Z M39-118 51-106 47-82 32-78 25-96Z"/>
+<g class="robot-arm robot-arm-back" transform="translate(-37 -117)"><path class="robot-dark" d="M-10 0H10L16 35 10 61H-10L-16 35Z"/><circle class="robot-joint" cx="0" cy="37" r="10"/><path class="robot-foot" d="M-11 57H11L15 75H-15Z"/></g>
+<g class="robot-arm robot-arm-front" transform="translate(37 -117)"><path class="robot-dark" d="M-10 0H10L16 35 10 61H-10L-16 35Z"/><circle class="robot-joint" cx="0" cy="37" r="10"/><path class="robot-foot" d="M-11 57H11L15 75H-15Z"/></g>
+<path class="robot-metal" d="M-23-153 -18-171 18-171 23-153Z"/><path class="robot-dark" d="M-31-175 -23-199H23L31-175 24-151H-24Z"/><path class="robot-metal" d="M-25-174 -19-191H19L25-174 19-158H-19Z"/><path class="robot-dark" d="M-20-174H20L17-163H-17Z"/><path class="robot-glow" d="M-17-179H17V-171H-17Z"/><path class="robot-metal" d="M-10-198V-207H10V-198Z"/><circle class="robot-glow" cx="0" cy="-210" r="4"/><path class="robot-metal" d="M-38-174 -47-188 -42-194 -29-179Z M38-174 47-188 42-194 29-179Z"/>
+</g>
+<g id="impact-sparks" opacity="0"><path d="M0-26V-8M0 8V26M-26 0H-8M8 0H26M-18-18-7-7M7 7 18 18M18-18 7-7M-7 7-18 18" stroke="#d9fff5" stroke-width="3" stroke-linecap="round"/></g>
+</svg>
+<div class="stage-hint" id="stage-hint">MOVE · POSITION · KICK THE BAG</div>
+<div class="gym-mobile-controls"><div class="joy-wrap" id="joy-wrap" aria-label="Movement joystick"><div class="joy-base"></div><div class="joy-knob" id="joy-knob"></div></div><div class="touch-actions"><button class="touch-action" id="touch-step" type="button">DASH</button><button class="touch-action primary" id="touch-kick" type="button">KICK</button></div></div>
+</section>
+<aside class="gym-sidebar">
+<section class="gym-panel"><div class="panel-top"><span>TRAINING SCORE</span><b>SESSION 01</b></div><div class="score-number"><span id="score">000</span> <span>PTS</span></div><div class="score-caption" id="score-caption">READY TO TRAIN</div><div class="score-progress"><i id="score-progress"></i></div><div class="target-card"><span class="target-icon">◎</span><div><strong>PRECISION BAG</strong><small id="hit-count">0 clean hits</small></div></div></section>
+<section class="gym-panel"><div class="panel-top"><span>CONTROL SYSTEM</span><b>MOBA STYLE</b></div><div class="gym-controls-note"><div class="key-note"><b>W A S D / ARROWS</b>Move and reposition</div><div class="key-note"><b>SPACE</b>Kick training bag</div><div class="key-note"><b>SHIFT</b>Quick dash</div><div class="key-note"><b>R</b>Reset position</div></div><p style="margin:14px 0 0;color:#8594a2;font-size:10px;line-height:1.6">Use the virtual joystick on mobile. Tap KICK when your fighter is close to the target.</p></section>
+<div class="gym-actions"><button class="gym-action" id="kick-button" type="button">⚡ PRACTICE KICK</button><button class="gym-action secondary" id="reset-button" type="button">RESET POSITION</button></div>
+</aside>
+</div>
+<footer class="gym-footer"><span>KICKERS · MECHANICAL TRAINING</span><span>OFFLINE PRACTICE · NO MATCH REQUIRED</span></footer>
+</div></main>
+<script>
+(()=>{'use strict';
+const fighter=document.getElementById('fighter'),scene=document.getElementById('gym-scene'),ring=document.getElementById('target-ring'),hitFx=document.getElementById('target-hit'),bag=document.getElementById('kick-target'),scoreEl=document.getElementById('score'),hitsEl=document.getElementById('hit-count'),stateEl=document.getElementById('gym-state'),caption=document.getElementById('score-caption'),progress=document.getElementById('score-progress'),hint=document.getElementById('stage-hint'),joyWrap=document.getElementById('joy-wrap'),joyKnob=document.getElementById('joy-knob');
+let x=355,y=400,rot=0,score=0,hits=0,kicking=false,keys=new Set(),joy={x:0,y:0},last=performance.now(),kickTimeout=0,bagHitUntil=0;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function render(){fighter.setAttribute('transform',`translate(${x} ${y}) rotate(${rot})`)}
+function reset(){x=355;y=400;rot=0;joy={x:0,y:0};joyKnob.style.transform='translate(0px,0px)';keys.clear();render();stateEl.textContent='SYSTEM ONLINE';hint.textContent='MOVE · POSITION · KICK THE BAG'}
+function kick(){if(kicking)return;kicking=true;fighter.classList.remove('kicking');void fighter.getBoundingClientRect();fighter.classList.add('kicking');stateEl.textContent='KICK IN MOTION';caption.textContent='STRIKE EXECUTED';const distance=Math.hypot(x-520,y-290);const clean=distance<155;
+if(clean){score+=100;hits++;scoreEl.textContent=String(score).padStart(3,'0');hitsEl.textContent=hits+' clean hit'+(hits===1?'':'s');progress.style.width=Math.min(100,score/10)+'%';ring.setAttribute('r','38');hitFx.classList.remove('active');void hitFx.getBoundingClientRect();hitFx.classList.add('active');bag.setAttribute('transform','rotate(-7 520 188)');bagHitUntil=performance.now()+240;stateEl.textContent='TARGET HIT';hint.textContent='CLEAN HIT +100 PTS';}
+else{caption.textContent='MOVE CLOSER TO THE BAG';hint.textContent='TOO FAR · REPOSITION AND KICK'}
+clearTimeout(kickTimeout);kickTimeout=setTimeout(()=>{kicking=false;fighter.classList.remove('kicking');stateEl.textContent='SYSTEM ONLINE';hint.textContent='MOVE · POSITION · KICK THE BAG';ring.setAttribute('r','27');bag.removeAttribute('transform')},440)}
+function tick(now){const dt=Math.min(.04,(now-last)/1000);last=now;let dx=joy.x,dy=joy.y;if(keys.has('w')||keys.has('arrowup'))dy-=1;if(keys.has('s')||keys.has('arrowdown'))dy+=1;if(keys.has('a')||keys.has('arrowleft'))dx-=1;if(keys.has('d')||keys.has('arrowright'))dx+=1;const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag}const speed=keys.has('shift')?250:155;x=clamp(x+dx*speed*dt,115,645);y=clamp(y+dy*speed*dt,320,466);if(Math.abs(dx)+Math.abs(dy)>.08)rot=clamp(dx*10,-12,12);render();if(now>bagHitUntil&&bag.hasAttribute('transform'))bag.removeAttribute('transform');requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();keys.add(k);if(k===' ')kick();if(k==='r')reset()});window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>keys.clear());
+document.getElementById('kick-button').addEventListener('click',kick);document.getElementById('touch-kick').addEventListener('click',kick);document.getElementById('reset-button').addEventListener('click',reset);document.getElementById('touch-step').addEventListener('pointerdown',e=>{keys.add('shift');e.currentTarget.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>document.getElementById('touch-step').addEventListener(ev,()=>keys.delete('shift')));
+let joyPointer=null;function joyMove(e){const r=joyWrap.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,max=r.width*.34;let dx=e.clientX-cx,dy=e.clientY-cy,m=Math.hypot(dx,dy);if(m>max){dx=dx/m*max;dy=dy/m*max}joy.x=dx/max;joy.y=dy/max;joyKnob.style.transform=`translate(${dx}px,${dy}px)`}
+joyWrap.addEventListener('pointerdown',e=>{joyPointer=e.pointerId;joyWrap.setPointerCapture(e.pointerId);joyMove(e)});joyWrap.addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e)});function joyEnd(e){if(e.pointerId!==joyPointer)return;joyPointer=null;joy={x:0,y:0};joyKnob.style.transform='translate(0px,0px)'}joyWrap.addEventListener('pointerup',joyEnd);joyWrap.addEventListener('pointercancel',joyEnd);joyWrap.addEventListener('lostpointercapture',joyEnd);
+render();
+})();
+</script>
+</body></html>
