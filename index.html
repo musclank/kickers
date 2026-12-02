@@ -424,7 +424,7 @@
         const formatBalance = (value) => {
           if (value === null || value === undefined || value === '') return '—';
           const raw = String(value);
-          if (!/^\\d+$/.test(raw)) {
+          if (!raw.split('').every(ch => ch >= '0' && ch <= '9')) {
             const n = Number(raw);
             return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 5 }) : raw;
           }
