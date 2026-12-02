@@ -98,7 +98,7 @@ const robotPalette={mint:{name:"CYBER MINT",metal:0x5f9f9b,bright:0xb5dcd9,accen
 function applyRobotPalette(id){const p=robotPalette[id]||robotPalette.mint;robot.traverse(o=>{if(!o.isMesh)return;if(!o.userData.baseMaterial){o.userData.baseMaterial=o.material;o.material=o.material.clone()}const base=o.userData.baseMaterial;if(base===metal)o.material.color.setHex(p.metal);else if(base===bright)o.material.color.setHex(p.bright);else if(base===mint)o.material.color.setHex(p.accent);else if(base===gold)o.material.color.setHex(p.trim)});document.querySelectorAll(".swatch").forEach(b=>b.classList.toggle("selected",b.dataset.palette===id));const name=document.getElementById("palette-name");if(name)name.textContent=p.name;const label=document.getElementById("customize-status");if(label)label.textContent=(document.querySelector(".robot-model.selected")?.dataset.model||"striker").toUpperCase()+" · "+p.name;}
 document.getElementById("robot-models").addEventListener("click",e=>{const b=e.target.closest("[data-model]");if(b)selectRobotModel(b.dataset.model)});
 document.getElementById("robot-palette").addEventListener("click",e=>{const b=e.target.closest("[data-palette]");if(b)applyRobotPalette(b.dataset.palette)});
-selectRobotModel("striker");applyRobotPalette("mint");
+
 
 box(torso,.92,1.12,.48,dark,0,0,0);box(torso,.78,.72,.53,metal,0,.08,.02);box(torso,.54,.22,.56,bright,0,.32,.04);box(torso,.43,.12,.58,mint,0,.32,.07);box(torso,.2,.5,.55,dark,0,-.18,.05);for(const s of [-1,1]){box(torso,.12,.42,.54,bright,s*.38,-.08,.04);cylinder(torso,.09,.09,.18,mint,s*.38,.05,.35,12)}
 // head with face visor
@@ -110,6 +110,7 @@ function makeLeg(side){const hip=new THREE.Group();hip.position.set(side*.28,-.4
 function makeArm(side){const shoulder=new THREE.Group();shoulder.position.set(side*.55,.32,0);torso.add(shoulder);sphere(shoulder,.2,bright,0,0,0);box(shoulder,.3,.48,.34,metal,0,-.25,0);box(shoulder,.32,.14,.36,mint,0,-.25,.02);const elbow=new THREE.Group();elbow.position.y=-.5;shoulder.add(elbow);sphere(elbow,.14,dark,0,0,0);cylinder(elbow,.12,.15,.38,bright,0,-.2,0,14);const hand=new THREE.Group();hand.position.set(0,-.42,.04);elbow.add(hand);box(hand,.29,.23,.3,dark,0,-.03,.03);for(let i=-1;i<=1;i++)box(hand,.07,.16,.13,bright,i*.085,-.15,.08);return{shoulder,elbow,hand}}
 const legs=[makeLeg(-1),makeLeg(1)],arms=[makeArm(-1),makeArm(1)];legs[0].hip.name="playerHipL";legs[1].hip.name="playerHipR";legs[0].knee.name="playerKneeL";legs[1].knee.name="playerKneeR";arms[0].shoulder.name="playerArmL";arms[1].shoulder.name="playerArmR";robot.position.set(-2.25,0,2.5);robot.rotation.y=Math.PI*.15;
 // A second autonomous KICKERS training unit uses the same articulated chassis.
+selectRobotModel("striker");applyRobotPalette("mint");
 const trainingBot=robot.clone(true);trainingBot.position.set(2.55,0,.45);trainingBot.rotation.y=-Math.PI*.18;scene.add(trainingBot);
 const botHipL=trainingBot.getObjectByName("playerHipL"),botHipR=trainingBot.getObjectByName("playerHipR"),botKneeL=trainingBot.getObjectByName("playerKneeL"),botKneeR=trainingBot.getObjectByName("playerKneeR"),botArmL=trainingBot.getObjectByName("playerArmL"),botArmR=trainingBot.getObjectByName("playerArmR");
 trainingBot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
