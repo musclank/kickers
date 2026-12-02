@@ -95,7 +95,21 @@
           </div>
           <button id="player-stats-button" class="start-secondary player-stats-button" type="button">PLAYER STATS</button>
           <a class="start-social-link" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="Follow KICKERS on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg><span>FOLLOW ON X</span><span class="start-social-arrow" aria-hidden="true">↗</span></a>
-          <div class="token-contract-card" aria-label="Token contract address"><span class="token-contract-label">TOKEN CONTRACT</span><strong class="token-contract-value">COMING SOON</strong><span class="token-contract-note">Official contract address will be announced here.</span></div>
+          <div class="token-contract-card" aria-label="Token contract address">
+            <span class="token-contract-label">TOKEN CONTRACT</span>
+            <form id="token-contract-form" class="token-contract-form">
+              <label class="token-contract-input-label" for="token-contract-input">CONTRACT ADDRESS</label>
+              <div class="token-contract-entry">
+                <input id="token-contract-input" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" placeholder="Paste your token CA here" aria-label="Token contract address" />
+                <button id="token-contract-save" type="submit">SAVE</button>
+              </div>
+              <div class="token-contract-result" aria-live="polite">
+                <strong id="token-contract-value">COMING SOON</strong>
+                <button id="token-contract-copy" type="button" disabled>COPY</button>
+              </div>
+            </form>
+            <span id="token-contract-note" class="token-contract-note">Paste your CA and save it on this device. Official CA can be added to the site when ready.</span>
+          </div>
           <div class="start-guide" aria-label="How to play">
             <div class="start-guide-item"><strong>MOVE</strong><span>Joystick / WASD</span></div>
             <div class="start-guide-item"><strong>KICK</strong><span>Tap KICK / Space</span></div>
@@ -208,5 +222,36 @@
 </main>
     <script type="module" src="/src/main.ts"></script>
     <script type="module" src="/src/creator2.ts"></script>
+  
+    <script>
+      (() => {
+        const form = document.getElementById('token-contract-form');
+        const input = document.getElementById('token-contract-input');
+        const value = document.getElementById('token-contract-value');
+        const copy = document.getElementById('token-contract-copy');
+        const note = document.getElementById('token-contract-note');
+        const key = 'kickers-token-ca';
+        const valid = (address) => /^0x[a-fA-F0-9]{40}$/.test(address.trim());
+        const render = (address) => {
+          const clean = address.trim();
+          value.textContent = clean || 'COMING SOON';
+          copy.disabled = !valid(clean);
+          note.textContent = clean ? 'CA saved on this device. Add it to the official site when ready.' : 'Paste your CA and save it on this device. Official CA can be added to the site when ready.';
+        };
+        try { const saved = localStorage.getItem(key); if (saved && valid(saved)) { input.value = saved; render(saved); } } catch (_) {}
+        form.addEventListener('submit', (event) => {
+          event.preventDefault();
+          const address = input.value.trim();
+          if (!valid(address)) { note.textContent = 'Enter a valid EVM address (0x + 40 hexadecimal characters).'; input.focus(); return; }
+          try { localStorage.setItem(key, address); render(address); } catch (_) { note.textContent = 'Address is valid, but this browser could not save it.'; render(address); }
+        });
+        copy.addEventListener('click', async () => {
+          const address = input.value.trim();
+          if (!valid(address)) return;
+          try { await navigator.clipboard.writeText(address); copy.textContent = 'COPIED'; setTimeout(() => copy.textContent = 'COPY', 1400); }
+          catch (_) { note.textContent = 'Copy is unavailable here. Press and hold the address to copy it.'; }
+        });
+      })();
+    </script>
   </body>
 </html>
