@@ -423,10 +423,15 @@
         const shorten = (value) => value.length > 18 ? value.slice(0, 8) + '…' + value.slice(-6) : value;
         const formatBalance = (value) => {
           if (value === null || value === undefined || value === '') return '—';
-          const n = Number(value);
-          if (!Number.isFinite(n)) return String(value);
-          if (Math.abs(n) >= 1e9) return n.toLocaleString('en-US', { maximumFractionDigits: 2, notation: 'compact' });
-          return n.toLocaleString('en-US', { maximumFractionDigits: 5 });
+          const raw = String(value);
+          if (!/^\\d+$/.test(raw)) {
+            const n = Number(raw);
+            return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 5 }) : raw;
+          }
+          const whole = raw.length > 18 ? raw.slice(0, -18) : '0';
+          const fraction = (raw.length > 18 ? raw.slice(-18) : raw.padStart(18, '0')).slice(0, 5).replace(/0+$/, '');
+          const wholeFormatted = Number(whole).toLocaleString('en-US');
+          return wholeFormatted + (fraction ? '.' + fraction : '');
         };
         const formatShare = (value) => {
           if (value === null || value === undefined || value === '') return '—';
@@ -445,7 +450,7 @@
         async function loadTokenHolders() {
           try {
             status.textContent = 'UPDATING';
-            const response = await fetch('https://styxn.fun/api/tokens/' + encodeURIComponent(tokenAddress) + '/holders?limit=10', { cache: 'no-store' });
+            const response = await fetch('https://api.montraxyz.com/api/tokens/' + encodeURIComponent(tokenAddress) + '/holders?limit=10', { cache: 'no-store' });
             if (!response.ok) throw new Error('Holder API ' + response.status);
             const payload = await response.json();
             const rows = Array.isArray(payload) ? payload : (payload.holders || payload.items || payload.results || (payload.data && (payload.data.holders || payload.data.items || payload.data.results)) || []);
@@ -458,7 +463,7 @@
             rows.slice(0, 10).forEach((holder, index) => {
               const address = String(holder.address || holder.wallet || holder.holder || holder.owner || holder.account || '');
               const balance = holder.balance ?? holder.amount ?? holder.tokenAmount ?? holder.quantity ?? holder.value;
-              const share = holder.percentage ?? holder.percent ?? holder.share ?? holder.supplyShare;
+              const share = holder.pct ?? holder.percentage ?? holder.percent ?? holder.share ?? holder.supplyShare;
               const tr = document.createElement('tr');
               const rank = document.createElement('td'); rank.textContent = String(index + 1);
               const wallet = document.createElement('td'); const addressText = document.createElement('span');
