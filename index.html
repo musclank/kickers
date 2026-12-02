@@ -485,7 +485,9 @@
       })();
     </script>
 
-<script>\n      (() => {\n        const countdown = document.querySelector('[data-treasure-countdown]');
+<script>
+      (() => {
+        const countdown = document.querySelector('[data-treasure-countdown]');
         const status = document.querySelector('[data-treasure-status]');
         if (!countdown || !status) return;
         const unlockAt = new Date(countdown.dataset.unlock).getTime();
