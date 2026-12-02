@@ -132,6 +132,42 @@
           
           
           
+          <section class="robot-treasure" id="robot-treasure" aria-label="KICKERS robot treasure countdown">
+            <div class="robot-treasure-art" aria-hidden="true">
+              <div class="treasure-spark treasure-spark-one">✦</div><div class="treasure-spark treasure-spark-two">✧</div>
+              <svg class="treasure-robot" viewBox="0 0 240 250" role="img" aria-hidden="true">
+                <defs>
+                  <linearGradient id="treasureGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a5"/><stop offset=".48" stop-color="#e6ad42"/><stop offset="1" stop-color="#8f5720"/></linearGradient>
+                  <linearGradient id="treasureSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8f3ff"/><stop offset=".45" stop-color="#71869d"/><stop offset="1" stop-color="#26364d"/></linearGradient>
+                  <linearGradient id="treasureChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8cb69"/><stop offset="1" stop-color="#a9682b"/></linearGradient>
+                </defs>
+                <ellipse cx="120" cy="226" rx="73" ry="13" fill="#000" opacity=".32"/>
+                <path d="M81 35 65 18 88 23 100 9 119 22 141 10 153 25 176 19 159 43Z" fill="url(#treasureGold)" stroke="#fff0a5" stroke-width="3"/>
+                <rect x="80" y="35" width="80" height="68" rx="23" fill="url(#treasureSteel)" stroke="#d7e6f7" stroke-width="4"/>
+                <rect x="91" y="52" width="58" height="28" rx="10" fill="#17263b" stroke="#e6ad42" stroke-width="3"/>
+                <path d="M99 65h13m16 0h13" stroke="#83fff1" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="120" cy="91" r="5" fill="#f7ca69"/>
+                <path d="M78 104 58 123 72 143 91 130M162 104l20 19-14 20-19-13" fill="none" stroke="url(#treasureSteel)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="65" y="118" width="110" height="81" rx="14" fill="url(#treasureChest)" stroke="#ffe6a1" stroke-width="4"/>
+                <path d="M65 145h110M92 118v81m56-81v81" stroke="#6d431e" stroke-width="7" opacity=".8"/>
+                <rect x="104" y="143" width="32" height="38" rx="7" fill="url(#treasureGold)" stroke="#fff0a5" stroke-width="3"/>
+                <path d="M120 151v21m-8-11h16" stroke="#75451b" stroke-width="4" stroke-linecap="round"/>
+                <path d="M89 199 80 219h27l7-20m18 0 7 20h27l-9-20" fill="url(#treasureSteel)" stroke="#d7e6f7" stroke-width="3" stroke-linejoin="round"/>
+                <rect x="77" y="217" width="34" height="10" rx="5" fill="#e6ad42"/><rect x="130" y="217" width="34" height="10" rx="5" fill="#e6ad42"/>
+                <path d="M120 35V14" stroke="#e6ad42" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="10" r="8" fill="#fff0a5" stroke="#e6ad42" stroke-width="3"/>
+              </svg>
+              <span class="treasure-glow"></span>
+            </div>
+            <div class="robot-treasure-copy">
+              <span class="robot-treasure-eyebrow"><i></i> SECRET DROP · KICKERS</span>
+              <h2>THE ROBOT<br><em>TREASURE</em></h2>
+              <p>A hidden reward is locked inside this mechanical treasure. The countdown ends next week.</p>
+              <div class="treasure-countdown" data-treasure-countdown data-unlock="2026-12-09T00:00:00+07:00" role="timer" aria-label="Time until robot treasure opens">
+                <div><strong data-unit="days">07</strong><span>DAYS</span></div><b>:</b><div><strong data-unit="hours">00</strong><span>HOURS</span></div><b>:</b><div><strong data-unit="minutes">00</strong><span>MIN</span></div><b>:</b><div><strong data-unit="seconds">00</strong><span>SEC</span></div>
+              </div>
+              <span class="treasure-lock-status" data-treasure-status>ROBOT TREASURE · LOCKED</span>
+            </div>
+          </section>
           <span class="start-hint">5-MINUTE MATCH · TRAIN WITHOUT A TIMER · TOUCH / KEYBOARD</span>
         </div>
       </section>
@@ -365,5 +401,35 @@
         window.setInterval(loadMarket,60000);
       })();
     </script>
-  </body>
+  
+    <script>
+      (() => {
+        const countdown = document.querySelector('[data-treasure-countdown]');
+        const status = document.querySelector('[data-treasure-status]');
+        if (!countdown || !status) return;
+        const unlockAt = new Date(countdown.dataset.unlock).getTime();
+        const pad = (value) => String(value).padStart(2, '0');
+        const tick = () => {
+          const remaining = unlockAt - Date.now();
+          if (remaining <= 0) {
+            countdown.innerHTML = '<div class="treasure-open-label">TREASURE UNLOCKED</div>';
+            status.textContent = 'ROBOT TREASURE · OPEN';
+            countdown.setAttribute('aria-label', 'Robot treasure is unlocked');
+            countdown.classList.add('is-unlocked');
+            return;
+          }
+          const days = Math.floor(remaining / 86400000);
+          const hours = Math.floor((remaining % 86400000) / 3600000);
+          const minutes = Math.floor((remaining % 3600000) / 60000);
+          const seconds = Math.floor((remaining % 60000) / 1000);
+          countdown.querySelector('[data-unit="days"]').textContent = pad(days);
+          countdown.querySelector('[data-unit="hours"]').textContent = pad(hours);
+          countdown.querySelector('[data-unit="minutes"]').textContent = pad(minutes);
+          countdown.querySelector('[data-unit="seconds"]').textContent = pad(seconds);
+        };
+        tick();
+        window.setInterval(tick, 1000);
+      })();
+    </script>
+</body>
 </html>
