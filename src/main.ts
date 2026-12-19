@@ -142,8 +142,8 @@ function botShoot(){
   const beatKeeper=Math.abs(target-committed)>.48;
   const scored=beatKeeper&&Math.random()<accuracy;
   animateShot(target,scored,()=>{
-    shots++;if(scored){bot++;misses++;streak=0;}else{saves++;streak++;bestStreak=Math.max(bestStreak,streak);}
-    hasDived=false;updateStats();finishRound();
+    if(scored)bot++;
+    hasDived=false;finishRound();
   });
 }
 function playerShoot(){
