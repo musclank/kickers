@@ -3056,5 +3056,7 @@ function animate() {
   camera.lookAt(player.position.x * 0.15, 0, player.position.z * 0.2);
   renderer.render(scene, camera);
 }
+// Start the penalty-shootout game directly on the home page; the menu remains available only as a fallback.
+launchGame(false);
 animate();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(getQualityPixelRatio()); if (customizing) frameCharacterPreview(); });
