@@ -68,6 +68,40 @@ const shirtNumber=new THREE.Mesh(new THREE.BoxGeometry(.22,.34,.025),shirtTrim);
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),new THREE.MeshStandardMaterial({color:'#f6f6ed',roughness:.38}));ball.position.set(0,.34,7.2);ball.castShadow=true;scene.add(ball);
 const ballMark=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,5),mat('#1c2922'));ballMark.position.copy(ball.position);scene.add(ballMark);
 const ballShadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:'#020805',transparent:true,opacity:.35}));ballShadow.rotation.x=-Math.PI/2;ballShadow.position.set(0,.01,7.2);scene.add(ballShadow);
+
+ // Sponsor boards behind the goal. Profile images resolve from the public X avatars.
+ const sponsorData=[
+  {handle:'kickerszone',label:'KICKERS'},
+  {handle:'RobinhoodApp',label:'ROBINHOOD'},
+  {handle:'longdotxyz',label:'LONG'},
+  {handle:'ArtificiallyInu',label:'ARTIFICIALLY INU'}
+ ];
+ const sponsorBoardMat=mat('#0b1712',.48,.12);
+ const sponsorTrim=mat('#b9f27c',.42,.25);
+ const sponsorPositions=[-4.95,-1.65,1.65,4.95];
+ sponsorData.forEach((sponsor,i)=>{
+  const board=new THREE.Group();board.position.set(sponsorPositions[i],.92,-16.05);scene.add(board);
+  const back=new THREE.Mesh(new THREE.BoxGeometry(3.12,1.15,.14),sponsorBoardMat);back.castShadow=true;board.add(back);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(3.12,.045,.16),sponsorTrim);top.position.y=.575;board.add(top);
+  const bottom=top.clone();bottom.position.y=-.575;board.add(bottom);
+  const sideGeo=new THREE.BoxGeometry(.045,1.15,.16);
+  for(const x of [-1.54,1.54]){const edge=new THREE.Mesh(sideGeo,sponsorTrim);edge.position.x=x;board.add(edge);}
+  const logoMat=new THREE.SpriteMaterial({color:'#ffffff',transparent:true});
+  const logo=new THREE.Sprite(logoMat);logo.position.set(-.94,.02,.105);logo.scale.set(.58,.58,1);board.add(logo);
+  const url='https://unavatar.io/twitter/'+sponsor.handle;
+  const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+  loader.load(url,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;logo.material.map=texture;logo.material.needsUpdate=true;},undefined,()=>{logo.material.color.set('#b9f27c');});
+  const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=160;
+  const c=labelCanvas.getContext('2d')!;c.clearRect(0,0,512,160);c.fillStyle='#f4f5ef';c.font='700 43px Arial';c.textAlign='left';c.textBaseline='middle';c.fillText(sponsor.label,18,80,480);
+  const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
+  const labelMat=new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,depthWrite:false});
+  const label=new THREE.Mesh(new THREE.PlaneGeometry(2.08,.65),labelMat);label.position.set(.38,.02,.105);board.add(label);
+  const urlTextCanvas=document.createElement('canvas');urlTextCanvas.width=512;urlTextCanvas.height=80;
+  const uc=urlTextCanvas.getContext('2d')!;uc.clearRect(0,0,512,80);uc.fillStyle='#a8c4ad';uc.font='24px Arial';uc.textAlign='left';uc.textBaseline='middle';uc.fillText('@'+sponsor.handle,12,40);
+  const urlTex=new THREE.CanvasTexture(urlTextCanvas);urlTex.colorSpace=THREE.SRGBColorSpace;
+  const urlMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.28),new THREE.MeshBasicMaterial({map:urlTex,transparent:true,depthWrite:false}));urlMesh.position.set(.38,-.36,.11);board.add(urlMesh);
+ });
+
 const goalGlow=new THREE.PointLight('#c4f28d',0,10);goalGlow.position.set(0,2,-12);scene.add(goalGlow);
 function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.updateProjectionMatrix();}
 function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roundEl.textContent=round<=5?'ROUND '+round+' / 5':'SUDDEN DEATH · '+(round-5);const shooting=phase==='player-shoot';striker.visible=shooting;roleEl.textContent=shooting?'YOU ARE SHOOTING':'YOU ARE THE GOALKEEPER';turnEl.textContent=shooting?'YOUR TURN · TAKE THE SHOT':'YOUR TURN · DEFEND THE GOAL';aimControls.hidden=!shooting;powerRow.hidden=!shooting;power.hidden=!shooting;diveLeft.hidden=shooting;diveRight.hidden=shooting;action.textContent=shooting?'SHOOT ↗':'BOT SHOOTING…';action.disabled=busy;aimValue.textContent=aimName();aimLabel.textContent='AIM · '+aimName();powerValue.textContent=power.value+'%';hint.textContent=shooting?'Aim with the arrows, set power, then shoot.':'Choose your dive direction before the bot takes its shot.';}
