@@ -1367,7 +1367,7 @@ function updatePenaltyHud(message: string) {
 function resetPenaltyPositions() {
   player.position.set(0, 0, penaltyPlayerShoots ? 2.1 : -6.05);
   player.rotation.set(0, penaltyPlayerShoots ? Math.PI : 0, 0);
-  penaltyBall.position.set(0, 0.3, penaltyPlayerShoots ? 1.25 : -5.65);
+  penaltyBall.position.set(0, 0.3, 1.25);
   const keeper = rivals[0];
   keeper.position.set(0, 0, penaltyPlayerShoots ? -6.05 : 2.1);
   keeper.rotation.set(0, penaltyPlayerShoots ? 0 : Math.PI, 0);
@@ -1413,7 +1413,7 @@ function takePenaltyShot() {
     penaltyTargetX = (Math.random() - 0.5) * 4.1;
     updatePenaltyHud('BOT SHOOTS · DIVE LEFT OR RIGHT TO SAVE');
   }
-  penaltyBall.position.set(0, 0.3, penaltyPlayerShoots ? 1.25 : -5.65);
+  penaltyBall.position.set(0, 0.3, 1.25);
   playSound('kick');
 }
 resetPenaltyPositions();
@@ -2494,7 +2494,7 @@ function animate() {
         const progress = 1 - penaltyFlight / 1.15;
         penaltyBall.position.x = penaltyTargetX * progress;
         penaltyBall.position.y = 0.3 + Math.sin(progress * Math.PI) * 1.05;
-        penaltyBall.position.z = -5.65 + progress * 7.0;
+        penaltyBall.position.z = 1.25 - progress * 8.0;
         const saved = Math.abs(player.position.x - penaltyTargetX) < 1.0 && progress > 0.68;
         if (saved) { penaltyFlight = 0; finishPenaltyShot(false); penaltyShotResolved = true; }
         else if (penaltyFlight <= 0) { finishPenaltyShot(Math.abs(penaltyTargetX) < 2.48); penaltyShotResolved = true; }
