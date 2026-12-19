@@ -1914,3 +1914,10 @@ button:disabled { opacity: .42; cursor: not-allowed; filter: grayscale(.35); }
 .token-holders-empty{text-align:center!important;color:#8d9bb3!important;padding:18px!important;white-space:normal!important}
 .token-holders-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#7f8ca4;font-size:8px;line-height:1.4}
 @media(max-width:520px){.token-holders-card{padding:12px;border-radius:13px}.token-holders-head h3{font-size:12px}.token-holders-status{font-size:7px}.token-holders-table th,.token-holders-table td{padding:9px 7px}.token-holders-foot{font-size:7px;align-items:flex-start;flex-direction:column;gap:4px}}
+
+/* Penalty shootout HUD */
+.penalty-hud{position:absolute;z-index:8;top:74px;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 28px));padding:12px 16px;border:1px solid rgba(101,231,217,.3);border-radius:14px;background:rgba(8,14,27,.88);box-shadow:0 12px 34px rgba(0,0,0,.28);pointer-events:none;text-align:center}
+.penalty-hud-top{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#9aaac4;font-size:9px;font-weight:900;letter-spacing:.12em}
+.penalty-hud-top strong{color:#f6f8ff;font-size:15px;letter-spacing:.04em}
+.penalty-hud-bottom{margin-top:8px;color:#65e7d9;font-size:11px;font-weight:900;letter-spacing:.1em}
+@media(max-width:520px){.penalty-hud{top:62px;padding:10px 12px}.penalty-hud-top{font-size:7px}.penalty-hud-top strong{font-size:13px}.penalty-hud-bottom{font-size:9px}}
