@@ -2118,8 +2118,12 @@ function renderPlayerStats() {
 playerStatsButton.addEventListener('click', () => { renderPlayerStats(); playerStatsPanel.hidden = false; });
 closePlayerStatsButton.addEventListener('click', () => { playerStatsPanel.hidden = true; });
 function launchGame(training: boolean) {
-  // Tear down the menu-only animated background before revealing the 3D arena.
-  (window as Window & { __kickersVanta?: { destroy: () => void } }).__kickersVanta?.destroy();
+  // Tear down the menu-only animated background without allowing a WebGL cleanup error to block game startup.
+  try {
+    (window as Window & { __kickersVanta?: { destroy: () => void } }).__kickersVanta?.destroy();
+  } catch (error) {
+    console.warn('KICKERS menu background cleanup failed; continuing to launch the game.', error);
+  }
   if (training && networkReady) { setOnlineMessage('TRAINING MODE IS OFFLINE-ONLY'); return; }
   trainingMode = training;
   arenaEventClock = 0;
