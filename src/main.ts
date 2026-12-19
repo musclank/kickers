@@ -602,7 +602,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
   ctx.fillStyle = gradient; ctx.fillRect(0, 0, 768, 256);
   ctx.strokeStyle = '#55e6e0'; ctx.lineWidth = 7; ctx.strokeRect(7, 7, 754, 242);
   ctx.textAlign = 'left'; ctx.shadowColor = '#42e8ff'; ctx.shadowBlur = 3;
-  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('DEXSCREENER // ELYSIUM MARKET', 28, 43);
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 29px system-ui'; ctx.fillText('DEXSCREENER // ROBINHOOD MARKET', 28, 43);
   ctx.shadowBlur = 0; ctx.textAlign = 'right'; ctx.fillStyle = '#63f0d2'; ctx.font = '800 17px system-ui';
   ctx.fillText(marketLoading ? 'CONNECTING' : marketError ? 'LIVE FEED DELAYED' : 'LIVE DATA', 738, 41);
   if (arenaMarket) {
@@ -646,7 +646,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'ROBINHOOD CHAIN  ·  OPEN DEXSCREENER PAIR', 384, 183);
+    ctx.fillText(marketLoading ? 'ROBINHOOD CHAIN  ·  KICKERS' : 'ROBINHOOD CHAIN  ·  OPEN DEXSCREENER PAIR', 384, 183);
   }
   if (message !== 'CONNECTING TO ROBINHOOD CHAIN' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
@@ -692,7 +692,7 @@ async function refreshArenaMarket() {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
-    // DexScreener's public token-pairs endpoint returns all indexed pools for this Elysium token.
+    // DexScreener's public token-pairs endpoint returns all indexed pools for this Robinhood Chain token.
     const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/robinhood/${address}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
@@ -758,7 +758,7 @@ async function refreshArenaMarket() {
     window.clearTimeout(timeout);
   }
 }
-async function refreshTopElysiumTokens() {
+async function refreshTopRobinhoodTokens() {
   topTokensLoading = true;
   renderMarketTokenList();
   updateMarketZoom();
@@ -858,8 +858,8 @@ async function refreshTopElysiumTokens() {
     console.warn('KICKERS Robinhood token feed failed:', error);
   }
 }
-void refreshTopElysiumTokens();
-window.setInterval(() => { if (!document.hidden) void refreshTopElysiumTokens(); }, 60_000);
+void refreshTopRobinhoodTokens();
+window.setInterval(() => { if (!document.hidden) void refreshTopRobinhoodTokens(); }, 60_000);
 
 void refreshArenaMarket();
 window.setInterval(() => {
