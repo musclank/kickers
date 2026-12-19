@@ -31,13 +31,27 @@ function box(w:number,h:number,d:number,m:THREE.Material,x:number,y:number,z:num
 const grass=mat('#236638'),stripeA=mat('#28713e'),stripeB=mat('#205b34'),white=mat('#e8eee4',.48),dark=mat('#0a1711'),standMat=mat('#172b25'),seatMats=['#b7e77e','#d7e7d6','#547b69','#d7ad75'].map(c=>mat(c));
 const pitch=new THREE.Mesh(new THREE.PlaneGeometry(38,52),grass);pitch.rotation.x=-Math.PI/2;pitch.position.set(0,-.08,-5);pitch.receiveShadow=true;scene.add(pitch);
 for(let i=0;i<12;i++){const stripe=new THREE.Mesh(new THREE.PlaneGeometry(38,52/12),i%2?stripeA:stripeB);stripe.rotation.x=-Math.PI/2;stripe.position.set(0,-.065,-5-26+(i+.5)*52/12);scene.add(stripe);}
+const turfCanvas=document.createElement('canvas');turfCanvas.width=512;turfCanvas.height=512;
+const turfCtx=turfCanvas.getContext('2d')!;turfCtx.fillStyle='#ffffff';turfCtx.fillRect(0,0,512,512);
+let seed=19;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+for(let i=0;i<9000;i++){const v=Math.floor(70+rand()*120);turfCtx.fillStyle='rgba('+v+','+(Math.min(255,v+28))+','+Math.floor(v*.7)+','+(0.025+rand()*.09)+')';turfCtx.fillRect(rand()*512,rand()*512,1+rand()*2,1+rand()*2);}
+const turfTexture=new THREE.CanvasTexture(turfCanvas);turfTexture.wrapS=turfTexture.wrapT=THREE.RepeatWrapping;turfTexture.repeat.set(5,7);turfTexture.colorSpace=THREE.SRGBColorSpace;
+grass.map=turfTexture;grass.color.set('#a9c7a7');stripeA.map=turfTexture;stripeA.color.set('#a6c8a5');stripeB.map=turfTexture;stripeB.color.set('#8fb391');
+const penaltyMarkings=mat('#e4eee4',.55);
+function fieldLine(x1:number,z1:number,x2:number,z2:number){const m=new THREE.Mesh(new THREE.BoxGeometry(Math.abs(x2-x1)||.055,.018,Math.abs(z2-z1)||.055),penaltyMarkings);m.position.set((x1+x2)/2,.025,(z1+z2)/2);scene.add(m);}
+fieldLine(-8,-13,8,-13);fieldLine(-8,-13,-8,-6.5);fieldLine(8,-13,8,-6.5);
+const penaltySpot=new THREE.Mesh(new THREE.CircleGeometry(.11,20),penaltyMarkings);penaltySpot.rotation.x=-Math.PI/2;penaltySpot.position.set(0,.035,-5.1);scene.add(penaltySpot);
+const arcPoints=[];for(let i=0;i<=32;i++){const a=Math.PI*.12+Math.PI*.76*i/32;arcPoints.push(new THREE.Vector3(Math.cos(a)*2.1,.03,-5.1+Math.sin(a)*2.1));}line(arcPoints);
 function line(points:THREE.Vector3[],color='#dfe9df',radius=.035){const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(24,points.length*8),radius,6,false),mat(color,.65));scene.add(mesh);return mesh;}
 line([new THREE.Vector3(-19,.02,8),new THREE.Vector3(19,.02,8)]);line([new THREE.Vector3(-19,.02,-20),new THREE.Vector3(19,.02,-20)]);
 line([new THREE.Vector3(-19,.02,8),new THREE.Vector3(-19,.02,-20)]);line([new THREE.Vector3(19,.02,8),new THREE.Vector3(19,.02,-20)]);
 const goalZ=-13,goalW=11,goalH=4.2;
 box(goalW,.13,.15,white,0,goalH,goalZ);box(.14,goalH,.15,white,-goalW/2,goalH/2,goalZ);box(.14,goalH,.15,white,goalW/2,goalH/2,goalZ);
 const netMat=new THREE.MeshStandardMaterial({color:'#d8e8d8',wireframe:true,transparent:true,opacity:.22});
-const net=new THREE.Mesh(new THREE.BoxGeometry(goalW,goalH,2.4,18,8,3),netMat);net.position.set(0,goalH/2,goalZ-1.1);scene.add(net);
+const net=new THREE.Mesh(new THREE.BoxGeometry(goalW,goalH,2.4,24,12,6),netMat);net.position.set(0,goalH/2,goalZ-1.1);scene.add(net);
+const netCord=mat('#dce9dc',.9);
+for(let x=-goalW/2;x<=goalW/2+.01;x+=.5){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,goalH,5),netCord);cord.position.set(x,goalH/2,goalZ-2.28);scene.add(cord);}
+for(let y=.25;y<goalH;y+=.5){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,goalW,5),netCord);cord.rotation.z=Math.PI/2;cord.position.set(0,y,goalZ-2.28);scene.add(cord);}
 box(goalW,.12,2.4,dark,0,.05,goalZ-1.1);
 // Stands, crowd blocks, floodlights
 for(let side of [-1,1]){const stand=box(7,6,34,standMat,side*22,3,-6);stand.rotation.z=side*.11;for(let row=0;row<5;row++)for(let i=0;i<22;i++){const x=side*(18+row*.7),z=-21+i*1.45+(row%2)*.5;const person=new THREE.Mesh(new THREE.BoxGeometry(.22,.36,.22),seatMats[(i*7+row*3)%seatMats.length]);person.position.set(x,1.2+row*.8,z);scene.add(person);}} 
