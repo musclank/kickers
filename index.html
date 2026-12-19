@@ -1,295 +1,63 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#07152f" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Build your fighter, customize your character, and battle in the KICKERS arena. Play online with friends or jump into offline matches." />
-    <meta name="application-name" content="KICKERS" />
-    <meta name="author" content="KICKERS" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://kickers.lol/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <title>KICKERS — Build Your Fighter. Own the Arena.</title>
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="KICKERS" />
-    <meta property="og:title" content="KICKERS — Build Your Fighter. Own the Arena." />
-    <meta property="og:description" content="Create your own fighter, customize every detail, and enter the KICKERS arena. Play online or offline." />
-    <meta property="og:url" content="https://kickers.lol/" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://kickers.lol/og-image.svg" />
-    <meta property="og:image:secure_url" content="https://kickers.lol/og-image.svg" />
-    <meta property="og:image:type" content="image/svg+xml" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="KICKERS futuristic arena game artwork with a robot fighter." />
-
-    <!-- X / Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@kickerszone" />
-    <meta name="twitter:title" content="KICKERS — Build Your Fighter. Own the Arena." />
-    <meta name="twitter:description" content="Create your own fighter, customize every detail, and enter the KICKERS arena. Play online or offline." />
-    <meta name="twitter:image" content="https://kickers.lol/og-image.svg" />
-    <meta name="twitter:image:alt" content="KICKERS futuristic arena game artwork with a robot fighter." />
-
-    <!-- Structured data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "KICKERS",
-        "description": "A browser-based arena game where players create custom fighters and battle online or offline.",
-        "gamePlatform": "Web browser",
-        "applicationCategory": "Game",
-        "genre": ["Arena", "Fighting"],
-        "url": "https://kickers.lol/",
-        "author": {
-          "@type": "Organization",
-          "name": "KICKERS",
-          "url": "https://x.com/kickerszone"
-        }
-      }
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
-  </head>
-  <body>
-    <main id="app">
-      <div class="topbar">
-        <div class="brand-block"><a class="brand brand-profile" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img class="brand-profile-image" src="https://unavatar.io/twitter/kickerszone" alt="KICKERS profile picture" referrerpolicy="no-referrer" /><span>KICKERS</span></a></div>
-          <div class="social-market-column"><a class="x-social-link" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="Follow KICKERS on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></div>
-        </div>
-        <div class="topbar-actions"><div class="sound-controls"><button id="audio-toggle" type="button" aria-label="Toggle sound">SOUND ON</button><label class="volume-control" aria-label="Volume"><span>VOL</span><input id="audio-volume" type="range" min="0" max="100" value="35"></label></div><div class="round-label">ARENA PROTOTYPE <span id="status">READY</span></div><button id="pause-toggle" class="pause-toggle" type="button" aria-label="Pause offline game">PAUSE</button><button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Enter fullscreen">FULL SCREEN</button></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07140f" />
+  <meta name="description" content="KICKERS — take the penalty. Read the keeper. Defend your goal. Play the shootout." />
+  <meta name="application-name" content="KICKERS" />
+  <link rel="canonical" href="https://kickers.lol/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>KICKERS — Penalty Shootout</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KICKERS" />
+  <meta property="og:title" content="KICKERS — Penalty Shootout" />
+  <meta property="og:description" content="Take the shot. Become the keeper. Beat the bot." />
+  <meta property="og:url" content="https://kickers.lol/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@kickerszone" />
+  <meta name="twitter:title" content="KICKERS — Penalty Shootout" />
+  <meta name="twitter:description" content="Take the shot. Become the keeper. Beat the bot." />
+</head>
+<body>
+  <main id="game">
+    <header class="topbar">
+      <a class="brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X">
+        <img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS logo" referrerpolicy="no-referrer" />
+        <span>KICKERS</span>
+      </a>
+      <a class="social" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">FOLLOW ON X <span>↗</span></a>
+    </header>
+    <section class="matchbar" aria-live="polite">
+      <div class="match-title"><span class="live-dot"></span> PENALTY SHOOTOUT <small id="round">ROUND 1 / 5</small></div>
+      <div class="score"><div><small>YOU</small><strong id="you-score">0</strong></div><b>:</b><div><small>BOT</small><strong id="bot-score">0</strong></div></div>
+      <div class="turn" id="turn">YOUR TURN · TAKE THE SHOT</div>
+    </section>
+    <section class="stadium" aria-label="Penalty shootout game">
+      <canvas id="pitch" aria-label="Football penalty pitch"></canvas>
+      <div class="shot-feedback" id="feedback" aria-live="polite"></div>
+    </section>
+    <section class="control-panel">
+      <div class="control-heading"><span id="role-label">YOU ARE SHOOTING</span><span id="aim-label">AIM · CENTER</span></div>
+      <div class="aim-controls" id="aim-controls">
+        <button class="control-btn" id="aim-left" aria-label="Aim left">←</button>
+        <div class="aim-readout"><span>AIM DIRECTION</span><strong id="aim-value">CENTER</strong></div>
+        <button class="control-btn" id="aim-right" aria-label="Aim right">→</button>
       </div>
-      <section id="start-screen" class="start-screen" aria-label="Game start menu">
-        <div class="start-card">
-          <a class="start-brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS profile picture" referrerpolicy="no-referrer" /><span>KICKERS</span></a>
-<span class="start-eyebrow">KICKERS ARENA · LIVE</span>
-          <h1>Every fighter.<br><em>One owns the arena.</em></h1>
-          <p>Create your fighter, shape every detail, and step into a fast-paced arena built for your style.</p>
-          <section class="fighter-select" aria-label="Choose your fighter">
-            <div class="fighter-select-heading"><strong>CHOOSE YOUR FIGHTER</strong><span id="selected-fighter-name">CLASSIC</span></div>
-            <div class="fighter-roster">
-              <button class="fighter-card selected" type="button" data-fighter="classic" aria-pressed="true"><span class="fighter-avatar classic-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc1" x2="1" y2="1"><stop stop-color="#5cf1df"/><stop offset="1" stop-color="#263653"/></linearGradient><linearGradient id="ps1" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset="1" stop-color="#c98769"/></linearGradient></defs><path fill="url(#pc1)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#f0c7a6" d="M25 35h14v12H25z"/><ellipse cx="32" cy="26" rx="17" ry="19" fill="url(#ps1)"/><path fill="#243047" d="M15 26Q12 4 32 5q20-1 18 22l-5-9-8-5q-10 8-22 6Z"/><path fill="#263653" d="M16 24q-2 17 5 20l-3-15m30-5q2 17-5 20l3-15"/><ellipse cx="25" cy="27" rx="2" ry="2.5" fill="#17243b"/><ellipse cx="39" cy="27" rx="2" ry="2.5" fill="#17243b"/><path d="M27 35q5 4 10 0" fill="none" stroke="#8e4d48" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#a9fff0" stroke-opacity=".5" stroke-width="3"/></svg></span><strong>CLASSIC</strong><small>Original fighter</small></button>
-              <button class="fighter-card" type="button" data-fighter="blaze" aria-pressed="false"><span class="fighter-avatar blaze-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc2" x2="1" y2="1"><stop stop-color="#ffc45c"/><stop offset="1" stop-color="#9d202c"/></linearGradient><linearGradient id="ps2" x2="0" y2="1"><stop stop-color="#f6c39a"/><stop offset="1" stop-color="#b96a4d"/></linearGradient></defs><path fill="url(#pc2)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#d98b62" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps2)"/><path fill="#ffb12e" d="M14 27 8 14l12 5L18 5l13 12L39 2l3 15 12-7-5 18-7-8-10-5-12 8Z"/><path fill="#9d202c" d="M18 24q-2 17 4 20l-2-14m28-6q2 17-5 20l3-14"/><path d="M22 27h7m6 0h7" stroke="#4a1c22" stroke-width="3" stroke-linecap="round"/><path d="M27 36q5 3 10-1" fill="none" stroke="#74372e" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#ffe0a1" stroke-opacity=".6" stroke-width="3"/></svg></span><strong>BLAZE</strong><small>Power striker</small></button>
-              <button class="fighter-card" type="button" data-fighter="shadow" aria-pressed="false"><span class="fighter-avatar shadow-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc3" x2="1" y2="1"><stop stop-color="#65e9df"/><stop offset="1" stop-color="#11182b"/></linearGradient><linearGradient id="ps3" x2="0" y2="1"><stop stop-color="#d8d9e9"/><stop offset="1" stop-color="#858ba9"/></linearGradient></defs><path fill="url(#pc3)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#aeb4d0" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps3)"/><path fill="#151b2c" d="M14 27Q11 7 32 6q21 1 18 22l-8-11-10 4-11-2Z"/><path fill="#111827" d="M13 25h38v11H13z"/><path d="M18 29h11m6 0h11" stroke="#65e9df" stroke-width="3" stroke-linecap="round"/><path d="M27 39q5 2 10-1" fill="none" stroke="#555d7d" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#8ffcf2" stroke-opacity=".55" stroke-width="3"/></svg></span><strong>SHADOW</strong><small>Swift assassin</small></button>
-              <button class="fighter-card" type="button" data-fighter="titan" aria-pressed="false"><span class="fighter-avatar titan-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc4" x2="1" y2="1"><stop stop-color="#d5e0e8"/><stop offset="1" stop-color="#46515e"/></linearGradient><linearGradient id="ps4" x2="0" y2="1"><stop stop-color="#b7d5a5"/><stop offset="1" stop-color="#6c9876"/></linearGradient></defs><path fill="url(#pc4)" d="M1 68V54Q7 37 23 36h18q17 1 22 18v14Z"/><path fill="#87b18b" d="M25 34h14v13H25z"/><ellipse cx="32" cy="26" rx="18" ry="19" fill="url(#ps4)"/><path fill="#394653" d="M13 25Q13 6 32 6q19 0 19 19l-8-9-11 5-11-4Z"/><path fill="#55616d" d="M13 43 8 30l9-4 5 12m29 5 5-13-9-4-5 12"/><path d="M22 27h7m6 0h7" stroke="#26343e" stroke-width="3" stroke-linecap="round"/><path d="M26 36q6 5 12 0" fill="none" stroke="#43664d" stroke-width="2.5" stroke-linecap="round"/><path d="M8 61q24-15 48 0" fill="none" stroke="#edf5ff" stroke-opacity=".65" stroke-width="4"/></svg></span><strong>TITAN</strong><small>Heavy bruiser</small></button>
-              <button class="fighter-card" type="button" data-fighter="venom" aria-pressed="false"><span class="fighter-avatar venom-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc5" x2="1" y2="1"><stop stop-color="#c5ff79"/><stop offset="1" stop-color="#56318a"/></linearGradient><linearGradient id="ps5" x2="0" y2="1"><stop stop-color="#d8f3e9"/><stop offset="1" stop-color="#83b9a8"/></linearGradient></defs><path fill="url(#pc5)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#acd9c9" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps5)"/><path fill="#34224c" d="M15 25 7 12l14 7 2-13 9 11 10-10 1 14 13-5-8 17-5-10-11-5-11 8Z"/><path d="M17 28 28 25 24 33 17 32Zm30 0-11-3 4 8 7-1Z" fill="#b8ff72"/><path d="M26 39q6-7 12 0" fill="none" stroke="#49305e" stroke-width="2.5" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#e0ffb1" stroke-opacity=".6" stroke-width="3"/></svg></span><strong>VENOM</strong><small>Wild trickster</small></button>
-              <button class="fighter-card" type="button" data-fighter="nova" aria-pressed="false"><span class="fighter-avatar nova-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc6" x2="1" y2="1"><stop stop-color="#9af7ff"/><stop offset="1" stop-color="#126b8a"/></linearGradient><linearGradient id="ps6" x2="0" y2="1"><stop stop-color="#f5d6c7"/><stop offset="1" stop-color="#c78e7d"/></linearGradient></defs><path fill="url(#pc6)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#e5b7a3" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps6)"/><path fill="#eaf7ff" d="M14 27Q12 5 32 5q20 0 18 22l-8-12-10 5-11-4Z"/><path fill="#e8c45c" d="m32 1 4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1Z"/><path d="M22 27h7m6 0h7" stroke="#23526b" stroke-width="2.8" stroke-linecap="round"/><path d="M27 36q5 3 10 0" fill="none" stroke="#a86668" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#c8fbff" stroke-opacity=".7" stroke-width="3"/></svg></span><strong>NOVA</strong><small>Energy fighter</small></button>
-              <button class="fighter-card" type="button" data-fighter="frost" aria-pressed="false"><span class="fighter-avatar frost-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc7" x2="1" y2="1"><stop stop-color="#e8f8ff"/><stop offset="1" stop-color="#536c91"/></linearGradient><linearGradient id="ps7" x2="0" y2="1"><stop stop-color="#d8edff"/><stop offset="1" stop-color="#91b4d8"/></linearGradient></defs><path fill="url(#pc7)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#a6c9e8" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps7)"/><path fill="#72b6e7" d="M14 28 9 13l12 7 1-15 10 13 9-14 1 16 12-7-7 19-7-12-9-4-11 8Z"/><path d="M22 27h7m6 0h7" stroke="#385c83" stroke-width="2.7" stroke-linecap="round"/><path d="M27 36q5 3 10 0" fill="none" stroke="#6489b2" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/></svg></span><strong>FROST</strong><small>Ice striker</small></button>
-            </div>
-            <div class="start-character-preview" aria-live="polite">
-              <span class="start-preview-swatch" id="start-preview-swatch" aria-hidden="true"></span>
-              <div class="start-preview-copy"><span class="start-preview-kicker">CURRENT FIGHTER</span><strong id="start-preview-name">CLASSIC</strong><small id="start-preview-details">HUMAN FIGHTER · TEE · SNEAKERS</small></div>
-              <span class="start-preview-state" id="start-preview-state">SAVED ON THIS DEVICE</span>
-            </div>
-            
-          </section>
-          
-          <div class="start-actions">
-            <button id="start-game" class="start-primary" type="button">START GAME</button>
-            <button id="start-training" class="start-secondary" type="button">TRAINING MODE</button>
-            <button id="start-customize" class="start-secondary" type="button">CUSTOMIZE FIGHTER</button>
-          </div>
-          <a class="home-fighter-cta home-fighter-cta-primary training-gym-link" href="/training.html">ENTER MECHANICAL GYM <span aria-hidden="true">↗</span></a>
-          
-          
-          <section class="token-contract-card robinhood-network-card" aria-label="Robinhood Chain network details">
-            <span class="token-contract-label">SUPPORTED NETWORK</span>
-            <h2>ROBINHOOD CHAIN</h2>
-            <p class="token-contract-note">KICKERS network integrations target Robinhood Chain Mainnet.</p>
-            <div class="token-contract-address-row"><strong class="token-contract-value">CHAIN ID · 4663</strong></div>
-            <p class="token-contract-note">Native gas token: ETH</p>
-            <div class="robinhood-network-links">
-              <a href="https://docs.robinhood.com/chain/connecting/" target="_blank" rel="noopener noreferrer">NETWORK & RPC DETAILS ↗</a>
-              <a href="https://robinhoodchain.blockscout.com/" target="_blank" rel="noopener noreferrer">BLOCK EXPLORER ↗</a>
-            </div>
-          </section>
-
-          
-
-          <span class="start-hint">5-MINUTE MATCH · TRAIN WITHOUT A TIMER · TOUCH / KEYBOARD</span>
-        </div>
-      </section>
-      <div class="help">Build your fighter, then test the arena.</div>
-      <div id="powerup-status" class="powerup-status" aria-live="polite">POWER-UP READY</div>
-      <button id="online-toggle" class="online-toggle online-coming-soon" type="button" disabled aria-label="Play Online — Coming Soon" title="Online multiplayer is coming soon">PLAY ONLINE <span>COMING SOON</span></button>
-      <section id="online-panel" class="online-panel">
-        <div class="online-heading"><strong>ONLINE ARENA</strong><span>UP TO 10 PLAYERS</span></div>
-        <div class="online-actions">
-          <button id="create-room" type="button">CREATE ROOM</button>
-          <button id="join-room" type="button">JOIN ROOM</button>
-        </div>
-        <label for="room-code">ROOM CODE</label>
-        <input id="room-code" type="text" maxlength="6" placeholder="ABC123" autocapitalize="characters" />
-        <div id="room-display" class="room-display" hidden>ROOM <strong id="room-code-value">------</strong><span id="player-count">1/10 PLAYERS</span></div>
-        <button id="leave-room" class="leave-room" type="button" disabled>LEAVE ROOM</button>
-        <span id="online-message" class="online-message">READY — CREATE OR JOIN A ROOM</span>
-      </section>
-      <button id="creator-toggle" class="creator-toggle">CUSTOMIZE</button>
-      
-      <section id="creator" class="creator-panel">
-        <div class="creator-heading"><div><span class="eyebrow">FIGHTER LAB</span><h2>CREATE YOUR CHARACTER</h2></div><span class="live-tag">LIVE 3D PREVIEW</span></div>
-        <div class="arena-picker" aria-label="Choose arena"><div class="arena-picker-heading"><strong>SELECT ARENA</strong><span>CHANGES THE BATTLEFIELD</span></div><div class="arena-options"><button type="button" class="arena-option selected" data-arena="classic" aria-pressed="true">NEON CIRCUIT</button><button type="button" class="arena-option" data-arena="lava" aria-pressed="false">LAVA CORE</button><button type="button" class="arena-option" data-arena="ice" aria-pressed="false">ICE DOME</button></div><p class="arena-hint">Drag the 3D fighter to rotate. The preview also turns slowly.</p></div>
-        <div class="creator-grid"><label>Character type<select id="character-type"><option value="human">Human fighter</option><option value="robot">Tank robot</option></select></label></div>
-        <div class="photo-upload">
-          <div><strong>CUSTOM SHIRT IMAGE</strong><span>Your image appears on the front and back of the shirt.</span></div>
-          <label class="photo-picker" for="shirt-image">CHOOSE SHIRT IMAGE</label>
-          <input id="shirt-image" type="file" accept="image/*" />
-          <button id="remove-shirt-image" type="button">REMOVE IMAGE</button>
-        </div>
-        <div class="creator-section-title">COLOR & MATERIALS</div>
-        <div class="creator-grid">
-          <label>Skin<input id="skin-color" type="color" value="#4de2d0"></label>
-          <label>Top / Armor<input id="outfit-color" type="color" value="#ffb84d"></label>
-          <label>Pants<input id="pants-color" type="color" value="#33415f"></label>
-          <label>Shoes<input id="shoe-color" type="color" value="#24243a"></label>
-          <label>Gloves<input id="glove-color" type="color" value="#e8edf5"></label>
-          <label>Hair<input id="hair-color" type="color" value="#26314d"></label>
-          <label>Eye color<input id="eye-color" type="color" value="#172033"></label>
-        </div>
-        <div class="creator-section-title">MODULAR OUTFITS</div>
-        <div class="creator-grid">
-          <label>Upper body<select id="top-style"><option value="tee">Classic tee</option><option value="jacket">Street jacket</option><option value="hoodie">Hoodie</option><option value="armor">Combat armor</option></select></label>
-          <label>Bottom wear<select id="pants-style"><option value="shorts">Shorts</option><option value="long">Long pants</option><option value="joggers">Joggers</option></select></label>
-          <label>Footwear<select id="shoe-style"><option value="sneakers">Sneakers</option><option value="high-tops">High-tops</option><option value="boots">Combat boots</option><option value="futuristic">Futuristic shoes</option></select></label>
-        </div>
-        <div class="creator-section-title">HEAD & FACE</div>
-        <div class="creator-grid">
-          <label>Head type<select id="head-type">
-            <option value="human">Human</option><option value="wolf">Wolf</option><option value="fox">Fox</option>
-            <option value="bear">Bear</option><option value="bull">Bull</option><option value="shark">Shark</option>
-            <option value="skull">Skull</option><option value="alien">Alien</option>
-          </select></label>
-          <label>Hair style<select id="hair-style"><option value="none">Bald</option><option value="smooth">Smooth cap</option><option value="spiky">Spiky</option><option value="cap">Baseball cap</option></select></label>
-          <label>Head accessory<select id="accessory"><option value="none">None</option><option value="glasses">Glasses</option><option value="crown">Crown</option><option value="horns">Horns</option></select></label>
-          <label>Eye style<select id="eye-style"><option value="round">Classic</option><option value="wide">Wide eyes</option><option value="slit">Narrow eyes</option><option value="angry">Angry brows</option></select></label>
-        </div>
-        <div class="creator-section-title">BODY PROPORTIONS</div>
-        <div class="sliders">
-          <label>Body width <output id="body-width-value">1.0</output><input id="body-width" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Body height <output id="body-height-value">1.0</output><input id="body-height" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Head size <output id="head-size-value">1.0</output><input id="head-size" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Leg length <output id="leg-length-value">1.0</output><input id="leg-length" type="range" min="0.7" max="1.5" step="0.1"></label>
-        </div>
-        <div class="creator-footer"><span id="saved-label">DESIGN IS PREVIEWED LIVE</span><button id="save-character">SAVE CHARACTER</button></div>
-      </section>
-      <div class="controls">
-        <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
-        <div class="action-buttons"><button id="taunt" class="taunt-button" aria-label="Dance">DANCE</button><button id="mock" class="mock-button" aria-label="Funny pose">POSE</button><button id="special" class="special-button" aria-label="Special shockwave">SPECIAL</button><button id="kick" class="kick-button" aria-label="Kick">$KICK</button></div>
+      <div class="power-row" id="power-row"><label for="power">SHOT POWER</label><strong id="power-value">70%</strong></div>
+      <input id="power" type="range" min="35" max="100" value="70" />
+      <div class="action-row">
+        <button class="action-btn secondary" id="dive-left" hidden>DIVE LEFT</button>
+        <button class="action-btn primary" id="action">SHOOT <span>↗</span></button>
+        <button class="action-btn secondary" id="dive-right" hidden>DIVE RIGHT</button>
       </div>
-      <div class="desktop-hint">WASD / Arrow keys to move · Space to kick</div>
-<section id="pause-overlay" class="match-over pause-overlay" hidden aria-hidden="true"><div class="match-over-card"><span class="match-over-eyebrow">KICKERS OFFLINE MODE</span><h2>PAUSED</h2><p>Your match and timer are paused.</p><div class="match-clock pause-match-clock" aria-label="Time remaining">TIME LEFT <strong id="match-time">05:00</strong></div><button id="resume-game" type="button">RESUME GAME</button><nav class="pause-legal-nav" aria-label="Legal navigation"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/community-guidelines.html">Community Guidelines</a></nav></div></section>
-      <section id="player-stats-panel" class="player-stats-panel" hidden aria-label="Player statistics">
-        <div class="player-stats-card">
-          <span class="match-over-eyebrow">KICKERS PROFILE</span>
-          <h2>PLAYER STATISTICS</h2>
-          <div class="player-stats-grid">
-            <div><strong data-stat="matches">0</strong><span>MATCHES</span></div>
-            <div><strong data-stat="wins">0</strong><span>WINS</span></div>
-            <div><strong data-stat="losses">0</strong><span>LOSSES</span></div>
-            <div><strong data-stat="winRate">0%</strong><span>WIN RATE</span></div>
-            <div><strong data-stat="xp">0</strong><span>TOTAL XP</span></div>
-          </div>
-          <div id="daily-challenge" class="daily-challenge"><div><strong>DAILY CHALLENGE</strong><span>Win 1 match today</span></div><div class="daily-challenge-meta"><strong id="daily-challenge-status">0 / 1 WINS</strong><span id="daily-challenge-reward">REWARD · +50 XP</span></div></div>
-          <div class="achievement-section">
-            <h3>ACHIEVEMENTS</h3>
-            <div id="achievement-list" class="achievement-list" aria-live="polite"></div>
-          </div>
-          <button id="close-player-stats" type="button">CLOSE</button>
-        </div>
-      </section>
-      <div id="achievement-toast" class="achievement-toast" role="status" aria-live="polite" hidden></div>
-      <section id="match-over" class="match-over" hidden aria-hidden="true">
-        <div class="match-over-card">
-          <span class="match-over-eyebrow">KICKERS ARENA</span>
-          <h2>TIME UP</h2>
-          <p>That round is over. Ready for another match?</p>
-          <div id="match-result-stats" class="match-result-stats" aria-label="Match statistics"></div>
-          <button id="play-again" type="button">NEXT MATCH</button>
-        </div>
-      </section>
-    
-      
-
-      
-
-      <section class="official-social-section official-social-featured official-social-bottom" aria-label="Robinhood Chain resources">
-        <div class="official-social-heading"><span>OFFICIAL NETWORK</span><h2>Build on Robinhood Chain</h2></div>
-        <div class="official-social-grid robinhood-resource-grid">
-          <a class="official-social-card robinhood-chain-card" href="https://docs.robinhood.com/chain/" target="_blank" rel="noopener noreferrer">
-            <span class="official-social-copy"><small>OFFICIAL DEVELOPER DOCUMENTATION</small><strong>ROBINHOOD CHAIN</strong><span>Network guides, RPC and developer tools</span></span><span class="official-social-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="official-social-card robinhood-explorer-card" href="https://robinhoodchain.blockscout.com/" target="_blank" rel="noopener noreferrer">
-            <span class="official-social-copy"><small>BLOCK EXPLORER</small><strong>ROBINHOOD EXPLORER</strong><span>Explore addresses, tokens and transactions</span></span><span class="official-social-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-</main>
-    <script>
-      (() => {
-        document.querySelectorAll('[data-home-action]').forEach((button) => {
-          button.addEventListener('click', () => {
-            const action = button.getAttribute('data-home-action');
-            const target = document.getElementById(action === 'customize' ? 'start-customize' : 'start-game');
-            if (target) target.click();
-          });
-        });
-      })();
-    </script>
-    <script type="module" src="/src/main.ts"></script>
-    <script type="module" src="/src/creator2.ts"></script>
-    <script>
-      // Retry the normal game-start handler after all module scripts have initialized.
-      // This protects the homepage flow from browsers that restore the landing overlay
-      // after a cached page transition.
-      window.addEventListener("load", () => {
-        const screen = document.getElementById("start-screen");
-        const start = document.getElementById("start-game");
-        if (screen && start && !screen.hidden) {
-          start.click();
-        }
-      }, { once: true });
-    </script>
-  
-
-
-    <script>
-      (() => {
-        const startVanta = () => {
-          const target = document.getElementById("start-screen");
-          if (!target || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          if (!window.VANTA || !window.VANTA.NET || !window.THREE) return;
-          try {
-            window.__kickersVanta = window.VANTA.NET({
-              el: target,
-              THREE: window.THREE,
-              mouseControls: false,
-              touchControls: false,
-              gyroControls: false,
-              minHeight: 200,
-              minWidth: 200,
-              scale: 1,
-              scaleMobile: 0.8,
-              color: 0x65e7d9,
-              backgroundColor: 0x07152f,
-              points: 9,
-              maxDistance: 22,
-              spacing: 17,
-              showDots: true
-            });
-          } catch (error) {
-            console.warn("KICKERS animated background could not start.", error);
-          }
-        };
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startVanta, { once: true });
-        else startVanta();
-        window.addEventListener("pagehide", () => window.__kickersVanta?.destroy(), { once: true });
-      })();
-    </script>
-  </body>
+      <p class="hint" id="hint">Choose your shot direction and power, then shoot.</p>
+    </section>
+    <footer>ONE BALL. ONE KEEPER. MAKE IT COUNT.</footer>
+    <div class="result-overlay" id="result" hidden>
+      <div class="result-card"><span class="result-eyebrow">FULL TIME</span><h1 id="result-title">YOU WIN</h1><p id="result-copy">A brilliant shootout.</p><button id="restart">PLAY AGAIN ↗</button></div>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
 </html>
