@@ -69,38 +69,36 @@ const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),new THREE.MeshStan
 const ballMark=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,5),mat('#1c2922'));ballMark.position.copy(ball.position);scene.add(ballMark);
 const ballShadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:'#020805',transparent:true,opacity:.35}));ballShadow.rotation.x=-Math.PI/2;ballShadow.position.set(0,.01,7.2);scene.add(ballShadow);
 
- // Sponsor boards behind the goal. Profile images resolve from the public X avatars.
- const sponsorData=[
-  {handle:'kickerszone',label:'KICKERS'},
-  {handle:'RobinhoodApp',label:'ROBINHOOD'},
-  {handle:'longdotxyz',label:'LONG'},
-  {handle:'ArtificiallyInu',label:'ARTIFICIALLY INU'}
- ];
- const sponsorBoardMat=mat('#0b1712',.48,.12);
- const sponsorTrim=mat('#b9f27c',.42,.25);
- const sponsorPositions=[-4.95,-1.65,1.65,4.95];
- sponsorData.forEach((sponsor,i)=>{
-  const board=new THREE.Group();board.position.set(sponsorPositions[i],.92,-16.05);scene.add(board);
-  const back=new THREE.Mesh(new THREE.BoxGeometry(3.12,1.15,.14),sponsorBoardMat);back.castShadow=true;board.add(back);
-  const top=new THREE.Mesh(new THREE.BoxGeometry(3.12,.045,.16),sponsorTrim);top.position.y=.575;board.add(top);
-  const bottom=top.clone();bottom.position.y=-.575;board.add(bottom);
-  const sideGeo=new THREE.BoxGeometry(.045,1.15,.16);
-  for(const x of [-1.54,1.54]){const edge=new THREE.Mesh(sideGeo,sponsorTrim);edge.position.x=x;board.add(edge);}
-  const logoMat=new THREE.SpriteMaterial({color:'#ffffff',transparent:true});
-  const logo=new THREE.Sprite(logoMat);logo.position.set(-.94,.02,.105);logo.scale.set(.58,.58,1);board.add(logo);
-  const url='https://unavatar.io/twitter/'+sponsor.handle;
-  const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
-  loader.load(url,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;logo.material.map=texture;logo.material.needsUpdate=true;},undefined,()=>{logo.material.color.set('#b9f27c');});
-  const labelCanvas=document.createElement('canvas');labelCanvas.width=512;labelCanvas.height=160;
-  const c=labelCanvas.getContext('2d')!;c.clearRect(0,0,512,160);c.fillStyle='#f4f5ef';c.font='700 43px Arial';c.textAlign='left';c.textBaseline='middle';c.fillText(sponsor.label,18,80,480);
-  const labelTexture=new THREE.CanvasTexture(labelCanvas);labelTexture.colorSpace=THREE.SRGBColorSpace;
-  const labelMat=new THREE.MeshBasicMaterial({map:labelTexture,transparent:true,depthWrite:false});
-  const label=new THREE.Mesh(new THREE.PlaneGeometry(2.08,.65),labelMat);label.position.set(.38,.02,.105);board.add(label);
-  const urlTextCanvas=document.createElement('canvas');urlTextCanvas.width=512;urlTextCanvas.height=80;
-  const uc=urlTextCanvas.getContext('2d')!;uc.clearRect(0,0,512,80);uc.fillStyle='#a8c4ad';uc.font='24px Arial';uc.textAlign='left';uc.textBaseline='middle';uc.fillText('@'+sponsor.handle,12,40);
-  const urlTex=new THREE.CanvasTexture(urlTextCanvas);urlTex.colorSpace=THREE.SRGBColorSpace;
-  const urlMesh=new THREE.Mesh(new THREE.PlaneGeometry(2.05,.28),new THREE.MeshBasicMaterial({map:urlTex,transparent:true,depthWrite:false}));urlMesh.position.set(.38,-.36,.11);board.add(urlMesh);
- });
+// One continuous LED videotron mounted above and behind the goal.
+const sponsorData=[
+ {handle:'kickerszone',label:'KICKERS'},
+ {handle:'RobinhoodApp',label:'ROBINHOOD'},
+ {handle:'longdotxyz',label:'LONG'},
+ {handle:'ArtificiallyInu',label:'ARTIFICIALLY INU'}
+];
+const screen=new THREE.Group();screen.position.set(0,5.55,-16.05);scene.add(screen);
+const ledFrame=mat('#101a16',.35,.42),ledSurface=new THREE.MeshBasicMaterial({color:'#07110d'});
+const frame=new THREE.Mesh(new THREE.BoxGeometry(13.6,1.75,.24),ledFrame);frame.castShadow=true;screen.add(frame);
+const display=new THREE.Mesh(new THREE.PlaneGeometry(13.42,1.57),ledSurface);display.position.z=.13;screen.add(display);
+const accent=mat('#b9f27c',.35,.18);
+const rail=new THREE.Mesh(new THREE.BoxGeometry(13.6,.055,.28),accent);rail.position.set(0,.9,0);screen.add(rail);
+const lowerRail=rail.clone();lowerRail.position.y=-.9;screen.add(lowerRail);
+sponsorData.forEach((sponsor,i)=>{
+ const panel=new THREE.Group();panel.position.set(-5.1+i*3.4,0,.145);screen.add(panel);
+ if(i>0){const divider=new THREE.Mesh(new THREE.BoxGeometry(.025,1.48,.025),accent);divider.position.x=-1.7;panel.add(divider);}
+ const logoMat=new THREE.SpriteMaterial({color:'#ffffff',transparent:true,depthWrite:false});
+ const logo=new THREE.Sprite(logoMat);logo.position.set(-.98,.12,.025);logo.scale.set(.82,.82,1);panel.add(logo);
+ const loader=new THREE.TextureLoader();loader.setCrossOrigin('anonymous');
+ loader.load('https://unavatar.io/twitter/'+sponsor.handle,(texture)=>{texture.colorSpace=THREE.SRGBColorSpace;logo.material.map=texture;logo.material.needsUpdate=true;},undefined,()=>{logo.material.color.set('#b9f27c');});
+ const titleCanvas=document.createElement('canvas');titleCanvas.width=512;titleCanvas.height=160;
+ const tc=titleCanvas.getContext('2d')!;tc.clearRect(0,0,512,160);tc.fillStyle='#f4f5ef';tc.font='700 48px Arial';tc.textAlign='left';tc.textBaseline='middle';tc.fillText(sponsor.label,12,75,490);
+ const titleTex=new THREE.CanvasTexture(titleCanvas);titleTex.colorSpace=THREE.SRGBColorSpace;
+ const title=new THREE.Mesh(new THREE.PlaneGeometry(1.95,.61),new THREE.MeshBasicMaterial({map:titleTex,transparent:true,depthWrite:false}));title.position.set(.43,.19,.03);panel.add(title);
+ const handleCanvas=document.createElement('canvas');handleCanvas.width=512;handleCanvas.height=80;
+ const hc=handleCanvas.getContext('2d')!;hc.clearRect(0,0,512,80);hc.fillStyle='#a8c4ad';hc.font='30px Arial';hc.textAlign='left';hc.textBaseline='middle';hc.fillText('@'+sponsor.handle,12,40);
+ const handleTex=new THREE.CanvasTexture(handleCanvas);handleTex.colorSpace=THREE.SRGBColorSpace;
+ const handleMesh=new THREE.Mesh(new THREE.PlaneGeometry(1.95,.3),new THREE.MeshBasicMaterial({map:handleTex,transparent:true,depthWrite:false}));handleMesh.position.set(.43,-.31,.03);panel.add(handleMesh);
+});
 
 const goalGlow=new THREE.PointLight('#c4f28d',0,10);goalGlow.position.set(0,2,-12);scene.add(goalGlow);
 function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.updateProjectionMatrix();}
