@@ -74,7 +74,7 @@ function finishIfNeeded(){
  return false;
 }
 function endMatch(){phase='finished';resultTitle.textContent=you>bot?'YOU WIN':'BOT WINS';resultCopy.textContent=you>bot?'Clinical finishing. The shootout is yours.':'The bot takes this one. Ready for a rematch?';result.hidden=false;sync();}
-function afterPlayerShot(){phase='player-keep';keeperTarget=0;aim=0;sync();setTimeout(botShoot,550);}
+function afterPlayerShot(){phase='player-keep';keeperTarget=0;aim=0;sync();setTimeout(botShoot,1600);}
 function botShoot(){
  if(phase!=='player-keep'||busy)return;
  const target=[-.72,0,.72][Math.floor(Math.random()*3)],powerBot=.58+Math.random()*.4;
@@ -84,6 +84,7 @@ function botShoot(){
 function playerShoot(){
  if(busy||phase!=='player-shoot')return;
  const target=aim,keeperGuess=[-.72,0,.72][Math.floor(Math.random()*3)];
+ keeperTarget=keeperGuess;
  const scored=Math.abs(target-keeperGuess)>.48&&Number(power.value)>=48;
  animateShot(target,scored,()=>{if(scored)you++;if(round<5||you===bot){afterPlayerShot();}else if(finishIfNeeded())return;});
 }
