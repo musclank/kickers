@@ -64,18 +64,7 @@ for(let i=0;i<3;i++){box(scene,1.15,.06,2.0,rubber,-8.2+i*1.65,.04,3.9);box(scen
 // Water cooler and locker cabinet
 box(scene,1.1,2.0,.8,dark,8.5,1,-3.8);for(let i=0;i<4;i++){box(scene,.9,.035,.08,metal,8.5,1.65-i*.42,-3.36);sphere(scene,.035,mint,8.88,1.65-i*.42,-3.31)}
 box(scene,.62,1.1,.62,bright,10.1,.55,-4.1);cylinder(scene,.23,.23,.5,mint,10.1,1.35,-4.1,24);cylinder(scene,.17,.17,.12,bright,10.1,1.66,-4.1,24);
-// Brand wall: official X profile avatars on illuminated gym plaques.
-function brandPlaque(x,handle,label,accent){
- const frame=box(scene,2.75,1.62,.2,dark,x,4.65,-7.35);frame.material=dark;box(scene,2.62,1.48,.04,mat(accent,.25,.3),x,4.65,-7.22);
- const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;const ctx=canvas.getContext('2d');const texture=new THREE.CanvasTexture(canvas);texture.colorSpace=THREE.SRGBColorSpace;
- function draw(img){ctx.fillStyle="#0b131c";ctx.fillRect(0,0,640,360);ctx.strokeStyle="#ffffff30";ctx.lineWidth=3;ctx.strokeRect(12,12,616,336);const color=accent===0xb89aff?"#b89aff":"#6ff3d4";
- ctx.fillStyle=color;ctx.beginPath();ctx.arc(120,176,84,0,Math.PI*2);ctx.fill();ctx.fillStyle="#0b131c";ctx.textAlign="center";ctx.font="900 78px Arial";ctx.fillText(label==="ELYSIUM"?"E":label==="MONTRA"?"M":"K",120,202);
- if(img){ctx.save();ctx.beginPath();ctx.arc(120,176,78,0,Math.PI*2);ctx.clip();ctx.drawImage(img,42,98,156,156);ctx.restore();ctx.strokeStyle=color;ctx.lineWidth=7;ctx.beginPath();ctx.arc(120,176,82,0,Math.PI*2);ctx.stroke()}
- ctx.textAlign="left";ctx.fillStyle="#ffffff";ctx.font="900 42px Arial";ctx.fillText(label,245,148);ctx.fillStyle="#a9bac8";ctx.font="bold 25px Arial";ctx.fillText("@"+handle,245,194);ctx.fillStyle=color;ctx.font="bold 17px Arial";ctx.fillText("OFFICIAL X PROFILE",245,248);ctx.fillStyle="#ffffff";ctx.font="bold 44px Arial";ctx.fillText("𝕏",540,75);texture.needsUpdate=true}
- draw(null);const image=new Image();image.crossOrigin="anonymous";image.onload=()=>draw(image);image.onerror=()=>draw(null);image.src="https://unavatar.io/x/"+handle;
- const panel=new THREE.Mesh(new THREE.PlaneGeometry(2.56,1.42),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false}));panel.position.set(x,4.65,-7.08);scene.add(panel);const light=new THREE.PointLight(accent,2.2,5);light.position.set(x,5.1,-6.45);scene.add(light);
-}
-brandPlaque(-4.35,"MontraXYZ","MONTRA",0xb89aff);brandPlaque(0,"Enter_Elysium","ELYSIUM",0x6ff3d4);brandPlaque(4.35,"kickerszone","KICKERS",0x6ff3d4);
+// Clean illuminated KICKERS identity wall; no third-party network endorsements.
 // Wall ventilation and safety signage details
 for(let i=0;i<3;i++){box(scene,1.25,.5,.12,dark,7.2+i*1.8,6.3,-7.72);for(let j=0;j<5;j++)box(scene,.04,.38,.1,metal,6.78+i*1.8+j*.2,6.3,-7.63)}
 // Wall equipment, rack, plates
