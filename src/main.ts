@@ -1318,7 +1318,106 @@ const rivals = [
   makeAvatar({ ...defaults, skin: '#d6b18c', outfit: '#8a3d32', pants: '#303b50', accessory: 'cap' }, 2.8, -6.1),
   makeAvatar({ ...defaults, skin: '#e5e7eb', outfit: '#414b5e', shoes: '#65e7d9', accessory: 'visor' }, 6.1, -2.5),
   makeAvatar({ ...defaults, skin: '#f6c177', outfit: '#6a3158', pants: '#384b36', hairStyle: 'curly' }, 5.4, 3.6)
+
 ];rivals.forEach((bot, index) => setNameLabel(bot, `BOT 0${index + 1}`));
+
+/* KICKERS penalty shootout: one human and one keeper bot, alternating roles. */
+const penaltyMode = true;
+const penaltyBall = new THREE.Mesh(
+  new THREE.SphereGeometry(0.28, 20, 16),
+  new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42 })
+);
+penaltyBall.castShadow = true;
+const penaltyBallMarkings = new THREE.Mesh(
+  new THREE.TorusGeometry(0.19, 0.025, 6, 16),
+  new THREE.MeshStandardMaterial({ color: 0x18243b, roughness: 0.65 })
+);
+penaltyBallMarkings.rotation.x = Math.PI / 2;
+penaltyBall.add(penaltyBallMarkings);
+scene.add(penaltyBall);
+
+const penaltyGoal = new THREE.Group();
+const goalMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f6ff, metalness: 0.45, roughness: 0.28 });
+const netMaterial = new THREE.MeshStandardMaterial({ color: 0x8bd9e8, transparent: true, opacity: 0.16, side: THREE.DoubleSide });
+const goalPost = (x: number, y: number, z: number, w: number, h: number, d: number, material: THREE.Material) => {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+  mesh.position.set(x, y, z); mesh.castShadow = true; penaltyGoal.add(mesh);
+};
+goalPost(-2.65, 1.65, -7.1, 0.16, 3.3, 0.16, goalMaterial);
+goalPost(2.65, 1.65, -7.1, 0.16, 3.3, 0.16, goalMaterial);
+goalPost(0, 3.28, -7.1, 5.45, 0.16, 0.16, goalMaterial);
+goalPost(0, 1.62, -8.05, 5.25, 3.15, 0.035, netMaterial);
+for (let i = 0; i <= 10; i++) goalPost(-2.5 + i * 0.5, 1.62, -8.08, 0.018, 3.0, 0.025, goalMaterial);
+for (let i = 0; i <= 6; i++) goalPost(0, 0.15 + i * 0.49, -8.08, 5.0, 0.018, 0.025, goalMaterial);
+scene.add(penaltyGoal);
+
+const penaltyHud = document.createElement('div');
+penaltyHud.className = 'penalty-hud';
+penaltyHud.innerHTML = '<div class="penalty-hud-top"><span>KICKERS · PENALTY SHOOTOUT</span><strong id="penalty-score">YOU 0 — 0 BOT</strong></div><div class="penalty-hud-bottom" id="penalty-instruction">YOUR TURN · TAKE THE SHOT</div>';
+document.querySelector('#app')?.append(penaltyHud);
+let penaltyPlayerScore = 0, penaltyBotScore = 0, penaltyRound = 0;
+let penaltyPlayerShoots = true, penaltyFlight = 0, penaltyTargetX = 0, penaltyKeeperX = 0;
+let penaltyShotResolved = true, penaltyKeeperMove = 0;
+const penaltyScoreEl = penaltyHud.querySelector<HTMLElement>('#penalty-score')!;
+const penaltyInstructionEl = penaltyHud.querySelector<HTMLElement>('#penalty-instruction')!;
+function updatePenaltyHud(message: string) {
+  penaltyScoreEl.textContent = `YOU ${penaltyPlayerScore} — ${penaltyBotScore} BOT`;
+  penaltyInstructionEl.textContent = message;
+}
+function resetPenaltyPositions() {
+  player.position.set(0, 0, penaltyPlayerShoots ? 2.1 : -6.05);
+  player.rotation.set(0, penaltyPlayerShoots ? Math.PI : 0, 0);
+  penaltyBall.position.set(0, 0.3, penaltyPlayerShoots ? 1.25 : -5.65);
+  const keeper = rivals[0];
+  keeper.position.set(0, 0, penaltyPlayerShoots ? -6.05 : 2.1);
+  keeper.rotation.set(0, penaltyPlayerShoots ? 0 : Math.PI, 0);
+  keeper.visible = true;
+  rivals.slice(1).forEach(bot => { bot.visible = false; });
+  penaltyKeeperX = 0;
+}
+function finishPenaltyShot(scored: boolean) {
+  if (scored) {
+    if (penaltyPlayerShoots) penaltyPlayerScore++; else penaltyBotScore++;
+    crowdCheer = 1.1;
+    playSound('victory');
+  } else {
+    playSound('impact');
+  }
+  penaltyRound++;
+  if (penaltyRound >= 10 && penaltyPlayerScore !== penaltyBotScore) {
+    roundOver = true;
+    matchOverTitle.textContent = penaltyPlayerScore > penaltyBotScore ? 'YOU WIN!' : 'BOT WINS';
+    matchOverMessage.textContent = `Final score: ${penaltyPlayerScore} — ${penaltyBotScore}. Play another shootout?`;
+    matchOverEl.hidden = false;
+    matchOverEl.setAttribute('aria-hidden', 'false');
+    updatePenaltyHud('FULL TIME · SHOOTOUT COMPLETE');
+    recordMatchResult(penaltyPlayerScore > penaltyBotScore ? 'win' : 'loss');
+    updateMatchResult();
+    return;
+  }
+  penaltyPlayerShoots = !penaltyPlayerShoots;
+  resetPenaltyPositions();
+  updatePenaltyHud(penaltyPlayerShoots ? 'YOUR TURN · TAKE THE SHOT' : 'BOT SHOOTS · MOVE TO SAVE');
+}
+function takePenaltyShot() {
+  if (roundOver || gamePaused || !penaltyShotResolved) return;
+  penaltyShotResolved = false;
+  penaltyFlight = 1.15;
+  if (penaltyPlayerShoots) {
+    penaltyTargetX = (moveX || (Math.random() - 0.5)) * 2.0;
+    const keeper = rivals[0];
+    const guess = (Math.random() - 0.5) * 4.0;
+    keeper.position.x = THREE.MathUtils.clamp(guess, -2.15, 2.15);
+    updatePenaltyHud('SHOT TAKEN · WATCH THE GOALKEEPER');
+  } else {
+    penaltyTargetX = (Math.random() - 0.5) * 4.1;
+    updatePenaltyHud('BOT SHOOTS · DIVE LEFT OR RIGHT TO SAVE');
+  }
+  penaltyBall.position.set(0, 0.3, penaltyPlayerShoots ? 1.25 : -5.65);
+  playSound('kick');
+}
+resetPenaltyPositions();
+
 
 // Lightweight offline-only collectible: one reusable mesh, no per-frame allocations.
 const powerup = new THREE.Group();
@@ -2126,6 +2225,9 @@ function launchGame(training: boolean) {
   }
   if (training && networkReady) { setOnlineMessage('TRAINING MODE IS OFFLINE-ONLY'); return; }
   trainingMode = training;
+  penaltyPlayerScore = 0; penaltyBotScore = 0; penaltyRound = 0;
+  penaltyPlayerShoots = true; penaltyShotResolved = true; resetPenaltyPositions();
+  updatePenaltyHud('YOUR TURN · TAKE THE SHOT');
   arenaEventClock = 0;
   startScreen.hidden = true;
   matchTimeRemaining = MATCH_DURATION;
@@ -2295,6 +2397,7 @@ function useSpecial() {
 specialButton.addEventListener('pointerdown', useSpecial);
 function kick() {
   if (roundOver || gamePaused || customizing) return;
+  if (penaltyMode) { takePenaltyShot(); return; }
   playSound('kick');
   if (kickTime > 0 || tauntTime > 0 || mockTime > 0) return;
   kickTime = 0.48;
@@ -2366,6 +2469,45 @@ function animate() {
     drawArenaScoreboard(networkReady ? 'ONLINE SHOWDOWN' : trainingMode ? 'PRACTICE ROUND' : 'LIVE MATCH');
   }
   if ((gamePaused && !networkReady) || customizing) { if (customizing && previewPointerId === null) player.rotation.y += delta * 0.22; renderer.render(scene, camera); return; }
+  if (penaltyMode && !networkReady) {
+    const keeper = rivals[0];
+    if (penaltyPlayerShoots) {
+      if (penaltyFlight > 0) {
+        penaltyFlight = Math.max(0, penaltyFlight - delta);
+        const progress = 1 - penaltyFlight / 1.15;
+        penaltyBall.position.x = penaltyTargetX * progress;
+        penaltyBall.position.y = 0.3 + Math.sin(progress * Math.PI) * 1.05;
+        penaltyBall.position.z = 1.25 - progress * 8.0;
+        const saved = Math.abs(keeper.position.x - penaltyTargetX) < 0.92 && progress > 0.75;
+        if (saved) { penaltyFlight = 0; finishPenaltyShot(false); penaltyShotResolved = true; }
+        else if (penaltyFlight <= 0) { const goal = Math.abs(penaltyTargetX) < 2.48; finishPenaltyShot(goal); penaltyShotResolved = true; }
+      }
+    } else {
+      const desiredX = THREE.MathUtils.clamp(moveX * 2.15, -2.15, 2.15);
+      player.position.x += (desiredX - player.position.x) * Math.min(1, delta * 5);
+      if (penaltyShotResolved) {
+        penaltyKeeperMove += delta;
+        if (penaltyKeeperMove > 1.7) { penaltyKeeperMove = 0; takePenaltyShot(); }
+      }
+      if (penaltyFlight > 0) {
+        penaltyFlight = Math.max(0, penaltyFlight - delta);
+        const progress = 1 - penaltyFlight / 1.15;
+        penaltyBall.position.x = penaltyTargetX * progress;
+        penaltyBall.position.y = 0.3 + Math.sin(progress * Math.PI) * 1.05;
+        penaltyBall.position.z = -5.65 + progress * 7.0;
+        const saved = Math.abs(player.position.x - penaltyTargetX) < 1.0 && progress > 0.68;
+        if (saved) { penaltyFlight = 0; finishPenaltyShot(false); penaltyShotResolved = true; }
+        else if (penaltyFlight <= 0) { finishPenaltyShot(Math.abs(penaltyTargetX) < 2.48); penaltyShotResolved = true; }
+      }
+    }
+    const keeperTarget = penaltyPlayerShoots ? keeper.position.x : 0;
+    if (penaltyPlayerShoots) keeper.position.x += (keeperTarget - keeper.position.x) * Math.min(1, delta * 4);
+    player.rotation.y = penaltyPlayerShoots ? Math.PI : 0;
+    camera.position.set(0, 9.2, 14.5);
+    camera.lookAt(0, 1.0, -2.4);
+    renderer.render(scene, camera);
+    return;
+  }
   if (!roundOver && !trainingMode && !networkReady) {
     matchTimeRemaining = Math.max(0, matchTimeRemaining - delta);
     matchTimeEl.textContent = formatMatchTime(matchTimeRemaining);
