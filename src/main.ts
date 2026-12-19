@@ -328,7 +328,7 @@ pylonLightStrips.instanceMatrix.needsUpdate = true;
 pylonBody.castShadow = true;
 scene.add(pylonBody, pylonBeacons, pylonLightStrips);
 
-// Small amber service markers add visual rhythm around the MONTRA center decal.
+// Small amber service markers add visual rhythm around the KICKERS arena center.
 const deckMarkerMaterial = new THREE.MeshStandardMaterial({
   color: 0xffd078, emissive: 0x8b4c13, emissiveIntensity: 0.48,
   metalness: 0.55, roughness: 0.32
@@ -446,25 +446,21 @@ scoreboardTexture.magFilter = THREE.LinearFilter;
 scoreboardTexture.minFilter = THREE.LinearMipmapLinearFilter;
 scoreboardTexture.generateMipmaps = true;
 scoreboardTexture.anisotropy = renderer.capabilities.getMaxAnisotropy();
-// KICKERS tracks the MONTRA token on Kinetiq Elysium (chain ID 99901).
-// Kinetiq's token page is the authoritative market/explorer source for this contract.
-const MARKET_TOKEN_ADDRESSES: string[] = [
-  '0x063f7cc5339f92a5fd7baf3d22233044fda1f327'
-];
-const MARKET_TOKEN_ADDRESS = MARKET_TOKEN_ADDRESSES[0];
+// KICKERS discovers live token markets on Robinhood Chain through DexScreener.
+// No token contract is hard-coded: the feed only displays pairs indexed for this chain.
 type ArenaMarketData = {
   address: string; symbol: string; name: string; iconUrl: string | null; priceUsd: number; change24h: number | null;
   marketCap: number | null; liquidity: number | null; volume24h: number | null;
   dexId: string; pairUrl: string; updatedAt: number;
 };
 const arenaMarkets = new Map<string, ArenaMarketData>();
-let topElysiumTokens: ArenaMarketData[] = [];
+let topRobinhoodTokens: ArenaMarketData[] = [];
 let topTokensLoading = true;
 let arenaMarket: ArenaMarketData | null = null;
-let selectedMarketAddress = MARKET_TOKEN_ADDRESS;
+let selectedMarketAddress = '';
 let marketLoading = true;
 let marketError = false;
-let scoreboardMessage = 'CONNECTING TO ELYSIUM MARKET';
+let scoreboardMessage = 'CONNECTING TO ROBINHOOD CHAIN';
 let marketLogo: HTMLImageElement | null = null;
 const marketZoomButton = document.createElement('button');
 marketZoomButton.id = 'market-zoom-toggle'; marketZoomButton.type = 'button';
@@ -475,11 +471,11 @@ const marketZoomPanel = document.createElement('section');
 marketZoomPanel.id = 'market-zoom-panel'; marketZoomPanel.className = 'market-zoom-panel';
 marketZoomPanel.hidden = true;
 marketZoomPanel.setAttribute('role', 'dialog'); marketZoomPanel.setAttribute('aria-modal', 'true');
-marketZoomPanel.setAttribute('aria-label', 'Live Elysium token market');
+marketZoomPanel.setAttribute('aria-label', 'Live Robinhood Chain token market');
 marketZoomPanel.innerHTML = `
   <div class="market-zoom-card">
     <button class="market-zoom-close" type="button" aria-label="Close live market">CLOSE</button>
-    <div class="market-zoom-heading"><span>ELYSIUM NETWORK · DEXSCREENER LIVE FEED</span><strong>TOP 10 ELYSIUM TOKENS</strong></div>
+    <div class="market-zoom-heading"><span>ROBINHOOD CHAIN · DEXSCREENER LIVE FEED</span><strong>TOP 10 ROBINHOOD TOKENS</strong></div>
     <div class="market-token-list" role="list" aria-label="Tracked tokens"></div>
     <div class="market-zoom-brand"><img class="market-zoom-icon" alt="Token logo"><div><span>SELECTED TOKEN</span><h2 class="market-zoom-name">TOKEN MARKET</h2><code class="market-zoom-address"></code></div></div>
     <div class="market-zoom-price"><strong class="market-zoom-price-value">—</strong><span class="market-zoom-change">WAITING FOR DATA</span></div>
@@ -488,28 +484,28 @@ marketZoomPanel.innerHTML = `
       <div><span>LIQUIDITY</span><strong class="market-zoom-liquidity">—</strong></div>
       <div><span>24H VOLUME</span><strong class="market-zoom-volume">—</strong></div>
     </div>
-    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327" target="_blank" rel="noopener noreferrer">OPEN KINETIQ TOKEN PAGE</a></div>
+    <div class="market-zoom-footer"><span class="market-zoom-updated">UPDATING EVERY 30 SECONDS</span><a class="market-zoom-link" href="https://robinhoodchain.blockscout.com" target="_blank" rel="noopener noreferrer">OPEN ROBINHOOD EXPLORER</a></div>
   </div>`;
 document.getElementById('app')?.append(marketZoomPanel);
 const marketZoomImage = marketZoomPanel.querySelector<HTMLImageElement>('.market-zoom-icon')!;
 const marketTokenList = marketZoomPanel.querySelector<HTMLDivElement>('.market-token-list')!;
 function renderMarketTokenList() {
   marketTokenList.replaceChildren();
-  if (topTokensLoading && topElysiumTokens.length === 0) {
+  if (topTokensLoading && topRobinhoodTokens.length === 0) {
     const loading = document.createElement('p');
     loading.className = 'market-token-option-empty';
-    loading.textContent = 'SCANNING DEXSCREENER ELYSIUM MARKETS…';
+    loading.textContent = 'SCANNING ROBINHOOD CHAIN MARKETS…';
     marketTokenList.append(loading);
     return;
   }
-  if (topElysiumTokens.length === 0) {
+  if (topRobinhoodTokens.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'market-token-option-empty';
-    empty.textContent = 'NO INDEXED ELYSIUM TOKENS FOUND';
+    empty.textContent = 'NO ROBINHOOD CHAIN TOKENS FOUND';
     marketTokenList.append(empty);
     return;
   }
-  topElysiumTokens.slice(0, 10).forEach((data, index) => {
+  topRobinhoodTokens.slice(0, 10).forEach((data, index) => {
     const item = document.createElement('button');
     item.type = 'button'; item.className = 'market-token-option';
     item.classList.toggle('selected', data.address === selectedMarketAddress);
@@ -557,14 +553,14 @@ function selectMarket(address: string) {
   drawArenaScoreboard();
 }
 function updateMarketZoom() {
-  marketZoomButton.textContent = topTokensLoading ? 'TOP ELYSIUM TOKENS · SCANNING' : 'TOP ELYSIUM TOKENS · ' + topElysiumTokens.length + '/10';
+  marketZoomButton.textContent = topTokensLoading ? 'TOP ROBINHOOD TOKENS · SCANNING' : 'TOP ROBINHOOD TOKENS · ' + topRobinhoodTokens.length + '/10';
   if (!arenaMarket) {
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-name')!.textContent = 'MARKET DATA UNAVAILABLE';
     marketZoomPanel.querySelector<HTMLElement>('.market-zoom-address')!.textContent = '';
     marketZoomImage.hidden = true;
     const marketLink = marketZoomPanel.querySelector<HTMLAnchorElement>('.market-zoom-link')!;
-    marketLink.href = 'https://elysium.kinetiq.xyz/token/0x063f7cc5339f92a5fd7baf3d22233044fda1f327';
-    marketLink.textContent = 'OPEN KINETIQ TOKEN PAGE';
+    marketLink.href = 'https://robinhoodchain.blockscout.com';
+    marketLink.textContent = 'OPEN ROBINHOOD EXPLORER';
     return;
   }
   marketZoomImage.src = arenaMarket.iconUrl || '';
@@ -613,7 +609,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     const change = arenaMarket.change24h;
     ctx.textAlign = 'left'; ctx.fillStyle = '#a9c5e8'; ctx.font = '700 18px system-ui';
     ctx.fillText(`${arenaMarket.name.toUpperCase()}  ·  ${arenaMarket.symbol}`, 30, 76);
-    // Always render a visible MONTRA mark. Remote token artwork can fail to load
+    // Always render a visible KICKERS mark. Remote token artwork can fail to load
     // (or be blocked by CORS), which previously left the arena display looking blank.
     ctx.save();
     ctx.fillStyle = '#f2f5f7';
@@ -624,7 +620,7 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     } else {
       ctx.fillStyle = '#101116';
       ctx.font = '900 36px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('M', 707, 79);
+      ctx.fillText('K', 707, 79);
       ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
@@ -650,9 +646,9 @@ function drawArenaScoreboard(message = scoreboardMessage) {
     ctx.textAlign = 'center'; ctx.fillStyle = '#ffffff'; ctx.font = '900 34px system-ui';
     ctx.fillText(marketLoading ? 'LOADING LIVE TOKEN DATA' : 'MARKET DATA UNAVAILABLE', 384, 137);
     ctx.fillStyle = '#a9c5e8'; ctx.font = '600 17px system-ui';
-    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'ELYSIUM NETWORK  ·  OPEN DEXSCREENER PAIR', 384, 183);
+    ctx.fillText(marketLoading ? 'KINETIQ ELYSIUM  ·  MONTRA' : 'ROBINHOOD CHAIN  ·  OPEN DEXSCREENER PAIR', 384, 183);
   }
-  if (message !== 'CONNECTING TO ELYSIUM MARKET' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
+  if (message !== 'CONNECTING TO ROBINHOOD CHAIN' && message !== 'LIVE MATCH' && message !== 'ONLINE SHOWDOWN' && message !== 'PRACTICE ROUND') {
     ctx.textAlign = 'right'; ctx.fillStyle = '#ffd166'; ctx.font = '800 14px system-ui'; ctx.fillText(message, 738, 65);
   }
   scoreboardTexture.needsUpdate = true;
@@ -679,6 +675,15 @@ function marketNumber(...values: unknown[]): number | null {
   return null;
 }
 async function refreshArenaMarket() {
+  if (!selectedMarketAddress) {
+    marketLoading = false;
+    marketError = false;
+    arenaMarket = null;
+    scoreboardMessage = 'SCANNING ROBINHOOD CHAIN';
+    updateMarketZoom();
+    drawArenaScoreboard(scoreboardMessage);
+    return;
+  }
   marketLoading = true;
   marketError = false;
   updateMarketZoom();
@@ -688,7 +693,7 @@ async function refreshArenaMarket() {
   const timeout = window.setTimeout(() => controller.abort(), 12000);
   try {
     // DexScreener's public token-pairs endpoint returns all indexed pools for this Elysium token.
-    const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${address}`, {
+    const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/robinhood/${address}`, {
       method: 'GET',
       headers: { Accept: 'application/json' },
       signal: controller.signal,
@@ -720,7 +725,7 @@ async function refreshArenaMarket() {
     if (priceUsd === null || priceUsd < 0) throw new Error('DexScreener pair does not have a USD price yet');
     const data: ArenaMarketData = {
       address,
-      name: typeof token.name === 'string' && token.name ? token.name : 'Elysium Token',
+      name: typeof token.name === 'string' && token.name ? token.name : 'Robinhood Chain Token',
       symbol: typeof token.symbol === 'string' && token.symbol ? token.symbol : 'TOKEN',
       iconUrl: typeof info.imageUrl === 'string' && info.imageUrl ? info.imageUrl : null,
       priceUsd,
@@ -729,7 +734,7 @@ async function refreshArenaMarket() {
       liquidity: marketNumber(liquidity.usd),
       volume24h: marketNumber(volume.h24),
       dexId: typeof pair.dexId === 'string' && pair.dexId ? pair.dexId : 'DEXSCREENER',
-      pairUrl: typeof pair.url === 'string' && pair.url ? pair.url : `https://dexscreener.com/elysium/${String(pair.pairAddress || address)}`,
+      pairUrl: typeof pair.url === 'string' && pair.url ? pair.url : `https://dexscreener.com/robinhood/${String(pair.pairAddress || address)}`,
       updatedAt: Date.now()
     };
     arenaMarkets.set(address, data);
@@ -762,23 +767,23 @@ async function refreshTopElysiumTokens() {
       fetch('https://api.dexscreener.com/token-profiles/latest/v1', { cache: 'no-store' }),
       fetch('https://api.dexscreener.com/token-boosts/latest/v1', { cache: 'no-store' }),
       fetch('https://api.dexscreener.com/token-boosts/top/v1', { cache: 'no-store' }),
-      fetch('https://api.dexscreener.com/latest/dex/search?q=elysium', { cache: 'no-store' })
+      fetch('https://api.dexscreener.com/latest/dex/search?q=robinhood', { cache: 'no-store' })
     ]);
     const responses = [profilesResponse, latestBoostsResponse, topBoostsResponse, searchResponse];
     if (responses.some(response => !response.ok)) throw new Error('DexScreener discovery endpoint returned an error');
     const [profiles, latestBoosts, topBoosts, searchResult] = await Promise.all([
       profilesResponse.json(), latestBoostsResponse.json(), topBoostsResponse.json(), searchResponse.json()
     ]) as [Array<Record<string, unknown>>, Array<Record<string, unknown>>, Array<Record<string, unknown>>, Record<string, unknown>];
-    const addresses = new Set<string>([MARKET_TOKEN_ADDRESS.toLowerCase()]);
+    const addresses = new Set<string>();
     const addCandidate = (item: Record<string, unknown>) => {
-      if (String(item.chainId || '').toLowerCase() !== 'elysium') return;
+      if (String(item.chainId || '').toLowerCase() !== 'robinhood') return;
       const address = String(item.tokenAddress || '').toLowerCase();
       if (/^0x[a-f0-9]{40}$/.test(address)) addresses.add(address);
     };
     for (const item of [...(Array.isArray(profiles) ? profiles : []), ...(Array.isArray(latestBoosts) ? latestBoosts : []), ...(Array.isArray(topBoosts) ? topBoosts : [])]) addCandidate(item);
     const searchPairs = Array.isArray(searchResult.pairs) ? searchResult.pairs as Array<Record<string, unknown>> : [];
     for (const pair of searchPairs) {
-      if (String(pair.chainId || '').toLowerCase() !== 'elysium') continue;
+      if (String(pair.chainId || '').toLowerCase() !== 'robinhood') continue;
       const base = pair.baseToken && typeof pair.baseToken === 'object' ? pair.baseToken as Record<string, unknown> : {};
       const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? pair.quoteToken as Record<string, unknown> : {};
       for (const token of [base, quote]) {
@@ -793,7 +798,7 @@ async function refreshTopElysiumTokens() {
       while (cursor < candidateAddresses.length) {
         const address = candidateAddresses[cursor++];
         try {
-          const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${address}`, { cache: 'no-store' });
+          const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/robinhood/${address}`, { cache: 'no-store' });
           if (!response.ok) return;
           const pairs = await response.json() as Array<Record<string, unknown>>;
           if (!Array.isArray(pairs)) continue;
@@ -816,35 +821,41 @@ async function refreshTopElysiumTokens() {
           const priceUsd = tokenIsBase ? basePrice : basePrice !== null && nativePrice !== null && nativePrice > 0 ? basePrice / nativePrice : null;
           if (priceUsd === null || priceUsd < 0) continue;
           const data: ArenaMarketData = {
-            address, name: String(token.name || 'Elysium Token'), symbol: String(token.symbol || 'TOKEN'),
+            address, name: String(token.name || 'Robinhood Chain Token'), symbol: String(token.symbol || 'TOKEN'),
             iconUrl: typeof (bestPair.info as Record<string, unknown> | undefined)?.imageUrl === 'string' ? String((bestPair.info as Record<string, unknown>).imageUrl) : null,
             priceUsd, change24h: marketNumber(priceChange.h24),
             marketCap: marketNumber(bestPair.marketCap, bestPair.fdv),
             liquidity: marketNumber(liquidity.usd), volume24h: marketNumber(volume.h24),
             dexId: String(bestPair.dexId || 'DEXSCREENER'),
-            pairUrl: String(bestPair.url || `https://dexscreener.com/elysium/${bestPair.pairAddress || address}`),
+            pairUrl: String(bestPair.url || `https://dexscreener.com/robinhood/${bestPair.pairAddress || address}`),
             updatedAt: Date.now()
           };
           arenaMarkets.set(address, data);
           marketData.push(data);
-        } catch (error) { console.warn('KICKERS Elysium token scan failed:', address, error); }
+        } catch (error) { console.warn('KICKERS Robinhood token scan failed:', address, error); }
       }
     };
     await Promise.all(Array.from({ length: Math.min(5, candidateAddresses.length) }, () => worker()));
     if (!marketData.some(item => item.address === selectedMarketAddress) && arenaMarkets.has(selectedMarketAddress)) marketData.push(arenaMarkets.get(selectedMarketAddress)!);
-    topElysiumTokens = marketData
+    topRobinhoodTokens = marketData
       .filter(item => item.volume24h !== null || item.liquidity !== null)
       .sort((a, b) => (b.volume24h ?? 0) - (a.volume24h ?? 0) || (b.liquidity ?? 0) - (a.liquidity ?? 0))
       .slice(0, 10);
+    if (!selectedMarketAddress && topRobinhoodTokens.length > 0) {
+      selectedMarketAddress = topRobinhoodTokens[0].address;
+      arenaMarket = arenaMarkets.get(selectedMarketAddress) || topRobinhoodTokens[0];
+      loadMarketLogo(arenaMarket);
+      void refreshArenaMarket();
+    }
     topTokensLoading = false;
-    if (arenaMarket && topElysiumTokens.some(item => item.address === selectedMarketAddress)) arenaMarket = arenaMarkets.get(selectedMarketAddress) || arenaMarket;
+    if (arenaMarket && topRobinhoodTokens.some(item => item.address === selectedMarketAddress)) arenaMarket = arenaMarkets.get(selectedMarketAddress) || arenaMarket;
     renderMarketTokenList();
     updateMarketZoom();
   } catch (error) {
     topTokensLoading = false;
     renderMarketTokenList();
     updateMarketZoom();
-    console.warn('KICKERS Top Elysium token feed failed:', error);
+    console.warn('KICKERS Robinhood token feed failed:', error);
   }
 }
 void refreshTopElysiumTokens();
@@ -861,8 +872,7 @@ drawArenaScoreboard();
 let scoreboardRefresh = 0;
 // Grid removed for a clean white arena floor.
 
-// MONTRA floor decal: keep the raised arena tile and load the official
-// MONTRA token logo from DexScreener's metadata for the verified token address.
+// KICKERS arena center tile. Market branding is shown on the stadium display.
 const baseTile = new THREE.Mesh(
   new THREE.BoxGeometry(3.9, 0.035, 3.9),
   new THREE.MeshBasicMaterial({ color: 0x171c2d })
@@ -891,51 +901,6 @@ trophyFoot.position.y = -0.13; trophy.add(trophyFoot);
 trophy.visible = false;
 scene.add(trophy);
 
-const baseTextureLoader = new THREE.TextureLoader();
-void (async () => {
-  try {
-    const response = await fetch(`https://api.dexscreener.com/token-pairs/v1/elysium/${MARKET_TOKEN_ADDRESS}`, { cache: 'no-store' });
-    if (!response.ok) throw new Error(`DexScreener HTTP ${response.status}`);
-    const pairs = await response.json() as Array<Record<string, unknown>>;
-    const tokenAddress = MARKET_TOKEN_ADDRESS.toLowerCase();
-    const matchingPairs = (Array.isArray(pairs) ? pairs : []).filter(pair => {
-      const base = pair.baseToken && typeof pair.baseToken === 'object' ? String((pair.baseToken as Record<string, unknown>).address || '').toLowerCase() : '';
-      const quote = pair.quoteToken && typeof pair.quoteToken === 'object' ? String((pair.quoteToken as Record<string, unknown>).address || '').toLowerCase() : '';
-      return base === tokenAddress || quote === tokenAddress;
-    });
-    matchingPairs.sort((a, b) =>
-      (marketNumber((b.liquidity as Record<string, unknown> | null)?.usd) ?? 0) -
-      (marketNumber((a.liquidity as Record<string, unknown> | null)?.usd) ?? 0)
-    );
-    const logoUrl = matchingPairs[0]?.info && typeof matchingPairs[0].info === 'object'
-      ? (matchingPairs[0].info as Record<string, unknown>).imageUrl
-      : null;
-    if (typeof logoUrl !== 'string' || !logoUrl) throw new Error('Official MONTRA logo not found in token metadata');
-    baseTextureLoader.load(
-      logoUrl,
-      (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        const mark = new THREE.Mesh(
-          new THREE.PlaneGeometry(2.55, 2.55),
-          new THREE.MeshBasicMaterial({
-            map: texture,
-            transparent: true,
-            depthWrite: false,
-            side: THREE.DoubleSide
-          })
-        );
-        mark.rotation.x = -Math.PI / 2;
-        mark.position.set(0, -0.045, 0);
-        mark.renderOrder = 21;
-        scene.add(mark);
-      },
-      undefined,
-      (error) => console.error('MONTRA floor logo failed to load:', error)
-    );
-  } catch (error) {
-    console.error('MONTRA floor logo metadata failed:', error);
-  }
-})();
 
 function material(color: string) { return new THREE.MeshStandardMaterial({ color, roughness: 0.56, metalness: 0.12 }); }
 function addMesh(parent: THREE.Group, geometry: THREE.BufferGeometry, color: string, x: number, y: number, z: number) {
