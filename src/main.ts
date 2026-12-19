@@ -1399,8 +1399,16 @@ function finishPenaltyShot(scored: boolean) {
   resetPenaltyPositions();
   updatePenaltyHud(penaltyPlayerShoots ? 'YOUR TURN · TAKE THE SHOT' : 'BOT SHOOTS · MOVE TO SAVE');
 }
-function takePenaltyShot() {
-  if (roundOver || gamePaused || !penaltyShotResolved) return;
+function takePenaltyShot(botKick = false) {
+  if (roundOver || gamePaused) return;
+  if (!penaltyPlayerShoots && !botKick) {
+    const dive = moveX || (player.position.x < 0 ? -1 : 1);
+    player.position.x = THREE.MathUtils.clamp(player.position.x + dive * 1.35, -2.15, 2.15);
+    updatePenaltyHud('GOALKEEPER DIVE!');
+    playSound('kick');
+    return;
+  }
+  if (!penaltyShotResolved) return;
   penaltyShotResolved = false;
   penaltyFlight = 1.15;
   if (penaltyPlayerShoots) {
@@ -2487,7 +2495,7 @@ function animate() {
       player.position.x += (desiredX - player.position.x) * Math.min(1, delta * 5);
       if (penaltyShotResolved) {
         penaltyKeeperMove += delta;
-        if (penaltyKeeperMove > 1.7) { penaltyKeeperMove = 0; takePenaltyShot(); }
+        if (penaltyKeeperMove > 1.7) { penaltyKeeperMove = 0; takePenaltyShot(true); }
       }
       if (penaltyFlight > 0) {
         penaltyFlight = Math.max(0, penaltyFlight - delta);
