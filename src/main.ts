@@ -106,11 +106,38 @@ function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roun
 function announce(s:string){feedback.textContent=s;feedback.classList.add('show');feedbackUntil=performance.now()+1100;}
 function resetBall(){ball.position.set(0,.34,7.2);ballMark.position.copy(ball.position);ballShadow.position.set(0,.012,7.2);ball.scale.setScalar(1);}
 function animateShot(target:number,scored:boolean,done:()=>void){busy=true;sync();const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),to=new THREE.Vector3(target*4.6,scored?1.3:2.25,goalZ-.1);const dive=keeperTarget;const isPlayer=phase==='player-shoot';const baseZ=striker.position.z;function frame(now:number){const t=clamp((now-start)/1050,0,1),e=1-Math.pow(1-t,2);if(isPlayer){const run=Math.max(0,Math.min(1,t/.42));striker.position.z=baseZ-run*.92;const kick=Math.max(0,Math.sin(Math.max(0,(t-.22)/.78)*Math.PI));kickLeg.rotation.x=-.12+kick*1.65;supportLeg.rotation.x=-kick*.18;striker.rotation.x=-kick*.09;armPivots[0].rotation.z=-.12-kick*.22;armPivots[1].rotation.z=.12+kick*.3;}ball.position.lerpVectors(from,to,e);ball.position.y+=Math.sin(Math.PI*t)*2.5;ball.rotation.x+=.22;ball.rotation.z+=.16;ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.25,1-t*.65));keeper.position.x=THREE.MathUtils.lerp(0,dive*2.5,e);keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.65,e);keeper.scale.y=1-e*.13;renderer.render(scene,camera);if(t<1)requestAnimationFrame(frame);else{announce(scored?'GOAL!':'SAVED!');goalGlow.intensity=scored?8:0;setTimeout(()=>{goalGlow.intensity=0;resetBall();keeper.position.x=0;keeper.rotation.z=0;keeper.scale.y=1;striker.position.z=baseZ;kickLeg.rotation.x=0;supportLeg.rotation.x=0;striker.rotation.x=0;armPivots.forEach(a=>a.rotation.set(0,0,0));busy=false;done();},750);}}requestAnimationFrame(frame);}
-function finishIfNeeded(){if(round>=5&&you!==bot){endMatch();return true;}if(round>=5&&you===bot){round++;phase='player-shoot';aim=0;sync();announce('SUDDEN DEATH');return false;}return false;}
+function finishRound(){
+  round++;
+  if(round>5&&you!==bot){endMatch();return;}
+  if(round>5&&you===bot)announce('SUDDEN DEATH');
+  phase='player-shoot';aim=0;keeperTarget=0;sync();
+}
 function endMatch(){phase='finished';resultTitle.textContent=you>bot?'YOU WIN':'BOT WINS';resultCopy.textContent=you>bot?'Clinical finishing. The shootout is yours.':'The bot takes this one. Ready for a rematch?';result.hidden=false;sync();}
-function afterPlayerShot(){phase='player-keep';keeperTarget=0;aim=0;sync();setTimeout(botShoot,1550);}
-function botShoot(){if(phase!=='player-keep'||busy)return;const target=[-.78,0,.78][Math.floor(Math.random()*3)],scored=Math.abs(target-keeperTarget)>.48&&Math.random()<.72;animateShot(target,scored,()=>{if(scored)bot++;phase='player-shoot';if(finishIfNeeded())return;sync();});}
-function playerShoot(){if(busy||phase!=='player-shoot')return;const target=aim,guess=[-.78,0,.78][Math.floor(Math.random()*3)];keeperTarget=guess;const scored=Math.abs(target-guess)>.48&&Number(power.value)>=45;animateShot(target,scored,()=>{if(scored)you++;if(round<5||you===bot)afterPlayerShot();else finishIfNeeded();});}
+function afterPlayerShot(){phase='player-keep';keeperTarget=0;sync();setTimeout(botShoot,1250);}
+function botShoot(){
+  if(phase!=='player-keep'||busy)return;
+  const lanes=[-.72,0,.72];
+  const target=lanes[Math.floor(Math.random()*lanes.length)];
+  const scored=Math.abs(target-keeperTarget)>.48&&Math.random()<.76;
+  animateShot(target,scored,()=>{
+    if(scored)bot++;
+    finishRound();
+  });
+}
+function playerShoot(){
+  if(busy||phase!=='player-shoot')return;
+  const target=aim;
+  const guess=[-.72,0,.72][Math.floor(Math.random()*3)];
+  keeperTarget=guess;
+  const shotPower=Number(power.value);
+  const powerPenalty=shotPower<48?0.2:shotPower>91?0.18:0;
+  const keeperReads=Math.abs(target-guess)<=.48;
+  const scored=!keeperReads&&Math.random()>powerPenalty;
+  animateShot(target,scored,()=>{
+    if(scored)you++;
+    afterPlayerShot();
+  });
+}
 function dive(d:number){if(busy||phase!=='player-keep')return;keeperTarget=d;keeper.position.x=d*1.2;keeper.rotation.z=-d*.2;hint.textContent=d<0?'You commit left.':'You commit right.';diveLeft.disabled=diveRight.disabled=true;setTimeout(()=>{diveLeft.disabled=diveRight.disabled=false;},450);}
 left.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim-.72,-.72,.72);sync();});right.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim+.72,-.72,.72);sync();});power.addEventListener('input',()=>{powerValue.textContent=power.value+'%';});action.addEventListener('click',()=>{if(phase==='player-shoot')playerShoot();});diveLeft.addEventListener('click',()=>dive(-.72));diveRight.addEventListener('click',()=>dive(.72));
 el<HTMLButtonElement>('restart').addEventListener('click',()=>{round=1;you=0;bot=0;aim=0;keeperTarget=0;phase='player-shoot';busy=false;result.hidden=true;feedback.classList.remove('show');resetBall();keeper.position.x=0;sync();});
