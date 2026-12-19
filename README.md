@@ -50,7 +50,7 @@ npm run preview
 
 Blockchain integration is optional and does not require a token. Online services may have usage limits or costs as the game scales.
 
-KICKERS targets Robinhood Chain Mainnet (chain ID `4663`, native gas token `ETH`). The in-game Live Feed discovers Robinhood Chain tokens from DexScreener's latest token profiles, latest/top boosts, and search results, then ranks up to 10 indexed tokens by 24-hour volume (liquidity is the tie-breaker). The feed refreshes every 60 seconds; the selected token market refreshes every 30 seconds. Token price, 24-hour change, market cap/FDV, liquidity, and volume come from DexScreener. Missing values are not fabricated. This is the top 10 among tokens discovered and indexed by DexScreener, not a guaranteed exhaustive chain-wide ranking.
+KICKERS targets Robinhood Chain Mainnet (chain ID `4663`, native gas token `ETH`). The in-game Live Feed discovers Robinhood Chain tokens from DexScreener's latest token profiles, latest/top boosts, and search results, then ranks up to 10 indexed tokens by 24-hour volume (liquidity is the tie-breaker). The feed refreshes every 60 seconds; the selected token market refreshes every 30 seconds. Token price, 24-hour change, market cap/FDV, liquidity, and volume come from DexScreener. Missing values are not fabricated. DexScreener's network slug for this chain is `robinhood`. This is the top 10 among tokens discovered and indexed by DexScreener, not a guaranteed exhaustive chain-wide ranking.
 
 Robinhood Chain network configuration: RPC `https://rpc.mainnet.chain.robinhood.com`, chain ID `4663`, currency `ETH`, explorer `https://robinhoodchain.blockscout.com`. Robinhood documents its public RPC as rate-limited; use a dedicated provider for production traffic.
 
