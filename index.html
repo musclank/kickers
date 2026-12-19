@@ -243,6 +243,18 @@
     </script>
     <script type="module" src="/src/main.ts"></script>
     <script type="module" src="/src/creator2.ts"></script>
+    <script>
+      // Retry the normal game-start handler after all module scripts have initialized.
+      // This protects the homepage flow from browsers that restore the landing overlay
+      // after a cached page transition.
+      window.addEventListener("load", () => {
+        const screen = document.getElementById("start-screen");
+        const start = document.getElementById("start-game");
+        if (screen && start && !screen.hidden) {
+          start.click();
+        }
+      }, { once: true });
+    </script>
   
 
 
