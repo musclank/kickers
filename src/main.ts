@@ -7,7 +7,7 @@ const el=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;
 const roundEl=el<HTMLElement>('round'),youEl=el<HTMLElement>('you-score'),botEl=el<HTMLElement>('bot-score');
 const turnEl=el<HTMLElement>('turn'),roleEl=el<HTMLElement>('role-label'),aimLabel=el<HTMLElement>('aim-label');
 const aimValue=el<HTMLElement>('aim-value'),power=el<HTMLInputElement>('power'),powerValue=el<HTMLElement>('power-value');
-const powerRow=el<HTMLElement>('power-row'),aimControls=el<HTMLElement>('aim-controls');
+const powerRow=el<HTMLElement>('power-row'),aimControls=el<HTMLElement>('aim-controls'),shotTypeControls=el<HTMLElement>('shot-types');
 const action=el<HTMLButtonElement>('action'),left=el<HTMLButtonElement>('aim-left'),right=el<HTMLButtonElement>('aim-right');
 const diveLeft=el<HTMLButtonElement>('dive-left'),diveRight=el<HTMLButtonElement>('dive-right');
 const hint=el<HTMLElement>('hint'),feedback=el<HTMLElement>('feedback'),result=el<HTMLElement>('result');
@@ -16,6 +16,8 @@ let round=1,you=0,bot=0,aim=0,phase:'player-shoot'|'player-keep'|'finished'='pla
 let keeperTarget=0,hasDived=false,shots=0,goals=0,saves=0,misses=0,streak=0,bestStreak=0;
 const playerShotLanes=[0,0,0];
 let difficulty='pro',gameMode='classic',roundLimit=5,feedbackUntil=0,shotAnimation:((t:number)=>void)|null=null,shotStart=0;
+type ShotType='placed'|'power'|'chip'|'curve';
+let selectedShotType:ShotType='placed';
 const difficultyEl=el<HTMLSelectElement>('difficulty'),formatEl=el<HTMLSelectElement>('match-format'),modeEl=el<HTMLSelectElement>('match-mode'),stadiumEl=el<HTMLSelectElement>('stadium-preset'),statsEl=el<HTMLElement>('stats-line');
 const statStore='kickers-local-stats-v1';
 const soundToggle=el<HTMLButtonElement>('sound-toggle');
@@ -243,21 +245,23 @@ function updateCelebration(delta:number){
 }
 function setStadiumPreset(preset:string){if(preset==='day'){scene.background=new THREE.Color('#7da6b9');scene.fog=new THREE.Fog('#7da6b9',34,75);hemisphere.intensity=2.8;keyLight.intensity=4.3;fill.intensity=1.7;renderer.toneMappingExposure=1.22;}else if(preset==='dusk'){scene.background=new THREE.Color('#342b3d');scene.fog=new THREE.Fog('#342b3d',27,62);hemisphere.intensity=1.55;keyLight.intensity=2.6;fill.intensity=1.5;renderer.toneMappingExposure=1.08;}else{scene.background=new THREE.Color('#10251b');scene.fog=new THREE.Fog('#10251b',24,58);hemisphere.intensity=2.0;keyLight.intensity=3.4;fill.intensity=1.3;renderer.toneMappingExposure=1.12;}renderer.render(scene,camera);}
 function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.updateProjectionMatrix();}
-function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roundEl.textContent=gameMode==='training'?'SHOT '+round+' / '+roundLimit:round<=roundLimit?'ROUND '+round+' / '+roundLimit:'SUDDEN DEATH · '+(round-roundLimit);const shooting=phase==='player-shoot';striker.visible=shooting;roleEl.textContent=gameMode==='training'?'TRAINING MODE':shooting?'YOU ARE SHOOTING':'YOU ARE THE GOALKEEPER';turnEl.textContent=gameMode==='training'?'TRAINING · TAKE YOUR SHOT':shooting?'YOUR TURN · TAKE THE SHOT':'YOUR TURN · DEFEND THE GOAL';aimControls.hidden=!shooting;powerRow.hidden=!shooting;power.hidden=!shooting;diveLeft.hidden=shooting||gameMode==='training';diveRight.hidden=shooting||gameMode==='training';action.textContent=shooting?'SHOOT ↗':'BOT SHOOTING…';action.disabled=busy;aimValue.textContent=aimName();aimLabel.textContent='AIM · '+aimName();powerValue.textContent=power.value+'%';hint.textContent=shooting?'Aim with the arrows, set power, then shoot.':gameMode==='training'?'':'Choose your dive direction before the bot takes its shot.';}
+function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roundEl.textContent=gameMode==='training'?'SHOT '+round+' / '+roundLimit:round<=roundLimit?'ROUND '+round+' / '+roundLimit:'SUDDEN DEATH · '+(round-roundLimit);const shooting=phase==='player-shoot';striker.visible=shooting;roleEl.textContent=gameMode==='training'?'TRAINING MODE':shooting?'YOU ARE SHOOTING':'YOU ARE THE GOALKEEPER';turnEl.textContent=gameMode==='training'?'TRAINING · TAKE YOUR SHOT':shooting?'YOUR TURN · TAKE THE SHOT':'YOUR TURN · DEFEND THE GOAL';aimControls.hidden=!shooting;powerRow.hidden=!shooting;power.hidden=!shooting;shotTypeControls.hidden=!shooting;diveLeft.hidden=shooting||gameMode==='training';diveRight.hidden=shooting||gameMode==='training';action.textContent=shooting?'SHOOT ↗':'BOT SHOOTING…';action.disabled=busy;aimValue.textContent=aimName();aimLabel.textContent='AIM · '+aimName();powerValue.textContent=power.value+'%';hint.textContent=shooting?'Aim with the arrows, set power, then shoot.':gameMode==='training'?'':'Choose your dive direction before the bot takes its shot.';}
 function announce(s:string){feedback.textContent=s;feedback.classList.add('show');feedbackUntil=performance.now()+1100;}
 function resetBall(){ball.position.set(0,.34,7.2);ballMark.position.copy(ball.position);ballShadow.position.set(0,.012,7.2);ball.scale.setScalar(1);}
 function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  busy=true;sync();playKick();const isPlayer=phase==='player-shoot';if(isPlayer)playStrikerRun();
  const shotPower=isPlayer?Number(power.value):72;
- const duration=isPlayer?Math.round(1320-(shotPower-35)*3.7):1120;
+ const shotType:ShotType=isPlayer?selectedShotType:'placed';
+ const duration=isPlayer?Math.round((1320-(shotPower-35)*3.7)*(shotType==='power'?.76:shotType==='chip'?1.18:1)):1120;
  const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),totalDuration=duration+(outcome==='saved'?420:0);
  const dive=keeperTarget,baseZ=striker.position.z;
  const endX=outcome==='wide'?Math.sign(target||1)*6.2:outcome==='saved'?clamp(dive*2.9,-3.2,3.2):target*4.6;
- const endY=outcome==='goal'?1.05+(shotPower/100)*.55:outcome==='saved'?1.45:2.7;
+ const endY=outcome==='goal'?1.05+(shotPower/100)*.55+(shotType==='chip'?1.05:shotType==='power'?.12:0):outcome==='saved'?1.45+(shotType==='chip'?.3:0):2.7;
  const endZ=outcome==='saved'?goalZ+.72:goalZ-.18;
  const to=new THREE.Vector3(endX,endY,endZ);
- const bend=target*.42+(Math.random()-.5)*.12;
- const control=new THREE.Vector3(endX*.48+bend,Math.max(2.4,endY+2.3+shotPower/100*.7),2.5);
+ const bend=target*.42+(Math.random()-.5)*.12+(shotType==='curve'?Math.sign(target||1)*1.15:0);
+ const controlHeight=Math.max(2.4,endY+2.3+shotPower/100*.7)+(shotType==='chip'?1.45:shotType==='power'?-0.35:0);
+ const control=new THREE.Vector3(endX*.48+bend,controlHeight,2.5);
  const trajectory=new THREE.QuadraticBezierCurve3(from,control,to);
  const originalNetZ=net.position.z;
  function frame(now:number){
@@ -284,7 +288,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    keeperLegL.knee.rotation.x=.58*launch;keeperLegR.knee.rotation.x=.58*launch;
   }
   const point=trajectory.getPoint(e);ball.position.copy(point);if(rebound>0){const bounce=Math.sin(rebound*Math.PI);ball.position.x+=Math.sign(dive||target||1)*.72*rebound;ball.position.y=Math.max(.34,to.y+bounce*.52-rebound*.98);ball.position.z=to.z+rebound*2.35;}
-  const spin=shotPower/100;ball.rotation.x+=.18+spin*.2;ball.rotation.z+=.12+spin*.18;
+  const spin=shotPower/100+(shotType==='curve'?.9:shotType==='power'?.25:0);ball.rotation.x+=.18+spin*.2;ball.rotation.z+=.12+spin*.18;
   ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.22,1-t*.68));
   if(outcome==='goal'&&t>.82){const pulse=Math.sin(((t-.82)/.18)*Math.PI);net.scale.z=1+pulse*.5;net.position.z=originalNetZ-pulse*.2;}
   renderer.render(scene,camera);
@@ -335,16 +339,18 @@ function playerShoot(){
   recordPlayerLane(target);
   keeperTarget=guess;
   const shotPower=Number(power.value);
-  const powerPenalty=shotPower<48?.24:shotPower>91?.22:0;
+  const powerPenalty=(shotPower<48?.24:shotPower>91?.22:0)+(selectedShotType==='power'?.08:0);
   const keeperReads=Math.abs(target-guess)<=.48;
   const placementBonus=Math.abs(target)>.5?.08:0;
-  const outcome: 'goal'|'saved'|'wide'=keeperReads&&Math.random()>.12?'saved':Math.random()<(1-powerPenalty+placementBonus)?'goal':'wide';
+  const saveChance=selectedShotType==='curve'?.76:selectedShotType==='chip'?.84:.88;
+  const outcome: 'goal'|'saved'|'wide'=keeperReads&&Math.random()>saveChance?'saved':Math.random()<(1-powerPenalty+placementBonus)?'goal':'wide';
   animateShot(target,outcome,()=>{
     shots++;if(outcome==='goal'){you++;goals++;streak++;bestStreak=Math.max(bestStreak,streak);}else{if(outcome==='saved')saves++;else misses++;streak=0;}
     updateStats();afterPlayerShot();
   });
 }
 function dive(d:number){if(busy||phase!=='player-keep')return;keeperTarget=d;hasDived=true;keeper.position.x=d*1.5;keeper.rotation.z=-d*.2;hint.textContent=d<0?'You commit left.':'You commit right.';diveLeft.disabled=diveRight.disabled=true;setTimeout(()=>{diveLeft.disabled=diveRight.disabled=false;},450);}
+shotTypeControls.addEventListener('click',(event)=>{const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-shot]');if(!button||phase!=='player-shoot'||busy)return;const type=button.dataset.shot as ShotType;if(!['placed','power','chip','curve'].includes(type))return;selectedShotType=type;shotTypeControls.querySelectorAll<HTMLButtonElement>('[data-shot]').forEach((item)=>{const active=item===button;item.classList.toggle('active',active);item.setAttribute('aria-pressed',String(active));});hint.textContent=type==='placed'?'Placed shot: balanced pace and accuracy.':type==='power'?'Power shot: faster and flatter, but harder to control.':type==='chip'?'Chip shot: lift the ball over the keeper.':'Curved shot: bend the ball away from the keeper.';});
 left.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim-.72,-.72,.72);sync();});right.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim+.72,-.72,.72);sync();});power.addEventListener('input',()=>{powerValue.textContent=power.value+'%';});action.addEventListener('click',()=>{if(phase==='player-shoot')playerShoot();});diveLeft.addEventListener('click',()=>dive(-.72));diveRight.addEventListener('click',()=>dive(.72));
 el<HTMLButtonElement>('restart').addEventListener('click',()=>{round=1;you=0;bot=0;aim=0;keeperTarget=0;hasDived=false;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;result.hidden=true;feedback.classList.remove('show');resetBall();keeper.position.x=0;updateStats();sync();});
 difficultyEl.addEventListener('change',()=>{difficulty=difficultyEl.value;});
