@@ -253,6 +253,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),totalDuration=duration+(outcome==='saved'?420:0);
  let previousFrame=start;
  const dive=keeperTarget,baseZ=striker.position.z,keeperBaseZ=keeper.position.z;
+ const reboundSide=Math.sign(target||dive||1)*(target===0&&dive===0?(Math.random()<.5?-1:1):1);
  const endX=outcome==='wide'?Math.sign(target||1)*6.2:outcome==='saved'?clamp(dive*2.9,-3.2,3.2):target*4.6;
  const endY=outcome==='goal'?1.05+(shotPower/100)*.55+(shotType==='chip'?1.05:shotType==='power'?.12:0):outcome==='saved'?1.45+(shotType==='chip'?.3:0):2.7;
  const endZ=outcome==='saved'?goalZ+.72:goalZ-.18;
@@ -284,7 +285,9 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    keeper.position.x=THREE.MathUtils.lerp(0,dive*3.8,diveEase);keeper.position.y=Math.sin(reaction*Math.PI)*.48;
    keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.82,diveEase);
    armL.rotation.z=-.72-dive*.88*reaction;armR.rotation.z=.72-dive*.88*reaction;
-   keeperArmL.elbow.rotation.z=-.5*reaction;keeperArmR.elbow.rotation.z=.5*reaction;
+   const saveReach=outcome==='saved'?smooth((t-.72)/.12):0;
+   keeperArmL.elbow.rotation.z=-.5*reaction-saveReach*.48;keeperArmR.elbow.rotation.z=.5*reaction+saveReach*.48;
+   keeperArmL.elbow.rotation.x=-saveReach*.28;keeperArmR.elbow.rotation.x=-saveReach*.28;
    legL.rotation.z=-dive*.28*reaction;legR.rotation.z=-dive*.28*reaction;
    keeperLegL.knee.rotation.x=.48*reaction;keeperLegR.knee.rotation.x=.48*reaction;
   }else{
@@ -299,7 +302,15 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    legL.rotation.z=-dive*.48*flight+(.12*flight);legR.rotation.z=-dive*.48*flight-(.12*flight);
    keeperLegL.knee.rotation.x=.82*flight;keeperLegR.knee.rotation.x=.82*flight;
   }
-  const point=trajectory.getPoint(e);ball.position.copy(point);if(rebound>0){const bounce=Math.sin(rebound*Math.PI);ball.position.x+=Math.sign(dive||target||1)*.72*rebound;ball.position.y=Math.max(.34,to.y+bounce*.52-rebound*.98);ball.position.z=to.z+rebound*2.35;}
+  const point=trajectory.getPoint(e);ball.position.copy(point);
+  if(rebound>0){
+   const bounce=Math.sin(rebound*Math.PI);
+   const lateral=1-Math.pow(1-rebound,2);
+   ball.position.x+=reboundSide*1.05*lateral;
+   ball.position.y=Math.max(.34,to.y+bounce*.58-rebound*Math.max(0,to.y-.34));
+   ball.position.z=to.z+rebound*2.25;
+   ball.rotation.z+=frameDelta*reboundSide*5;
+  }
   const spin=shotPower/100+(shotType==='curve'?.9:shotType==='power'?.25:0);
   const spinRate=5.2+spin*8;ball.rotation.x+=frameDelta*spinRate*(shotType==='chip'?.72:1);ball.rotation.z+=frameDelta*spinRate*(shotType==='curve'?1.45:.62);
   const contactPulse=1+Math.sin(Math.min(1,contact)*Math.PI)*.025;
