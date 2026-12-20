@@ -343,7 +343,7 @@ function playerShoot(){
   const keeperReads=Math.abs(target-guess)<=.48;
   const placementBonus=Math.abs(target)>.5?.08:0;
   const saveChance=selectedShotType==='curve'?.76:selectedShotType==='chip'?.84:.88;
-  const outcome: 'goal'|'saved'|'wide'=keeperReads&&Math.random()>saveChance?'saved':Math.random()<(1-powerPenalty+placementBonus)?'goal':'wide';
+  const outcome: 'goal'|'saved'|'wide'=keeperReads&&Math.random()<saveChance?'saved':Math.random()<(1-powerPenalty+placementBonus)?'goal':'wide';
   animateShot(target,outcome,()=>{
     shots++;if(outcome==='goal'){you++;goals++;streak++;bestStreak=Math.max(bestStreak,streak);}else{if(outcome==='saved')saves++;else misses++;streak=0;}
     updateStats();afterPlayerShot();
