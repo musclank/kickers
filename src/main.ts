@@ -94,9 +94,13 @@ const supportLeg=makeLeg(-1),kickLeg=makeLeg(1);
 const shirtNumber=new THREE.Mesh(new THREE.BoxGeometry(.22,.34,.025),shirtTrim);shirtNumber.position.set(0,1.75,.405);striker.add(shirtNumber);
 const strikerFallbackParts=[...striker.children];
 
-// Load textured, real-world-proportioned footballer models (CC0 assets).
+// Load a rigged footballer first; retain the proven CC0 static model as a safe fallback.
 const modelLoader=new GLTFLoader();
 let strikerModel:THREE.Group|null=null;
+let strikerMixer:THREE.AnimationMixer|null=null;
+let strikerIdleAction:THREE.AnimationAction|null=null;
+let strikerRunAction:THREE.AnimationAction|null=null;
+const animationClock=new THREE.Clock();
 function prepareCharacter(root:THREE.Group,height:number,faceGoal:boolean){
  const bounds=new THREE.Box3().setFromObject(root);const size=bounds.getSize(new THREE.Vector3());
  const scale=height/Math.max(.01,size.y);root.scale.setScalar(scale);
@@ -104,10 +108,33 @@ function prepareCharacter(root:THREE.Group,height:number,faceGoal:boolean){
  if(faceGoal)root.rotation.y=Math.PI;
  root.traverse((node)=>{if(node instanceof THREE.Mesh){node.castShadow=true;node.receiveShadow=true;node.frustumCulled=true;}});
 }
-modelLoader.load('https://cdn.mint.gg/owned-artifacts/97c7675426b0ce816c1d765f52471dc2794e4121867de06f6d932cf68023d166',(gltf)=>{
+function playStrikerIdle(){
+ if(!strikerIdleAction)return;
+ strikerIdleAction.reset();strikerIdleAction.setLoop(THREE.LoopRepeat,Infinity);strikerIdleAction.fadeIn(.14).play();
+ strikerRunAction?.fadeOut(.1);
+}
+function playStrikerRun(){
+ if(!strikerRunAction)return;
+ strikerRunAction.reset();strikerRunAction.setLoop(THREE.LoopOnce,1);strikerRunAction.clampWhenFinished=true;strikerRunAction.fadeIn(.12).play();
+ strikerIdleAction?.fadeOut(.12);
+}
+function loadStaticStriker(){
+ modelLoader.load('https://cdn.mint.gg/owned-artifacts/97c7675426b0ce816c1d765f52471dc2794e4121867de06f6d932cf68023d166',(gltf)=>{
+  strikerModel=gltf.scene;prepareCharacter(strikerModel,2.55,true);striker.add(strikerModel);
+  strikerFallbackParts.forEach((part)=>part.visible=false);
+ },undefined,(error)=>console.warn('KICKERS striker model unavailable; using procedural fallback.',error));
+}
+modelLoader.load('https://vinish-models.pages.dev/athletes/footballer.glb',(gltf)=>{
+ let hasSkin=false;gltf.scene.traverse((node)=>{if(node instanceof THREE.SkinnedMesh)hasSkin=true;});
+ const idleClip=gltf.animations.find((clip)=>/idle/i.test(clip.name))||gltf.animations[0];
+ const runClip=gltf.animations.find((clip)=>/run|walk/i.test(clip.name))||gltf.animations.find((clip)=>clip!==idleClip);
+ if(!hasSkin||!idleClip||!runClip){console.warn('KICKERS rigged footballer did not contain the expected skeleton and motion clips; using CC0 fallback.');loadStaticStriker();return;}
  strikerModel=gltf.scene;prepareCharacter(strikerModel,2.55,true);striker.add(strikerModel);
+ strikerMixer=new THREE.AnimationMixer(strikerModel);
+ strikerIdleAction=strikerMixer.clipAction(idleClip);strikerRunAction=strikerMixer.clipAction(runClip);
+ playStrikerIdle();
  strikerFallbackParts.forEach((part)=>part.visible=false);
-},undefined,(error)=>console.warn('KICKERS striker model unavailable; using procedural fallback.',error));
+},undefined,(error)=>{console.warn('KICKERS rigged footballer unavailable; using CC0 fallback.',error);loadStaticStriker();});
 modelLoader.load('https://cdn.mint.gg/owned-artifacts/1b4060c6a0587efb5194fdaf474c7af850d5d1bf084124af9474a0790cc0f8ca',(gltf)=>{
  const model=gltf.scene;prepareCharacter(model,2.55,false);keeper.add(model);
  keeperFallbackParts.forEach((part)=>part.visible=false);
@@ -154,7 +181,7 @@ function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.m
 function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roundEl.textContent=gameMode==='training'?'SHOT '+round+' / '+roundLimit:round<=roundLimit?'ROUND '+round+' / '+roundLimit:'SUDDEN DEATH · '+(round-roundLimit);const shooting=phase==='player-shoot';striker.visible=shooting;roleEl.textContent=gameMode==='training'?'TRAINING MODE':shooting?'YOU ARE SHOOTING':'YOU ARE THE GOALKEEPER';turnEl.textContent=gameMode==='training'?'TRAINING · TAKE YOUR SHOT':shooting?'YOUR TURN · TAKE THE SHOT':'YOUR TURN · DEFEND THE GOAL';aimControls.hidden=!shooting;powerRow.hidden=!shooting;power.hidden=!shooting;diveLeft.hidden=shooting||gameMode==='training';diveRight.hidden=shooting||gameMode==='training';action.textContent=shooting?'SHOOT ↗':'BOT SHOOTING…';action.disabled=busy;aimValue.textContent=aimName();aimLabel.textContent='AIM · '+aimName();powerValue.textContent=power.value+'%';hint.textContent=shooting?'Aim with the arrows, set power, then shoot.':gameMode==='training'?'':'Choose your dive direction before the bot takes its shot.';}
 function announce(s:string){feedback.textContent=s;feedback.classList.add('show');feedbackUntil=performance.now()+1100;}
 function resetBall(){ball.position.set(0,.34,7.2);ballMark.position.copy(ball.position);ballShadow.position.set(0,.012,7.2);ball.scale.setScalar(1);}
-function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){busy=true;sync();playKick();const isPlayer=phase==='player-shoot';const shotPower=isPlayer?Number(power.value):72;const duration=isPlayer?Math.round(1260-(shotPower-35)*4.1):1050;const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),to=new THREE.Vector3(outcome==='wide'?Math.sign(target||1)*6.2:target*4.6,outcome==='goal'?1.05+(shotPower/100)*.55:outcome==='saved'?1.35:2.7,outcome==='saved'?goalZ+.55:goalZ-.1);const dive=keeperTarget;const baseZ=striker.position.z;function frame(now:number){const t=clamp((now-start)/duration,0,1),e=1-Math.pow(1-t,2);if(isPlayer){const run=Math.max(0,Math.min(1,t/.42));striker.position.z=baseZ-run*.92;striker.position.y=Math.sin(Math.PI*run)*.045;const kick=Math.max(0,Math.sin(Math.max(0,(t-.22)/.78)*Math.PI));kickLeg.hip.rotation.x=-.12+kick*1.65;kickLeg.knee.rotation.x=-kick*.85;supportLeg.hip.rotation.x=-kick*.18;supportLeg.knee.rotation.x=kick*.12;striker.rotation.x=-kick*.09;striker.rotation.z=Math.sin(t*8)*.035;armPivots[0].rotation.z=-.12-kick*.22;armPivots[1].rotation.z=.12+kick*.3;armPivots[0].rotation.x=Math.sin(t*12)*.18;armPivots[1].rotation.x=-Math.sin(t*12)*.18;}else{const launch=Math.sin(Math.min(1,t*1.7)*Math.PI/2);keeper.position.y=launch*.72;keeper.position.x=THREE.MathUtils.lerp(0,dive*4.0,e);keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.92,e);keeper.rotation.x=THREE.MathUtils.lerp(0,-.18,e);armL.rotation.z=-.75-dive*.9*launch;armR.rotation.z=.75-dive*.9*launch;legL.rotation.z=dive*.28*launch;legR.rotation.z=dive*.28*launch;}ball.position.lerpVectors(from,to,e);ball.position.y+=Math.sin(Math.PI*t)*(1.55+shotPower/100*1.25);ball.rotation.x+=.22;ball.rotation.z+=.16;ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.25,1-t*.65));if(isPlayer){keeper.position.x=THREE.MathUtils.lerp(0,dive*4.0,e);keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.65,e);}renderer.render(scene,camera);if(t<1)requestAnimationFrame(frame);else{playOutcome(outcome);announce(outcome==='goal'?'GOAL!':outcome==='saved'?'SAVED!':'WIDE!');goalGlow.intensity=outcome==='goal'?8:0;setTimeout(()=>{goalGlow.intensity=0;resetBall();keeper.position.x=0;keeper.position.y=0;keeper.rotation.set(0,0,0);keeper.scale.y=1;armL.rotation.z=-.75;armR.rotation.z=.75;legL.rotation.z=0;legR.rotation.z=0;striker.position.z=baseZ;striker.position.y=0;striker.rotation.y=0;kickLeg.hip.rotation.x=0;kickLeg.knee.rotation.x=0;supportLeg.hip.rotation.x=0;supportLeg.knee.rotation.x=0;striker.rotation.x=0;striker.rotation.z=0;armPivots.forEach(a=>a.rotation.set(0,0,0));busy=false;done();},750);}}requestAnimationFrame(frame);}
+function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){busy=true;sync();playKick();const isPlayer=phase==='player-shoot';if(isPlayer)playStrikerRun();const shotPower=isPlayer?Number(power.value):72;const duration=isPlayer?Math.round(1260-(shotPower-35)*4.1):1050;const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),to=new THREE.Vector3(outcome==='wide'?Math.sign(target||1)*6.2:target*4.6,outcome==='goal'?1.05+(shotPower/100)*.55:outcome==='saved'?1.35:2.7,outcome==='saved'?goalZ+.55:goalZ-.1);const dive=keeperTarget;const baseZ=striker.position.z;function frame(now:number){const t=clamp((now-start)/duration,0,1),e=1-Math.pow(1-t,2);if(isPlayer){const run=Math.max(0,Math.min(1,t/.42));striker.position.z=baseZ-run*.92;striker.position.y=Math.sin(Math.PI*run)*.045;const kick=Math.max(0,Math.sin(Math.max(0,(t-.22)/.78)*Math.PI));kickLeg.hip.rotation.x=-.12+kick*1.65;kickLeg.knee.rotation.x=-kick*.85;supportLeg.hip.rotation.x=-kick*.18;supportLeg.knee.rotation.x=kick*.12;striker.rotation.x=-kick*.09;striker.rotation.z=Math.sin(t*8)*.035;armPivots[0].rotation.z=-.12-kick*.22;armPivots[1].rotation.z=.12+kick*.3;armPivots[0].rotation.x=Math.sin(t*12)*.18;armPivots[1].rotation.x=-Math.sin(t*12)*.18;}else{const launch=Math.sin(Math.min(1,t*1.7)*Math.PI/2);keeper.position.y=launch*.72;keeper.position.x=THREE.MathUtils.lerp(0,dive*4.0,e);keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.92,e);keeper.rotation.x=THREE.MathUtils.lerp(0,-.18,e);armL.rotation.z=-.75-dive*.9*launch;armR.rotation.z=.75-dive*.9*launch;legL.rotation.z=dive*.28*launch;legR.rotation.z=dive*.28*launch;}ball.position.lerpVectors(from,to,e);ball.position.y+=Math.sin(Math.PI*t)*(1.55+shotPower/100*1.25);ball.rotation.x+=.22;ball.rotation.z+=.16;ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.25,1-t*.65));if(isPlayer){keeper.position.x=THREE.MathUtils.lerp(0,dive*4.0,e);keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.65,e);}renderer.render(scene,camera);if(t<1)requestAnimationFrame(frame);else{playOutcome(outcome);announce(outcome==='goal'?'GOAL!':outcome==='saved'?'SAVED!':'WIDE!');goalGlow.intensity=outcome==='goal'?8:0;setTimeout(()=>{goalGlow.intensity=0;resetBall();keeper.position.x=0;keeper.position.y=0;keeper.rotation.set(0,0,0);keeper.scale.y=1;armL.rotation.z=-.75;armR.rotation.z=.75;legL.rotation.z=0;legR.rotation.z=0;striker.position.z=baseZ;striker.position.y=0;striker.rotation.y=0;playStrikerIdle();kickLeg.hip.rotation.x=0;kickLeg.knee.rotation.x=0;supportLeg.hip.rotation.x=0;supportLeg.knee.rotation.x=0;striker.rotation.x=0;striker.rotation.z=0;armPivots.forEach(a=>a.rotation.set(0,0,0));busy=false;done();},750);}}requestAnimationFrame(frame);}
 function finishRound(){
   if(round<=roundLimit&&Math.abs(you-bot)>roundLimit-round){endMatch();return;}
   round++;
@@ -201,5 +228,5 @@ difficultyEl.addEventListener('change',()=>{difficulty=difficultyEl.value;});
 stadiumEl.addEventListener('change',()=>setStadiumPreset(stadiumEl.value));
 modeEl.addEventListener('change',()=>{gameMode=modeEl.value;round=1;you=0;bot=0;shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;hasDived=false;result.hidden=true;updateStats();sync();});
 formatEl.addEventListener('change',()=>{roundLimit=Number(formatEl.value);round=1;you=0;bot=0;shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;result.hidden=true;updateStats();sync();});
-window.addEventListener('resize',resize);function loop(now:number){if(now>feedbackUntil)feedback.classList.remove('show');if(!busy){keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,0,.08);keeper.rotation.z=THREE.MathUtils.lerp(keeper.rotation.z,0,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.035);armL.rotation.z=THREE.MathUtils.lerp(armL.rotation.z,-.75,.035);armR.rotation.z=THREE.MathUtils.lerp(armR.rotation.z,.75,.035);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,0,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,0,.035);}renderer.render(scene,camera);requestAnimationFrame(loop);}
+window.addEventListener('resize',resize);function loop(now:number){const delta=Math.min(animationClock.getDelta(),.05);strikerMixer?.update(delta);if(now>feedbackUntil)feedback.classList.remove('show');if(!busy){keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,0,.08);keeper.rotation.z=THREE.MathUtils.lerp(keeper.rotation.z,0,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.035);armL.rotation.z=THREE.MathUtils.lerp(armL.rotation.z,-.75,.035);armR.rotation.z=THREE.MathUtils.lerp(armR.rotation.z,.75,.035);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,0,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,0,.035);}renderer.render(scene,camera);requestAnimationFrame(loop);}
 roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;setStadiumPreset(stadiumEl.value);updateStats();resize();sync();requestAnimationFrame(loop);
