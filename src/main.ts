@@ -14,6 +14,7 @@ const hint=el<HTMLElement>('hint'),feedback=el<HTMLElement>('feedback'),result=e
 const resultTitle=el<HTMLElement>('result-title'),resultCopy=el<HTMLElement>('result-copy');
 let round=1,you=0,bot=0,aim=0,phase:'player-shoot'|'player-keep'|'finished'='player-shoot',busy=false;
 let keeperTarget=0,hasDived=false,shots=0,goals=0,saves=0,misses=0,streak=0,bestStreak=0;
+const playerShotLanes=[0,0,0];
 let difficulty='pro',gameMode='classic',roundLimit=5,feedbackUntil=0,shotAnimation:((t:number)=>void)|null=null,shotStart=0;
 const difficultyEl=el<HTMLSelectElement>('difficulty'),formatEl=el<HTMLSelectElement>('match-format'),modeEl=el<HTMLSelectElement>('match-mode'),stadiumEl=el<HTMLSelectElement>('stadium-preset'),statsEl=el<HTMLElement>('stats-line');
 const statStore='kickers-local-stats-v1';
@@ -28,6 +29,16 @@ function saveStats(){try{const old=JSON.parse(localStorage.getItem(statStore)||'
 function updateStats(){statsEl.textContent=`SHOTS ${shots}  ·  GOALS ${goals}  ·  SAVES ${saves}  ·  MISSES ${misses}  ·  STREAK ${streak}`;}
 const clamp=(v:number,a:number,b:number)=>Math.max(a,Math.min(b,v));
 const aimName=()=>aim<-.3?'LEFT':aim>.3?'RIGHT':'CENTER';
+function predictPlayerLane(lanes:number[]){
+ const total=playerShotLanes.reduce((sum,count)=>sum+count,0);
+ if(total===0)return lanes[Math.floor(Math.random()*lanes.length)];
+ const weights=playerShotLanes.map((count)=>count+0.65);
+ const roll=Math.random()*weights.reduce((sum,weight)=>sum+weight,0);
+ let cursor=0;
+ for(let i=0;i<weights.length;i++){cursor+=weights[i];if(roll<=cursor)return lanes[i];}
+ return lanes[2];
+}
+function recordPlayerLane(target:number){const index=target<-.3?0:target>.3?2:1;playerShotLanes[index]++;}
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
@@ -281,7 +292,9 @@ function playerShoot(){
   const target=aim;
   const lanes=[-.72,0,.72];
   const readChance=difficulty==='rookie'?.34:difficulty==='world'?.76:.55;
-  const guess=Math.random()<readChance?target:lanes[Math.floor(Math.random()*lanes.length)];
+  const predictedLane=predictPlayerLane(lanes);
+  const guess=Math.random()<readChance?target:predictedLane;
+  recordPlayerLane(target);
   keeperTarget=guess;
   const shotPower=Number(power.value);
   const powerPenalty=shotPower<48?.24:shotPower>91?.22:0;
@@ -295,10 +308,10 @@ function playerShoot(){
 }
 function dive(d:number){if(busy||phase!=='player-keep')return;keeperTarget=d;hasDived=true;keeper.position.x=d*1.5;keeper.rotation.z=-d*.2;hint.textContent=d<0?'You commit left.':'You commit right.';diveLeft.disabled=diveRight.disabled=true;setTimeout(()=>{diveLeft.disabled=diveRight.disabled=false;},450);}
 left.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim-.72,-.72,.72);sync();});right.addEventListener('click',()=>{if(phase!=='player-shoot'||busy)return;aim=clamp(aim+.72,-.72,.72);sync();});power.addEventListener('input',()=>{powerValue.textContent=power.value+'%';});action.addEventListener('click',()=>{if(phase==='player-shoot')playerShoot();});diveLeft.addEventListener('click',()=>dive(-.72));diveRight.addEventListener('click',()=>dive(.72));
-el<HTMLButtonElement>('restart').addEventListener('click',()=>{round=1;you=0;bot=0;aim=0;keeperTarget=0;hasDived=false;shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;result.hidden=true;feedback.classList.remove('show');resetBall();keeper.position.x=0;updateStats();sync();});
+el<HTMLButtonElement>('restart').addEventListener('click',()=>{round=1;you=0;bot=0;aim=0;keeperTarget=0;hasDived=false;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;result.hidden=true;feedback.classList.remove('show');resetBall();keeper.position.x=0;updateStats();sync();});
 difficultyEl.addEventListener('change',()=>{difficulty=difficultyEl.value;});
 stadiumEl.addEventListener('change',()=>setStadiumPreset(stadiumEl.value));
-modeEl.addEventListener('change',()=>{gameMode=modeEl.value;round=1;you=0;bot=0;shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;hasDived=false;result.hidden=true;updateStats();sync();});
-formatEl.addEventListener('change',()=>{roundLimit=Number(formatEl.value);round=1;you=0;bot=0;shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;result.hidden=true;updateStats();sync();});
+modeEl.addEventListener('change',()=>{gameMode=modeEl.value;round=1;you=0;bot=0;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;hasDived=false;result.hidden=true;updateStats();sync();});
+formatEl.addEventListener('change',()=>{roundLimit=Number(formatEl.value);round=1;you=0;bot=0;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;result.hidden=true;updateStats();sync();});
 window.addEventListener('resize',resize);function loop(now:number){const delta=Math.min(animationClock.getDelta(),.05);strikerMixer?.update(delta);if(now>feedbackUntil)feedback.classList.remove('show');if(!busy){keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,0,.08);keeper.rotation.z=THREE.MathUtils.lerp(keeper.rotation.z,0,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,.018+Math.sin(now*.0022)*.018,.035);armL.rotation.z=THREE.MathUtils.lerp(armL.rotation.z,-.72,.035);armR.rotation.z=THREE.MathUtils.lerp(armR.rotation.z,.72,.035);armL.rotation.x=THREE.MathUtils.lerp(armL.rotation.x,0,.035);armR.rotation.x=THREE.MathUtils.lerp(armR.rotation.x,0,.035);keeperArmL.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmL.elbow.rotation.z,0,.04);keeperArmR.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmR.elbow.rotation.z,0,.04);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,0,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,0,.035);keeperLegL.knee.rotation.x=THREE.MathUtils.lerp(keeperLegL.knee.rotation.x,0,.04);keeperLegR.knee.rotation.x=THREE.MathUtils.lerp(keeperLegR.knee.rotation.x,0,.04);}renderer.render(scene,camera);requestAnimationFrame(loop);}
 roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;setStadiumPreset(stadiumEl.value);updateStats();resize();sync();requestAnimationFrame(loop);
