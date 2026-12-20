@@ -164,10 +164,7 @@ modelLoader.load('https://vinish-models.pages.dev/athletes/footballer.glb',(gltf
  playStrikerIdle();
  strikerFallbackParts.forEach((part)=>part.visible=false);
 },undefined,(error)=>{console.warn('KICKERS rigged footballer unavailable; using CC0 fallback.',error);loadStaticStriker();});
-modelLoader.load('https://cdn.mint.gg/owned-artifacts/1b4060c6a0587efb5194fdaf474c7af850d5d1bf084124af9474a0790cc0f8ca',(gltf)=>{
- const model=gltf.scene;prepareCharacter(model,2.55,false);keeper.add(model);
- keeperFallbackParts.forEach((part)=>part.visible=false);
-},undefined,(error)=>console.warn('KICKERS goalkeeper model unavailable; using procedural fallback.',error));
+// Keep the articulated procedural goalkeeper active so every dive animates the arms, elbows, knees and boots.
 
 const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,32,24),new THREE.MeshStandardMaterial({color:'#f6f6ed',roughness:.38}));ball.position.set(0,.34,7.2);ball.castShadow=true;scene.add(ball);
 const ballMark=new THREE.Mesh(new THREE.TorusGeometry(.19,.035,8,5),mat('#1c2922'));ballMark.position.copy(ball.position);scene.add(ballMark);
@@ -254,7 +251,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  const shotType:ShotType=isPlayer?selectedShotType:'placed';
  const duration=isPlayer?Math.round((1320-(shotPower-35)*3.7)*(shotType==='power'?.76:shotType==='chip'?1.18:1)):1120;
  const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),totalDuration=duration+(outcome==='saved'?420:0);
- const dive=keeperTarget,baseZ=striker.position.z;
+ const dive=keeperTarget,baseZ=striker.position.z,keeperBaseZ=keeper.position.z;
  const endX=outcome==='wide'?Math.sign(target||1)*6.2:outcome==='saved'?clamp(dive*2.9,-3.2,3.2):target*4.6;
  const endY=outcome==='goal'?1.05+(shotPower/100)*.55+(shotType==='chip'?1.05:shotType==='power'?.12:0):outcome==='saved'?1.45+(shotType==='chip'?.3:0):2.7;
  const endZ=outcome==='saved'?goalZ+.72:goalZ-.18;
@@ -279,13 +276,16 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    legL.rotation.z=-dive*.28*reaction;legR.rotation.z=-dive*.28*reaction;
    keeperLegL.knee.rotation.x=.48*reaction;keeperLegR.knee.rotation.x=.48*reaction;
   }else{
-   const reaction=clamp((t-.12)/.88,0,1),launch=Math.sin(reaction*Math.PI/2);
-   keeper.position.y=launch*.72;keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,dive*4.0,e);
-   keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.92,e);keeper.rotation.x=THREE.MathUtils.lerp(0,-.18,e);
-   armL.rotation.z=-.72-dive*.9*launch;armR.rotation.z=.72-dive*.9*launch;armL.rotation.x=-.22*launch;armR.rotation.x=-.22*launch;
-   keeperArmL.elbow.rotation.z=-.55*launch;keeperArmR.elbow.rotation.z=.55*launch;
-   legL.rotation.z=-dive*.36*launch;legR.rotation.z=-dive*.36*launch;
-   keeperLegL.knee.rotation.x=.58*launch;keeperLegR.knee.rotation.x=.58*launch;
+   const reaction=clamp((t-.08)/.82,0,1),launch=1-Math.pow(1-reaction,2),flight=Math.sin(reaction*Math.PI/2);
+   keeper.position.y=flight*.78;keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,dive*4.0,launch);
+   keeper.position.z=keeperBaseZ+flight*.34;
+   keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*1.02,launch);keeper.rotation.x=THREE.MathUtils.lerp(0,-.24*flight,launch);
+   keeper.scale.set(1+flight*.2,1-flight*.1,1+flight*.08);
+   armL.rotation.z=-.72-dive*1.02*flight;armR.rotation.z=.72-dive*1.02*flight;armL.rotation.x=-.5*flight;armR.rotation.x=-.5*flight;
+   keeperArmL.elbow.rotation.z=-.72*flight;keeperArmR.elbow.rotation.z=.72*flight;
+   keeperArmL.elbow.rotation.x=-.2*flight;keeperArmR.elbow.rotation.x=-.2*flight;
+   legL.rotation.z=-dive*.48*flight+(.12*flight);legR.rotation.z=-dive*.48*flight-(.12*flight);
+   keeperLegL.knee.rotation.x=.82*flight;keeperLegR.knee.rotation.x=.82*flight;
   }
   const point=trajectory.getPoint(e);ball.position.copy(point);if(rebound>0){const bounce=Math.sin(rebound*Math.PI);ball.position.x+=Math.sign(dive||target||1)*.72*rebound;ball.position.y=Math.max(.34,to.y+bounce*.52-rebound*.98);ball.position.z=to.z+rebound*2.35;}
   const spin=shotPower/100+(shotType==='curve'?.9:shotType==='power'?.25:0);ball.rotation.x+=.18+spin*.2;ball.rotation.z+=.12+spin*.18;
@@ -296,7 +296,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
   else{
    playOutcome(outcome);announce(outcome==='goal'?'GOAL!':outcome==='saved'?'SAVED!':'WIDE!');if(outcome==='goal')triggerGoalCelebration();else goalGlow.intensity=0;
    setTimeout(()=>{
-    goalGlow.intensity=0;net.scale.z=1;net.position.z=originalNetZ;resetBall();keeper.position.x=0;keeper.position.y=0;keeper.rotation.set(0,0,0);keeper.scale.y=1;
+    goalGlow.intensity=0;net.scale.z=1;net.position.z=originalNetZ;resetBall();keeper.position.set(0,0,keeperBaseZ);keeper.rotation.set(0,0,0);keeper.scale.set(1,1,1);
     armL.rotation.set(0,0,-.72);armR.rotation.set(0,0,.72);keeperArmL.elbow.rotation.set(0,0,0);keeperArmR.elbow.rotation.set(0,0,0);
     legL.rotation.set(0,0,0);legR.rotation.set(0,0,0);keeperLegL.knee.rotation.set(0,0,0);keeperLegR.knee.rotation.set(0,0,0);
     striker.position.z=baseZ;striker.position.y=0;striker.rotation.y=0;playStrikerIdle();
@@ -357,5 +357,5 @@ difficultyEl.addEventListener('change',()=>{difficulty=difficultyEl.value;});
 stadiumEl.addEventListener('change',()=>setStadiumPreset(stadiumEl.value));
 modeEl.addEventListener('change',()=>{gameMode=modeEl.value;round=1;you=0;bot=0;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;hasDived=false;result.hidden=true;updateStats();sync();});
 formatEl.addEventListener('change',()=>{roundLimit=Number(formatEl.value);round=1;you=0;bot=0;playerShotLanes.fill(0);shots=0;goals=0;saves=0;misses=0;streak=0;bestStreak=0;phase='player-shoot';busy=false;result.hidden=true;updateStats();sync();});
-window.addEventListener('resize',resize);function loop(now:number){const delta=Math.min(animationClock.getDelta(),.05);strikerMixer?.update(delta);if(now>feedbackUntil)feedback.classList.remove('show');updateCelebration(delta);if(!busy){keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,0,.08);keeper.rotation.z=THREE.MathUtils.lerp(keeper.rotation.z,0,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,.018+Math.sin(now*.0022)*.018,.035);keeper.rotation.y=THREE.MathUtils.lerp(keeper.rotation.y,Math.sin(now*.0015)*.025,.035);armL.rotation.z=THREE.MathUtils.lerp(armL.rotation.z,-.72,.035);armR.rotation.z=THREE.MathUtils.lerp(armR.rotation.z,.72,.035);armL.rotation.x=THREE.MathUtils.lerp(armL.rotation.x,0,.035);armR.rotation.x=THREE.MathUtils.lerp(armR.rotation.x,0,.035);keeperArmL.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmL.elbow.rotation.z,0,.04);keeperArmR.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmR.elbow.rotation.z,0,.04);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,0,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,0,.035);keeperLegL.knee.rotation.x=THREE.MathUtils.lerp(keeperLegL.knee.rotation.x,0,.04);keeperLegR.knee.rotation.x=THREE.MathUtils.lerp(keeperLegR.knee.rotation.x,0,.04);}if(now<keeperReactionUntil){keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,.16,.08);keeper.scale.y=THREE.MathUtils.lerp(keeper.scale.y,.93,.08);}else{keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.045);keeper.scale.y=THREE.MathUtils.lerp(keeper.scale.y,1,.045);}renderer.render(scene,camera);requestAnimationFrame(loop);}
+window.addEventListener('resize',resize);function loop(now:number){const delta=Math.min(animationClock.getDelta(),.05);strikerMixer?.update(delta);if(now>feedbackUntil)feedback.classList.remove('show');updateCelebration(delta);if(!busy){keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,0,.08);keeper.rotation.z=THREE.MathUtils.lerp(keeper.rotation.z,0,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.035);keeper.position.y=THREE.MathUtils.lerp(keeper.position.y,.018+Math.sin(now*.0022)*.018,.035);keeper.rotation.y=THREE.MathUtils.lerp(keeper.rotation.y,Math.sin(now*.0015)*.025,.035);keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,Math.sin(now*.0031)*.018,.025);armL.rotation.z=THREE.MathUtils.lerp(armL.rotation.z,-.72+Math.sin(now*.0028)*.045,.035);armR.rotation.z=THREE.MathUtils.lerp(armR.rotation.z,.72-Math.sin(now*.0028)*.045,.035);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,Math.sin(now*.0024)*.025,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,-Math.sin(now*.0024)*.025,.035);armL.rotation.x=THREE.MathUtils.lerp(armL.rotation.x,0,.035);armR.rotation.x=THREE.MathUtils.lerp(armR.rotation.x,0,.035);keeperArmL.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmL.elbow.rotation.z,0,.04);keeperArmR.elbow.rotation.z=THREE.MathUtils.lerp(keeperArmR.elbow.rotation.z,0,.04);legL.rotation.z=THREE.MathUtils.lerp(legL.rotation.z,0,.035);legR.rotation.z=THREE.MathUtils.lerp(legR.rotation.z,0,.035);keeperLegL.knee.rotation.x=THREE.MathUtils.lerp(keeperLegL.knee.rotation.x,0,.04);keeperLegR.knee.rotation.x=THREE.MathUtils.lerp(keeperLegR.knee.rotation.x,0,.04);}if(now<keeperReactionUntil){keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,.16,.08);keeper.scale.y=THREE.MathUtils.lerp(keeper.scale.y,.93,.08);}else{keeper.rotation.x=THREE.MathUtils.lerp(keeper.rotation.x,0,.045);keeper.scale.y=THREE.MathUtils.lerp(keeper.scale.y,1,.045);}renderer.render(scene,camera);requestAnimationFrame(loop);}
 roundLimit=Number(formatEl.value);difficulty=difficultyEl.value;gameMode=modeEl.value;setStadiumPreset(stadiumEl.value);updateStats();resize();sync();requestAnimationFrame(loop);
