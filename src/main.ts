@@ -265,8 +265,9 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  function frame(now:number){
   const frameDelta=Math.min((now-previousFrame)/1000,.05);previousFrame=now;
   const elapsed=now-start,t=clamp(elapsed/duration,0,1),flightT=clamp((t-.24)/.76,0,1),e=1-Math.pow(1-flightT,2),rebound=outcome==='saved'?clamp((elapsed-duration)/420,0,1):0;
+  const smooth=(v:number)=>{const q=clamp(v,0,1);return q*q*(3-2*q);};
+  const contact=smooth((t-.34)/.065),impact=smooth((t-.355)/.025)*(1-smooth((t-.405)/.12));
   if(isPlayer){
-   const smooth=(v:number)=>{const q=clamp(v,0,1);return q*q*(3-2*q);};
    const approach=smooth(t/.34),plant=smooth((t-.24)/.2),swing=smooth((t-.34)/.24),follow=smooth((t-.56)/.3),recovery=smooth((t-.82)/.18);
    const stride=Math.sin(Math.min(1,t/.42)*Math.PI);
    striker.position.z=baseZ-approach*.92+recovery*.12;striker.position.y=stride*.055+follow*.025;
@@ -274,7 +275,6 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    striker.rotation.x=-.13*(1-plant)+.12*follow;striker.rotation.z=-.045*(1-plant)+.025*follow;
    chest.rotation.x=-.1*(1-plant)+.16*follow;pelvis.rotation.x=-.04+follow*.08;headPlayer.rotation.x=.045*(1-plant)-.06*follow;
    const legSwing=swing*(1-.18*recovery);
-   const contact=smooth((t-.34)/.065),impact=smooth((t-.355)/.025)*(1-smooth((t-.405)/.12));
    kickLeg.hip.rotation.x=-.18+legSwing*1.9-follow*.42;kickLeg.knee.rotation.x=-legSwing*1.05+follow*.72;
    kickLeg.hip.rotation.z-=impact*.12;chest.rotation.z=impact*(isPlayer?-.075:0);
    supportLeg.hip.rotation.x=-.12*approach-.24*plant+.08*follow;supportLeg.knee.rotation.x=.08*approach+.2*plant-.08*follow;
