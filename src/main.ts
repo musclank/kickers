@@ -251,6 +251,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  const shotType:ShotType=isPlayer?selectedShotType:'placed';
  const duration=isPlayer?Math.round((1320-(shotPower-35)*3.7)*(shotType==='power'?.76:shotType==='chip'?1.18:1)):1120;
  const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),totalDuration=duration+(outcome==='saved'?420:0);
+ let previousFrame=start;
  const dive=keeperTarget,baseZ=striker.position.z,keeperBaseZ=keeper.position.z;
  const endX=outcome==='wide'?Math.sign(target||1)*6.2:outcome==='saved'?clamp(dive*2.9,-3.2,3.2):target*4.6;
  const endY=outcome==='goal'?1.05+(shotPower/100)*.55+(shotType==='chip'?1.05:shotType==='power'?.12:0):outcome==='saved'?1.45+(shotType==='chip'?.3:0):2.7;
@@ -262,7 +263,8 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  const trajectory=new THREE.QuadraticBezierCurve3(from,control,to);
  const originalNetZ=net.position.z;
  function frame(now:number){
-  const elapsed=now-start,t=clamp(elapsed/duration,0,1),e=1-Math.pow(1-t,2),rebound=outcome==='saved'?clamp((elapsed-duration)/420,0,1):0;
+  const frameDelta=Math.min((now-previousFrame)/1000,.05);previousFrame=now;
+  const elapsed=now-start,t=clamp(elapsed/duration,0,1),flightT=clamp((t-.24)/.76,0,1),e=1-Math.pow(1-flightT,2),rebound=outcome==='saved'?clamp((elapsed-duration)/420,0,1):0;
   if(isPlayer){
    const smooth=(v:number)=>{const q=clamp(v,0,1);return q*q*(3-2*q);};
    const approach=smooth(t/.34),plant=smooth((t-.24)/.2),swing=smooth((t-.34)/.24),follow=smooth((t-.56)/.3),recovery=smooth((t-.82)/.18);
@@ -272,7 +274,9 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    striker.rotation.x=-.13*(1-plant)+.12*follow;striker.rotation.z=-.045*(1-plant)+.025*follow;
    chest.rotation.x=-.1*(1-plant)+.16*follow;pelvis.rotation.x=-.04+follow*.08;headPlayer.rotation.x=.045*(1-plant)-.06*follow;
    const legSwing=swing*(1-.18*recovery);
+   const contact=smooth((t-.34)/.065),impact=smooth((t-.355)/.025)*(1-smooth((t-.405)/.12));
    kickLeg.hip.rotation.x=-.18+legSwing*1.9-follow*.42;kickLeg.knee.rotation.x=-legSwing*1.05+follow*.72;
+   kickLeg.hip.rotation.z-=impact*.12;chest.rotation.z=impact*(isPlayer?-.075:0);
    supportLeg.hip.rotation.x=-.12*approach-.24*plant+.08*follow;supportLeg.knee.rotation.x=.08*approach+.2*plant-.08*follow;
    armPivots[0].rotation.z=-.16-.24*approach+.12*follow;armPivots[1].rotation.z=.16+.32*approach-.18*follow;
    armPivots[0].rotation.x=.24*approach-.28*follow;armPivots[1].rotation.x=-.24*approach+.34*follow;
@@ -296,9 +300,12 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    keeperLegL.knee.rotation.x=.82*flight;keeperLegR.knee.rotation.x=.82*flight;
   }
   const point=trajectory.getPoint(e);ball.position.copy(point);if(rebound>0){const bounce=Math.sin(rebound*Math.PI);ball.position.x+=Math.sign(dive||target||1)*.72*rebound;ball.position.y=Math.max(.34,to.y+bounce*.52-rebound*.98);ball.position.z=to.z+rebound*2.35;}
-  const spin=shotPower/100+(shotType==='curve'?.9:shotType==='power'?.25:0);ball.rotation.x+=.18+spin*.2;ball.rotation.z+=.12+spin*.18;
+  const spin=shotPower/100+(shotType==='curve'?.9:shotType==='power'?.25:0);
+  const spinRate=5.2+spin*8;ball.rotation.x+=frameDelta*spinRate*(shotType==='chip'?.72:1);ball.rotation.z+=frameDelta*spinRate*(shotType==='curve'?1.45:.62);
+  const contactPulse=1+Math.sin(Math.min(1,contact)*Math.PI)*.025;
+  const impactScale=1-impact*.055;ball.scale.set(contactPulse*impactScale,contactPulse*impactScale,contactPulse*impactScale);
   ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.22,1-t*.68));
-  if(outcome==='goal'&&t>.82){const pulse=Math.sin(((t-.82)/.18)*Math.PI);net.scale.z=1+pulse*.5;net.position.z=originalNetZ-pulse*.2;}
+  if(outcome==='goal'&&t>.86){const hitTime=(t-.86)/.14;const damping=Math.exp(-hitTime*4.8);const pulse=Math.sin(hitTime*17)*damping;net.scale.z=1+Math.max(0,pulse)*.62;net.position.z=originalNetZ-Math.max(0,pulse)*.24;}
   renderer.render(scene,camera);
   if(elapsed<totalDuration)requestAnimationFrame(frame);
   else{
