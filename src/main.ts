@@ -264,10 +264,18 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  function frame(now:number){
   const elapsed=now-start,t=clamp(elapsed/duration,0,1),e=1-Math.pow(1-t,2),rebound=outcome==='saved'?clamp((elapsed-duration)/420,0,1):0;
   if(isPlayer){
-   const run=Math.max(0,Math.min(1,t/.42));striker.position.z=baseZ-run*.92;striker.position.y=Math.sin(Math.PI*run)*.045;
-   const kick=Math.max(0,Math.sin(Math.max(0,(t-.22)/.78)*Math.PI));
-   kickLeg.hip.rotation.x=-.12+kick*1.65;kickLeg.knee.rotation.x=-kick*.85;supportLeg.hip.rotation.x=-kick*.18;supportLeg.knee.rotation.x=kick*.12;striker.rotation.x=-kick*.09;striker.rotation.z=Math.sin(t*8)*.035;
-   armPivots[0].rotation.z=-.12-kick*.22;armPivots[1].rotation.z=.12+kick*.3;armPivots[0].rotation.x=Math.sin(t*12)*.18;armPivots[1].rotation.x=-Math.sin(t*12)*.18;
+   const smooth=(v:number)=>{const q=clamp(v,0,1);return q*q*(3-2*q);};
+   const approach=smooth(t/.34),plant=smooth((t-.24)/.2),swing=smooth((t-.34)/.24),follow=smooth((t-.56)/.3),recovery=smooth((t-.82)/.18);
+   const stride=Math.sin(Math.min(1,t/.42)*Math.PI);
+   striker.position.z=baseZ-approach*.92+recovery*.12;striker.position.y=stride*.055+follow*.025;
+   striker.position.x=Math.sin(t*Math.PI)*-.045;
+   striker.rotation.x=-.13*(1-plant)+.12*follow;striker.rotation.z=-.045*(1-plant)+.025*follow;
+   chest.rotation.x=-.1*(1-plant)+.16*follow;pelvis.rotation.x=-.04+follow*.08;headPlayer.rotation.x=.045*(1-plant)-.06*follow;
+   const legSwing=swing*(1-.18*recovery);
+   kickLeg.hip.rotation.x=-.18+legSwing*1.9-follow*.42;kickLeg.knee.rotation.x=-legSwing*1.05+follow*.72;
+   supportLeg.hip.rotation.x=-.12*approach-.24*plant+.08*follow;supportLeg.knee.rotation.x=.08*approach+.2*plant-.08*follow;
+   armPivots[0].rotation.z=-.16-.24*approach+.12*follow;armPivots[1].rotation.z=.16+.32*approach-.18*follow;
+   armPivots[0].rotation.x=.24*approach-.28*follow;armPivots[1].rotation.x=-.24*approach+.34*follow;
    const reaction=clamp((t-.1)/.9,0,1),diveEase=1-Math.pow(1-reaction,2);
    keeper.position.x=THREE.MathUtils.lerp(0,dive*3.8,diveEase);keeper.position.y=Math.sin(reaction*Math.PI)*.48;
    keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*.82,diveEase);
@@ -299,8 +307,8 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
     goalGlow.intensity=0;net.scale.z=1;net.position.z=originalNetZ;resetBall();keeper.position.set(0,0,keeperBaseZ);keeper.rotation.set(0,0,0);keeper.scale.set(1,1,1);
     armL.rotation.set(0,0,-.72);armR.rotation.set(0,0,.72);keeperArmL.elbow.rotation.set(0,0,0);keeperArmR.elbow.rotation.set(0,0,0);
     legL.rotation.set(0,0,0);legR.rotation.set(0,0,0);keeperLegL.knee.rotation.set(0,0,0);keeperLegR.knee.rotation.set(0,0,0);
-    striker.position.z=baseZ;striker.position.y=0;striker.rotation.y=0;playStrikerIdle();
-    kickLeg.hip.rotation.x=0;kickLeg.knee.rotation.x=0;supportLeg.hip.rotation.x=0;supportLeg.knee.rotation.x=0;striker.rotation.x=0;striker.rotation.z=0;armPivots.forEach(a=>a.rotation.set(0,0,0));
+    striker.position.set(0,0,baseZ);striker.rotation.set(0,0,0);chest.rotation.set(0,0,0);pelvis.rotation.set(0,0,0);headPlayer.rotation.set(0,0,0);playStrikerIdle();
+    kickLeg.hip.rotation.set(0,0,0);kickLeg.knee.rotation.set(0,0,0);supportLeg.hip.rotation.set(0,0,0);supportLeg.knee.rotation.set(0,0,0);armPivots.forEach(a=>a.rotation.set(0,0,0));
     busy=false;done();
    },750);
   }
