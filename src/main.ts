@@ -201,7 +201,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  busy=true;sync();playKick();const isPlayer=phase==='player-shoot';if(isPlayer)playStrikerRun();
  const shotPower=isPlayer?Number(power.value):72;
  const duration=isPlayer?Math.round(1320-(shotPower-35)*3.7):1120;
- const start=performance.now(),from=new THREE.Vector3(0,.34,7.2);
+ const start=performance.now(),from=new THREE.Vector3(0,.34,7.2),totalDuration=duration+(outcome==='saved'?420:0);
  const dive=keeperTarget,baseZ=striker.position.z;
  const endX=outcome==='wide'?Math.sign(target||1)*6.2:outcome==='saved'?clamp(dive*2.9,-3.2,3.2):target*4.6;
  const endY=outcome==='goal'?1.05+(shotPower/100)*.55:outcome==='saved'?1.45:2.7;
@@ -212,7 +212,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
  const trajectory=new THREE.QuadraticBezierCurve3(from,control,to);
  const originalNetZ=net.position.z;
  function frame(now:number){
-  const t=clamp((now-start)/duration,0,1),e=1-Math.pow(1-t,2);
+  const elapsed=now-start,t=clamp(elapsed/duration,0,1),e=1-Math.pow(1-t,2),rebound=outcome==='saved'?clamp((elapsed-duration)/420,0,1):0;
   if(isPlayer){
    const run=Math.max(0,Math.min(1,t/.42));striker.position.z=baseZ-run*.92;striker.position.y=Math.sin(Math.PI*run)*.045;
    const kick=Math.max(0,Math.sin(Math.max(0,(t-.22)/.78)*Math.PI));
@@ -234,12 +234,12 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    legL.rotation.z=-dive*.36*launch;legR.rotation.z=-dive*.36*launch;
    keeperLegL.knee.rotation.x=.58*launch;keeperLegR.knee.rotation.x=.58*launch;
   }
-  const point=trajectory.getPoint(e);ball.position.copy(point);
+  const point=trajectory.getPoint(e);ball.position.copy(point);if(rebound>0){const bounce=Math.sin(rebound*Math.PI);ball.position.x+=Math.sign(dive||target||1)*.72*rebound;ball.position.y=Math.max(.34,to.y+bounce*.52-rebound*.98);ball.position.z=to.z+rebound*2.35;}
   const spin=shotPower/100;ball.rotation.x+=.18+spin*.2;ball.rotation.z+=.12+spin*.18;
   ballMark.position.copy(ball.position);ballMark.position.y-=.25;ballShadow.position.x=ball.position.x;ballShadow.position.z=ball.position.z;ballShadow.scale.setScalar(Math.max(.22,1-t*.68));
   if(outcome==='goal'&&t>.82){const pulse=Math.sin(((t-.82)/.18)*Math.PI);net.scale.z=1+pulse*.5;net.position.z=originalNetZ-pulse*.2;}
   renderer.render(scene,camera);
-  if(t<1)requestAnimationFrame(frame);
+  if(elapsed<totalDuration)requestAnimationFrame(frame);
   else{
    playOutcome(outcome);announce(outcome==='goal'?'GOAL!':outcome==='saved'?'SAVED!':'WIDE!');goalGlow.intensity=outcome==='goal'?8:0;
    setTimeout(()=>{
