@@ -43,7 +43,8 @@ function predictPlayerLane(lanes:number[]){
 function recordPlayerLane(target:number){const index=target<-.3?0:target>.3?2:1;playerShotLanes[index]++;}
 
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const compactViewport=()=>window.matchMedia('(max-width: 650px)').matches;
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compactViewport()?1.15:1.5));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
@@ -241,7 +242,8 @@ function updateCelebration(delta:number){
  });
 }
 function setStadiumPreset(preset:string){if(preset==='day'){scene.background=new THREE.Color('#7da6b9');scene.fog=new THREE.Fog('#7da6b9',34,75);hemisphere.intensity=2.8;keyLight.intensity=4.3;fill.intensity=1.7;renderer.toneMappingExposure=1.22;}else if(preset==='dusk'){scene.background=new THREE.Color('#342b3d');scene.fog=new THREE.Fog('#342b3d',27,62);hemisphere.intensity=1.55;keyLight.intensity=2.6;fill.intensity=1.5;renderer.toneMappingExposure=1.08;}else{scene.background=new THREE.Color('#10251b');scene.fog=new THREE.Fog('#10251b',24,58);hemisphere.intensity=2.0;keyLight.intensity=3.4;fill.intensity=1.3;renderer.toneMappingExposure=1.12;}renderer.render(scene,camera);}
-function resize(){const r=canvas.getBoundingClientRect();renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.updateProjectionMatrix();}
+let lastCompactViewport=compactViewport();
+function resize(){const r=canvas.getBoundingClientRect();const compact=compactViewport();if(compact!==lastCompactViewport){lastCompactViewport=compact;renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compact?1.15:1.5));keyLight.shadow.mapSize.set(compact?1024:2048,compact?1024:2048);keyLight.shadow.needsUpdate=true;}renderer.setSize(Math.max(1,r.width),Math.max(1,r.height),false);camera.aspect=Math.max(.1,r.width/Math.max(1,r.height));camera.updateProjectionMatrix();}
 function sync(){youEl.textContent=String(you);botEl.textContent=String(bot);roundEl.textContent=gameMode==='training'?'SHOT '+round+' / '+roundLimit:round<=roundLimit?'ROUND '+round+' / '+roundLimit:'SUDDEN DEATH · '+(round-roundLimit);const shooting=phase==='player-shoot';striker.visible=shooting;roleEl.textContent=gameMode==='training'?'TRAINING MODE':shooting?'YOU ARE SHOOTING':'YOU ARE THE GOALKEEPER';turnEl.textContent=gameMode==='training'?'TRAINING · TAKE YOUR SHOT':shooting?'YOUR TURN · TAKE THE SHOT':'YOUR TURN · DEFEND THE GOAL';aimControls.hidden=!shooting;powerRow.hidden=!shooting;power.hidden=!shooting;shotTypeControls.hidden=!shooting;diveLeft.hidden=shooting||gameMode==='training';diveCenter.hidden=shooting||gameMode==='training';diveRight.hidden=shooting||gameMode==='training';action.textContent=shooting?'SHOOT ↗':'BOT SHOOTING…';action.disabled=busy;aimValue.textContent=aimName();aimLabel.textContent='AIM · '+aimName();powerValue.textContent=power.value+'%';hint.textContent=shooting?'Aim with the arrows, set power, then shoot.':gameMode==='training'?'':'Choose your dive direction before the bot takes its shot.';}
 function announce(s:string){feedback.textContent=s;feedback.classList.add('show');feedbackUntil=performance.now()+1100;}
 function resetBall(){ball.position.set(0,.34,7.2);ballMark.position.copy(ball.position);ballShadow.position.set(0,.012,7.2);ball.scale.setScalar(1);}
