@@ -294,13 +294,24 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
    const reaction=clamp((t-.08)/.82,0,1),launch=1-Math.pow(1-reaction,2),flight=Math.sin(reaction*Math.PI/2);
    keeper.position.y=flight*.78;keeper.position.x=THREE.MathUtils.lerp(keeper.position.x,dive*4.0,launch);
    keeper.position.z=keeperBaseZ+flight*.34;
-   keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*1.02,launch);keeper.rotation.x=THREE.MathUtils.lerp(0,-.24*flight,launch);
+   const reach=outcome==='saved'?smooth((t-.66)/.18):smooth((t-.52)/.2);
+   const bodyLean=-dive*.42*flight;
+   keeper.rotation.z=THREE.MathUtils.lerp(0,-dive*1.02,launch)+bodyLean;
+   keeper.rotation.x=THREE.MathUtils.lerp(0,-.24*flight,launch);
    keeper.scale.set(1+flight*.2,1-flight*.1,1+flight*.08);
-   armL.rotation.z=-.72-dive*1.02*flight;armR.rotation.z=.72-dive*1.02*flight;armL.rotation.x=-.5*flight;armR.rotation.x=-.5*flight;
-   keeperArmL.elbow.rotation.z=-.72*flight;keeperArmR.elbow.rotation.z=.72*flight;
-   keeperArmL.elbow.rotation.x=-.2*flight;keeperArmR.elbow.rotation.x=-.2*flight;
-   legL.rotation.z=-dive*.48*flight+(.12*flight);legR.rotation.z=-dive*.48*flight-(.12*flight);
-   keeperLegL.knee.rotation.x=.82*flight;keeperLegR.knee.rotation.x=.82*flight;
+   torso.rotation.z=-dive*.16*flight;torso.rotation.x=-.12*flight;
+   armL.rotation.z=-.72-dive*1.02*flight-reach*.32;
+   armR.rotation.z=.72-dive*1.02*flight-reach*.32;
+   armL.rotation.x=-.5*flight-reach*.2;armR.rotation.x=-.5*flight-reach*.2;
+   keeperArmL.elbow.rotation.z=-.72*flight-dive*reach*.42;
+   keeperArmR.elbow.rotation.z=.72*flight-dive*reach*.42;
+   keeperArmL.elbow.rotation.x=-.2*flight-reach*.32;
+   keeperArmR.elbow.rotation.x=-.2*flight-reach*.32;
+   legL.rotation.z=-dive*.48*flight+.12*flight;
+   legR.rotation.z=-dive*.48*flight-.12*flight;
+   legL.rotation.x=.22*flight;legR.rotation.x=-.18*flight;
+   keeperLegL.knee.rotation.x=.82*flight+.24*reach;
+   keeperLegR.knee.rotation.x=.82*flight+.24*reach;
   }
   const point=trajectory.getPoint(e);ball.position.copy(point);
   if(rebound>0){
@@ -322,7 +333,7 @@ function animateShot(target:number,outcome:'goal'|'saved'|'wide',done:()=>void){
   else{
    playOutcome(outcome);announce(outcome==='goal'?'GOAL!':outcome==='saved'?'SAVED!':'WIDE!');if(outcome==='goal')triggerGoalCelebration();else goalGlow.intensity=0;
    setTimeout(()=>{
-    goalGlow.intensity=0;net.scale.z=1;net.position.z=originalNetZ;resetBall();keeper.position.set(0,0,keeperBaseZ);keeper.rotation.set(0,0,0);keeper.scale.set(1,1,1);
+    goalGlow.intensity=0;net.scale.z=1;net.position.z=originalNetZ;resetBall();keeper.position.set(0,0,keeperBaseZ);keeper.rotation.set(0,0,0);keeper.scale.set(1,1,1);torso.rotation.set(0,0,0);
     armL.rotation.set(0,0,-.72);armR.rotation.set(0,0,.72);keeperArmL.elbow.rotation.set(0,0,0);keeperArmR.elbow.rotation.set(0,0,0);
     legL.rotation.set(0,0,0);legR.rotation.set(0,0,0);keeperLegL.knee.rotation.set(0,0,0);keeperLegR.knee.rotation.set(0,0,0);
     striker.position.set(0,0,baseZ);striker.rotation.set(0,0,0);chest.rotation.set(0,0,0);pelvis.rotation.set(0,0,0);headPlayer.rotation.set(0,0,0);playStrikerIdle();
