@@ -50,6 +50,12 @@
         <div class="aim-readout"><span>AIM DIRECTION</span><strong id="aim-value">CENTER</strong></div>
         <button class="control-btn" id="aim-right" aria-label="Aim right">→</button>
       </div>
+      <div class="shot-types" id="shot-types" aria-label="Choose shot type">
+        <button type="button" class="shot-type active" data-shot="placed" aria-pressed="true">PLACED</button>
+        <button type="button" class="shot-type" data-shot="power" aria-pressed="false">POWER</button>
+        <button type="button" class="shot-type" data-shot="chip" aria-pressed="false">CHIP</button>
+        <button type="button" class="shot-type" data-shot="curve" aria-pressed="false">CURVE</button>
+      </div>
       <div class="power-row" id="power-row"><label for="power">SHOT POWER</label><strong id="power-value">70%</strong></div>
       <input id="power" type="range" min="35" max="100" value="70" />
       <div class="action-row">
