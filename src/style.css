@@ -24,7 +24,7 @@ footer{text-align:center;padding:15px 0 0;color:#536b5a;font:8px 'DM Mono',monos
 @media(max-width:650px){#game{padding:12px 12px 10px}.matchbar{grid-template-columns:1fr auto;gap:8px;padding:18px 0 12px}.turn{grid-column:1/-1;justify-self:start;text-align:left}.stadium{height:42vh;min-height:270px;flex:none}.control-panel{margin-top:12px;padding:14px 12px 11px}.control-btn{width:42px}.hint{font-size:10px}.brand{font-size:16px}.social{font-size:8px;padding:9px 11px}}
 @media(max-height:720px) and (min-width:651px){.stadium{height:42vh;min-height:245px}.control-panel{margin-top:10px;padding:12px 18px}.aim-controls{margin:8px 0}.hint{margin-top:8px}}
 
-.game-settings{display:flex;justify-content:center;gap:12px;margin:0 auto 12px;width:min(100%,650px)}
+.game-settings{display:flex;justify-content:center;gap:12px;margin:0 auto 12px;width:min(100%,820px)}
 .game-settings label{display:grid;gap:6px;flex:1;color:#91a998;font:9px 'DM Mono',monospace;letter-spacing:.12em}
 .game-settings select{width:100%;min-height:38px;padding:0 12px;border:1px solid #d3e8ce35;border-radius:9px;background:#102219;color:#eaf2e7;font:10px 'DM Mono',monospace;letter-spacing:.06em;outline:none}
 .game-settings select:focus-visible,.control-btn:focus-visible,.action-btn:focus-visible{outline:2px solid #c4f28d;outline-offset:3px}
