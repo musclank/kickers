@@ -81,7 +81,7 @@ if (button && status && network) {
     if (busy) return;
     if (account) {
       const currentChain = await provider?.request({ method: 'eth_chainId' }).catch(() => null);
-      if (currentChain !== CHAIN_ID) {
+      if (String(currentChain).toLowerCase() !== CHAIN_ID) {
         setBusy(true);
         try {
           await switchToRobinhood();
