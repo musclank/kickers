@@ -1,86 +1,59 @@
-# KICKERS
+# AI COMPUTE
 
-**The Global Football Network** — a lightweight, mobile-first football editorial website.
+**Artificial Inu × LONG × Robinhood Chain** — an independent, mobile-first community information portal.
 
-KICKERS is a static website built with HTML, CSS, TypeScript, and Vite. It is designed to stay simple: no backend, database, wallet connection, API key, or external news provider is required.
+This website explains the relationship between Robinhood Chain infrastructure, LONG stock-paired community markets, and Artificial Inu ($AI). It is an informational community resource, not an official website of Robinhood, LONG, NVIDIA, or Artificial Inu.
 
-## Features
+## What is included
 
-- Responsive football editorial homepage
-- Story cards with category filters
-- Local search across the visible editorial stories
-- Mobile navigation
-- Competition, matchday, and transfer editorial sections
-- SEO and social sharing metadata
+- Responsive ecosystem overview
+- Plain-language explanation of the $AI / tokenized $NVDA pair
+- Fee-routing explainer based on Artificial Inu's published mechanics
+- Community vault overview
+- $AI contract reference with copy action and Blockscout link
+- Links to official project websites, app, documentation, and social accounts
+- No wallet connection, backend, database, API key, or transaction signing
 
-## Project structure
+## Important token information
 
-```text
-kickers/
-├── index.html       # Page content and story data
-├── src/
-│   ├── main.ts      # Search, filters, and navigation
-│   └── style.css    # Website styling and responsive layout
-├── public/          # Static assets
-├── package.json     # Minimal project scripts and dependencies
-└── vite.config.ts   # Vite configuration
-```
+Artificial Inu describes $AI as a memecoin paired with tokenized $NVDA. It does not represent NVIDIA equity, provide shareholder rights, or allow holders to redeem assets from the community vault. Digital assets are volatile. Users should verify contract addresses and mechanics through official sources before interacting.
 
-## Edit the stories
+The fee-routing percentages shown on the site are taken from the project's published How It Works page. They are not a promise of returns or token-price performance.
 
-Most visible website content lives directly in `index.html`.
+## Official references
 
-1. Open `index.html` on the GitHub branch you want to edit.
-2. Find the relevant story card inside `<div class="news-grid">`.
-3. Change its category, image URL, image description, headline, and summary.
-4. Keep the `data-category` value aligned with one of the filter categories: `world`, `tactics`, `culture`, or `business`.
-5. Commit the change. Vercel can build the updated site from the connected branch.
+- Artificial Inu: https://artificialinu.com/
+- Artificial Inu mechanics: https://artificialinu.com/how-it-works
+- LONG: https://app.long.xyz/
+- Robinhood Chain docs: https://docs.robinhood.com/chain/
+- $AI explorer: https://robinhoodchain.blockscout.com/token/0x2e8c31162b855a2ffa90f6f8634643ad6f111e18
 
-To change the hero headline or navigation labels, edit the corresponding HTML in the same file. To change colors, spacing, or responsive layouts, edit `src/style.css`.
+## Development
 
-## Run locally
-
-Install Node.js, then run:
+Requirements: Node.js.
 
 ```bash
 npm install
 npm run dev
-```
-
-Vite prints a local development URL in the terminal.
-
-## Build for deployment
-
-```bash
 npm run build
 npm run preview
 ```
 
-The production-ready static files are generated in `dist/`.
+Vercel configuration:
+- Framework: Vite
+- Install: `npm install`
+- Build: `npm run build`
+- Output: `dist`
 
-## Deploy with Vercel
+No environment variables are required for the current static website.
 
-Use the repository root as the project root and configure:
+## Project structure
 
-- Framework preset: **Vite**
-- Install command: `npm install`
-- Build command: `npm run build`
-- Output directory: `dist`
+```text
+index.html
+src/main.ts
+src/style.css
+public/favicon.svg
+```
 
-No environment variables are required by the current static website.
-
-## Editorial integrity
-
-The current stories and sections are editorial showcase content. They are not breaking-news reports, verified transfer updates, live fixtures, or live scores. Update articles manually only when you have checked the information and sources.
-
-KICKERS intentionally does not invent match results, transfer rumours, or statistics. A future live-data feature should be added only with a reliable source and clear attribution.
-
-## Technology
-
-- HTML
-- CSS
-- TypeScript
-- Vite
-- Vercel hosting
-
-Keep it simple. Keep it fast. Keep it about football.
+This portal is independent and does not imply endorsement, sponsorship, or affiliation with any project or company mentioned.
