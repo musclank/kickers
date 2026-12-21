@@ -94,6 +94,7 @@ if (button && status && network) {
           const code = (switchError as { code?: number })?.code;
           if (code !== 4902) throw switchError;
           await provider.request({ method: 'wallet_addEthereumChain', params: [CHAIN] });
+          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID }] });
         }
         chain = await provider.request({ method: 'eth_chainId' }) as string;
       }
