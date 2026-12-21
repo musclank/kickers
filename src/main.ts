@@ -42,3 +42,68 @@ document.addEventListener('keydown', (event) => {
     menuToggle?.focus();
   }
 });
+
+const marketStatus = document.querySelector<HTMLElement>('#market-status');
+const marketUpdated = document.querySelector<HTMLElement>('#market-updated');
+const refreshMarket = document.querySelector<HTMLButtonElement>('#refresh-market');
+const marketFields = {
+  price: document.querySelector<HTMLElement>('#market-price'),
+  change: document.querySelector<HTMLElement>('#market-change'),
+  volume: document.querySelector<HTMLElement>('#market-volume'),
+  liquidity: document.querySelector<HTMLElement>('#market-liquidity'),
+  txns: document.querySelector<HTMLElement>('#market-txns'),
+  split: document.querySelector<HTMLElement>('#market-txn-split'),
+};
+const marketEndpoint = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0xcbdfea90430a30ee4469c9902e120a77e7c7e4711d5643671c1d1957f2f1ce27';
+const money = (value: unknown) => {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return '—';
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: number >= 1000000 ? 'compact' : 'standard', maximumFractionDigits: number >= 1 ? 2 : 6 }).format(number);
+};
+const compact = (value: unknown) => {
+  const number = Number(value);
+  return Number.isFinite(number) ? new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(number) : '—';
+};
+async function loadMarketData() {
+  if (refreshMarket) refreshMarket.disabled = true;
+  if (marketStatus) {
+    marketStatus.textContent = 'FETCHING LIVE POOL DATA';
+    marketStatus.parentElement?.classList.remove('is-error');
+  }
+  try {
+    const response = await fetch(marketEndpoint, { headers: { accept: 'application/json' }, cache: 'no-store' });
+    if (!response.ok) throw new Error('Market data request failed');
+    const payload = await response.json();
+    const attributes = payload?.data?.attributes;
+    if (!attributes) throw new Error('Pool data is unavailable');
+    const changes = attributes.price_change_percentage ?? {};
+    const volume = attributes.volume_usd ?? {};
+    const transactions = attributes.transactions ?? {};
+    const dayTransactions = transactions.h24 ?? {};
+    const buys = Number(dayTransactions.buys ?? 0);
+    const sells = Number(dayTransactions.sells ?? 0);
+    const total = Number(dayTransactions.buys ?? 0) + Number(dayTransactions.sells ?? 0);
+    if (marketFields.price) marketFields.price.textContent = money(attributes.base_token_price_usd);
+    if (marketFields.change) {
+      const change = Number(changes.h24);
+      marketFields.change.textContent = Number.isFinite(change) ? `24H CHANGE · ${change > 0 ? '+' : ''}${change.toFixed(2)}%` : '24H CHANGE · —';
+      marketFields.change.style.color = Number.isFinite(change) && change < 0 ? '#e8a15c' : 'var(--lime)';
+    }
+    if (marketFields.volume) marketFields.volume.textContent = money(volume.h24);
+    if (marketFields.liquidity) marketFields.liquidity.textContent = money(attributes.reserve_in_usd);
+    if (marketFields.txns) marketFields.txns.textContent = compact(total);
+    if (marketFields.split) marketFields.split.textContent = `BUYS ${compact(buys)} · SELLS ${compact(sells)}`;
+    if (marketStatus) marketStatus.textContent = 'LIVE DATA CONNECTED';
+    if (marketUpdated) marketUpdated.textContent = `LAST UPDATED ${new Date().toLocaleString()}`;
+  } catch (error) {
+    if (marketStatus) {
+      marketStatus.textContent = 'LIVE DATA TEMPORARILY UNAVAILABLE';
+      marketStatus.parentElement?.classList.add('is-error');
+    }
+    if (marketUpdated) marketUpdated.textContent = 'RETRY OR OPEN THE FULL MARKET CHART';
+  } finally {
+    if (refreshMarket) refreshMarket.disabled = false;
+  }
+}
+refreshMarket?.addEventListener('click', () => void loadMarketData());
+if (marketStatus) void loadMarketData();
