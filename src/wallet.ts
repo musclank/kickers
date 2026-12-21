@@ -37,6 +37,19 @@ if (button && status && network) {
     const providers = window.ethereum?.providers;
     return providers?.[0] ?? window.ethereum;
   };
+  const switchToRobinhood = async () => {
+    if (!provider) throw new Error('Wallet provider is unavailable.');
+    try {
+      await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID }] });
+    } catch (switchError) {
+      const code = (switchError as { code?: number })?.code;
+      if (code !== 4902) throw switchError;
+      await provider.request({ method: 'wallet_addEthereumChain', params: [CHAIN] });
+      await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID }] });
+    }
+    const chain = await provider.request({ method: 'eth_chainId' }) as string;
+    if (chain?.toLowerCase() !== CHAIN_ID) throw new Error('Wallet did not switch to Robinhood Chain.');
+  };
   const refreshNetwork = async () => {
     if (!provider) return;
     const chain = await provider.request({ method: 'eth_chainId' }) as string;
@@ -67,6 +80,22 @@ if (button && status && network) {
   button.addEventListener('click', async () => {
     if (busy) return;
     if (account) {
+      const currentChain = await provider?.request({ method: 'eth_chainId' }).catch(() => null);
+      if (currentChain !== CHAIN_ID) {
+        setBusy(true);
+        try {
+          await switchToRobinhood();
+          network.textContent = 'ROBINHOOD CHAIN';
+          network.dataset.connected = 'true';
+          setStatus(shortAddress(account), true);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : 'Unable to switch network.';
+          setStatus(message.length > 90 ? message.slice(0, 87) + '…' : message);
+        } finally {
+          setBusy(false);
+        }
+        return;
+      }
       provider?.removeListener?.('accountsChanged', onAccountsChanged);
       provider?.removeListener?.('chainChanged', onChainChanged);
       account = null;
@@ -86,19 +115,8 @@ if (button && status && network) {
       const accounts = await provider.request({ method: 'eth_requestAccounts' }) as string[];
       if (!accounts?.length) throw new Error('No account was shared by the wallet.');
       account = accounts[0];
-      let chain = await provider.request({ method: 'eth_chainId' }) as string;
-      if (chain?.toLowerCase() !== CHAIN_ID) {
-        try {
-          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID }] });
-        } catch (switchError) {
-          const code = (switchError as { code?: number })?.code;
-          if (code !== 4902) throw switchError;
-          await provider.request({ method: 'wallet_addEthereumChain', params: [CHAIN] });
-          await provider.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: CHAIN_ID }] });
-        }
-        chain = await provider.request({ method: 'eth_chainId' }) as string;
-      }
-      if (chain?.toLowerCase() !== CHAIN_ID) throw new Error('Wallet did not switch to Robinhood Chain.');
+      const chain = await provider.request({ method: 'eth_chainId' }) as string;
+      if (chain?.toLowerCase() !== CHAIN_ID) await switchToRobinhood();
       setStatus(shortAddress(account), true);
       network.textContent = 'ROBINHOOD CHAIN';
       network.dataset.connected = 'true';
