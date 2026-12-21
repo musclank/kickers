@@ -107,3 +107,32 @@ async function loadMarketData() {
 }
 refreshMarket?.addEventListener('click', () => void loadMarketData());
 if (marketStatus) void loadMarketData();
+
+
+declare global {
+  interface Window {
+    VANTA?: { NET: (options: Record<string, unknown>) => { destroy: () => void } };
+    THREE?: unknown;
+  }
+}
+const atmosphere = document.querySelector<HTMLElement>('#hero-atmosphere');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (atmosphere && !reducedMotion && window.VANTA?.NET && window.THREE) {
+  window.VANTA.NET({
+    el: atmosphere,
+    THREE: window.THREE,
+    mouseControls: false,
+    touchControls: false,
+    gyroControls: false,
+    minHeight: 320,
+    minWidth: 320,
+    scale: 1,
+    scaleMobile: 0.75,
+    color: 0xc7ff00,
+    backgroundColor: 0x090b09,
+    points: 7,
+    maxDistance: 18,
+    spacing: 22,
+    showDots: true,
+  });
+}
