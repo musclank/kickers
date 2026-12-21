@@ -30,7 +30,8 @@ if (button && status && network) {
   };
   const setBusy = (value: boolean) => {
     busy = value;
-    button.disabled = value;\n    providerPicker.disabled = value || Boolean(account);
+    button.disabled = value;
+    providerPicker.disabled = value || Boolean(account);
     button.textContent = value ? 'CONNECTING…' : account ? shortAddress(account) : 'CONNECT WALLET';
   };
   const providerPicker = document.createElement('select');
