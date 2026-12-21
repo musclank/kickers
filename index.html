@@ -1,77 +1,87 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#07140f" />
-  <meta name="description" content="KICKERS — take the penalty. Read the keeper. Defend your goal. Play the shootout." />
-  <meta name="application-name" content="KICKERS" />
-  <link rel="canonical" href="https://kickers.lol/" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <title>KICKERS — Penalty Shootout</title>
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="KICKERS" />
-  <meta property="og:title" content="KICKERS — Penalty Shootout" />
-  <meta property="og:description" content="Take the shot. Become the keeper. Beat the bot." />
-  <meta property="og:url" content="https://kickers.lol/" />
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:site" content="@kickerszone" />
-  <meta name="twitter:title" content="KICKERS — Penalty Shootout" />
-  <meta name="twitter:description" content="Take the shot. Become the keeper. Beat the bot." />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080b0a">
+<meta name="description" content="An independent community guide to Artificial Inu ($AI), LONG and Robinhood Chain. Explore stock-paired markets, the community vault and onchain mechanics.">
+<meta name="application-name" content="AI COMPUTE"><link rel="canonical" href="https://kickers.lol/"><link rel="icon" type="image/png" href="https://unavatar.io/twitter/kickerszone"><link rel="shortcut icon" href="https://unavatar.io/twitter/kickerszone"><link rel="apple-touch-icon" href="https://unavatar.io/twitter/kickerszone">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<title>AI COMPUTE — Artificial Inu × LONG × Robinhood Chain</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="AI COMPUTE"><meta property="og:title" content="AI COMPUTE — Long Compute. Community Capital."><meta property="og:description" content="Explore the Artificial Inu, LONG and Robinhood Chain ecosystem."><meta property="og:url" content="https://kickers.lol/"><meta property="og:image" content="https://unavatar.io/twitter/kickerszone"><meta property="og:image:alt" content="KICKERS official community logo"><meta property="og:image:type" content="image/png"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://unavatar.io/twitter/kickerszone"><meta name="twitter:image:alt" content="KICKERS official community logo"><meta name="twitter:site" content="@kickerszone"><meta name="twitter:creator" content="@kickerszone">
 </head>
 <body>
-  <main id="game">
-    <header class="topbar">
-      <a class="brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X">
-        <img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS logo" referrerpolicy="no-referrer" />
-        <span>KICKERS</span>
-      </a>
-      <div class="top-actions"><button class="social sound-toggle" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button><a class="social" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">FOLLOW ON X <span>↗</span></a></div>
-    </header>
-    <section class="matchbar" aria-live="polite">
-      <div class="match-title"><span class="live-dot"></span> PENALTY SHOOTOUT <small id="round">ROUND 1 / 5</small></div>
-      <div class="score"><div><small>YOU</small><strong id="you-score">0</strong></div><b>:</b><div><small>BOT</small><strong id="bot-score">0</strong></div></div>
-      <div class="turn" id="turn">YOUR TURN · TAKE THE SHOT</div>
-    </section>
-    <section class="game-settings" aria-label="Match settings">
-      <label>GAME MODE<select id="match-mode"><option value="classic" selected>CLASSIC SHOOTOUT</option><option value="training">TRAINING</option></select></label>
-      <label>BOT DIFFICULTY<select id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="world">WORLD CLASS</option></select></label>
-      <label>MATCH FORMAT<select id="match-format"><option value="3">3 ROUNDS</option><option value="5" selected>5 ROUNDS</option><option value="10">10 ROUNDS</option></select></label>
-      <label>STADIUM<select id="stadium-preset"><option value="night" selected>NIGHT</option><option value="dusk">DUSK</option><option value="day">DAY</option></select></label>
-    </section>
-    <section class="stadium" aria-label="Penalty shootout game">
-      <canvas id="pitch" aria-label="Football penalty pitch"></canvas>
-      <div class="shot-feedback" id="feedback" aria-live="polite"></div>
-    </section>
-    <section class="control-panel">
-      <div class="control-heading"><span id="role-label">YOU ARE SHOOTING</span><span id="aim-label">AIM · CENTER</span></div>
-      <div class="aim-controls" id="aim-controls">
-        <button class="control-btn" id="aim-left" aria-label="Aim left">←</button>
-        <div class="aim-readout"><span>AIM DIRECTION</span><strong id="aim-value">CENTER</strong></div>
-        <button class="control-btn" id="aim-right" aria-label="Aim right">→</button>
-      </div>
-      <div class="shot-types" id="shot-types" aria-label="Choose shot type">
-        <button type="button" class="shot-type active" data-shot="placed" aria-pressed="true">PLACED</button>
-        <button type="button" class="shot-type" data-shot="power" aria-pressed="false">POWER</button>
-        <button type="button" class="shot-type" data-shot="chip" aria-pressed="false">CHIP</button>
-        <button type="button" class="shot-type" data-shot="curve" aria-pressed="false">CURVE</button>
-      </div>
-      <div class="power-row" id="power-row"><label for="power">SHOT POWER</label><strong id="power-value">70%</strong></div>
-      <input id="power" type="range" min="35" max="100" value="70" />
-      <div class="action-row">
-        <button class="action-btn secondary" id="dive-left" hidden>DIVE LEFT</button>
-        <button class="action-btn secondary" id="dive-center" hidden>HOLD CENTER</button>
-        <button class="action-btn primary" id="action">SHOOT <span>↗</span></button>
-        <button class="action-btn secondary" id="dive-right" hidden>DIVE RIGHT</button>
-      </div>
-      <p class="hint" id="hint">Choose your shot direction and power, then shoot.</p>
-    </section>
-    <p class="stats-line" id="stats-line" aria-live="polite">SHOTS 0 · GOALS 0 · SAVES 0 · MISSES 0 · STREAK 0</p>
-    <footer>ONE BALL. ONE KEEPER. MAKE IT COUNT.</footer>
-    <div class="result-overlay" id="result" hidden>
-      <div class="result-card"><span class="result-eyebrow">FULL TIME</span><h1 id="result-title">YOU WIN</h1><p id="result-copy">A brilliant shootout.</p><button id="restart">PLAY AGAIN ↗</button></div>
-    </div>
-  </main>
-  <script type="module" src="/src/main.ts"></script>
-</body>
-</html>
+<div class="topline"><span class="signal"></span> THE ONCHAIN $NVDA COMMUNITY <span class="topline-right">ARTIFICIAL INU · LONG · ROBINHOOD CHAIN</span></div>
+<header class="header"><div class="brand-cluster"><a class="brand brand-kickers" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS official X profile logo"><span><b>KICKERS</b><small>COMMUNITY</small></span></a><span class="brand-divider" aria-hidden="true">×</span><a class="brand brand-inu" href="https://artificialinu.com/" aria-label="Artificial Inu official website"><img src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Official Artificial Inu mascot"><span><b>ARTIFICIAL INU</b><small>LONG COMPUTE</small></span></a></div><nav class="nav" id="nav"><a href="#market">LIVE MARKET</a><a href="#intelligence">INTELLIGENCE</a><a href="#ecosystem">ECOSYSTEM</a><a href="#mechanics">HOW IT WORKS</a><a href="#vault">COMMUNITY VAULT</a><a href="#resources">RESOURCES</a></nav><div class="header-actions"><a class="header-cta" href="https://app.long.xyz/tokens/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18" target="_blank" rel="noopener noreferrer">EXPLORE $AI</a><button class="menu-toggle" id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button></div></header>
+<main id="top">
+<section class="hero" id="top">
+<div class="hero-atmosphere" id="hero-atmosphere" aria-hidden="true"></div>
+<div class="hero-grid">
+<div class="hero-copy"><div class="eyebrow"><span>THE ONCHAIN $NVDA COMMUNITY</span><span>ROBINHOOD CHAIN · LONG</span></div>
+<div class="hero-chip">ARTIFICIAL INU <span>$AI</span></div>
+<h1>LONG<br><em>COMPUTE.</em></h1>
+<p class="hero-lead">The dog is long compute. $AI is paired with tokenized $NVDA. Every trade feeds the Vault, and every fee is burned or locked.</p>
+<div class="hero-actions"><a class="button-primary" href="https://app.long.xyz/tokens/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18" target="_blank" rel="noopener noreferrer">TRADE $AI ON LONG </a><a class="button-quiet" href="#market">FOLLOW THE MARKET</a></div>
+<div class="hero-social"><a href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">@KICKERSZONE </a><a href="https://x.com/ArtificiallyInu" target="_blank" rel="noopener noreferrer">@ARTIFICIALLYINU </a><a href="https://x.com/longdotxyz" target="_blank" rel="noopener noreferrer">@LONGDOTXYZ </a><a href="https://x.com/RobinhoodCrypto" target="_blank" rel="noopener noreferrer">@ROBINHOODCRYPTO </a></div>
+</div>
+<div class="hero-mascot"><div class="mascot-stamp">AI <span>×</span> NVDA</div><img src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Artificial Inu mascot holding a GPU" fetchpriority="high"><div class="mascot-caption"><span>ARTIFICIAL INU</span><span>LONG COMPUTE. LONG TERM.</span></div></div>
+</div>
+<div class="hero-foot"><span>PAIR / $AI × $NVDA</span><span>PLATFORM / LONG</span><span>NETWORK / ROBINHOOD CHAIN</span></div>
+</section>
+<section class="brand-rail" aria-label="KICKERS and ecosystem"><span class="rail-label">THE ECOSYSTEM</span><a class="rail-kickers" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS logo"><span><b>KICKERS</b><small>COMMUNITY</small></span></a><div class="rail-inu"><img src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt=""><b>ARTIFICIAL INU</b></div><a class="rail-brand rail-long" href="https://x.com/longdotxyz" target="_blank" rel="noopener noreferrer"><img src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><span><b>LONG</b><small>STOCK-PAIRED MARKETS</small></span></a><a class="rail-brand rail-robinhood" href="https://x.com/RobinhoodApp" target="_blank" rel="noopener noreferrer"><img src="https://unavatar.io/twitter/RobinhoodApp" alt="Robinhood official X profile logo"><span><b>ROBINHOOD CHAIN</b><small>ONCHAIN INFRASTRUCTURE</small></span></a></section>
+<section class="market section" id="market">
+  <div class="section-label">LIVE ONCHAIN MARKET · AI / NVDA</div>
+  <div class="market-heading"><div><h2>THE MARKET<br><em>IN REAL TIME.</em></h2><p>Live pool data for Artificial Inu’s AI/NVDA market on LONG. Values are supplied by GeckoTerminal and may be delayed or temporarily unavailable.</p></div><div class="market-actions"><span class="live-indicator"><i></i><b id="market-status">CONNECTING TO MARKET DATA</b></span><button id="refresh-market" type="button">REFRESH DATA</button></div></div>
+  <div class="market-grid">
+    <article class="market-stat market-price"><span>AI PRICE · USD</span><strong id="market-price">$—</strong><small id="market-change">24H CHANGE · —</small></article>
+    <article class="market-stat"><span>24H VOLUME</span><strong id="market-volume">—</strong><small>AI / NVDA POOL</small></article>
+    <article class="market-stat"><span>POOL LIQUIDITY</span><strong id="market-liquidity">—</strong><small>RESERVE VALUE</small></article>
+    <article class="market-stat"><span>24H TRANSACTIONS</span><strong id="market-txns">—</strong><small id="market-txn-split">BUYS — · SELLS —</small></article>
+  </div>
+  <div class="market-chart-wrap"><div class="chart-top"><div><span>PRIMARY MARKET</span><strong>AI / NVDA · LONG</strong></div><a href="https://www.geckoterminal.com/robinhood/pools/0xcbdfea90430a30ee4469c9902e120a77e7c7e4711d5643671c1d1957f2f1ce27" target="_blank" rel="noopener noreferrer">OPEN FULL CHART </a></div><iframe class="market-chart" src="https://www.geckoterminal.com/robinhood/pools/0xcbdfea90430a30ee4469c9902e120a77e7c7e4711d5643671c1d1957f2f1ce27?embed=1&info=0&swaps=0" title="Artificial Inu AI to NVDA live market chart" loading="lazy" referrerpolicy="no-referrer"></iframe></div>
+  <div class="market-foot"><span id="market-updated">WAITING FOR FIRST UPDATE</span><span>DATA SOURCE: GECKOTERMINAL · POOL 0xcbdfea90…f1ce27</span></div>
+  <p class="fineprint">Market data is informational, not an offer or recommendation. Price, volume and liquidity can change quickly. The selected pool is the AI/NVDA market on LONG; figures are not aggregated across every AI trading pair.</p>
+</section>
+<section class="intelligence section" id="intelligence">
+<div class="section-label">KICKERS INTELLIGENCE / SOURCE-LED BRIEFINGS</div>
+<div class="intelligence-heading"><div><span class="desk-kicker">THE SIGNAL, NOT THE NOISE</span><h2>READ THE<br><em>ONCHAIN SHIFT.</em></h2></div><p>Clear, source-linked context on tokenized markets, Robinhood Chain and the Artificial Inu ecosystem. We separate published facts from interpretation and link out so you can verify the original material.</p></div>
+<div class="intelligence-grid">
+<article class="intel-feature"><div class="intel-meta"><span>MARKET STRUCTURE</span><span>EXPLAINER</span></div><h3>WHEN A TOKEN TRACKS A STOCK, WHAT DOES IT ACTUALLY MEAN?</h3><p>Tokenized stock exposure is not the same thing as owning company shares. Understand the difference between a tokenized asset, a community token and the rights attached to each instrument.</p><a href="https://robinhood.com/eu/en/stocks/" target="_blank" rel="noopener noreferrer">READ ROBINHOOD’S STOCK INFORMATION </a></article>
+<article class="intel-card"><div class="intel-meta"><span>MARKET RAILS</span><span>NETWORK</span></div><h3>WHY THE CHAIN MATTERS</h3><p>Robinhood Chain is an Ethereum-compatible Layer 2 built on Arbitrum technology. Network infrastructure, wallets, explorers and asset availability all matter when evaluating an onchain market.</p><a href="https://docs.robinhood.com/chain/" target="_blank" rel="noopener noreferrer">OPEN OFFICIAL CHAIN DOCS </a></article>
+<article class="intel-card"><div class="intel-meta"><span>$AI MECHANICS</span><span>PROJECT NOTES</span></div><h3>FOLLOW THE FEE FLOWS, NOT THE HYPE</h3><p>Artificial Inu publishes a buy-side and sell-side fee-routing model for its $AI community token. Review the original explanation and verify current contract details independently.</p><a href="https://artificialinu.com/how-it-works" target="_blank" rel="noopener noreferrer">READ OFFICIAL $AI MECHANICS </a></article>
+</div>
+<div class="intel-sourcebar"><div><span class="source-pulse"></span><b>PRIMARY SOURCES</b><small>Official documentation and project channels</small></div><a href="https://x.com/RobinhoodCrypto" target="_blank" rel="noopener noreferrer">ROBINHOOD CRYPTO </a><a href="https://x.com/longdotxyz" target="_blank" rel="noopener noreferrer">LONG </a><a href="https://x.com/ArtificiallyInu" target="_blank" rel="noopener noreferrer">ARTIFICIAL INU </a><a href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">KICKERS </a></div>
+<p class="fineprint">EDITORIAL STANDARD: Briefings are educational summaries, not breaking-news alerts. Each item links to its primary source. We do not imply endorsement by the referenced organizations, and we do not publish unverified market claims.</p>
+</section>
+<section class="intro section" id="ecosystem"><div class="section-label">THE STACK / THREE LAYERS · ONE ECOSYSTEM</div><div class="intro-heading"><h2>THE STACK<br>BEHIND <em>$AI.</em></h2><p>Three distinct pieces work together: the chain provides the infrastructure, LONG creates stock-paired markets, and Artificial Inu brings a community around the $AI × tokenized $NVDA pair.</p></div>
+<div class="stack-grid">
+<article class="stack-card"><div class="stack-index">INFRASTRUCTURE</div><div class="stack-symbol rh-symbol"><img class="ecosystem-logo ecosystem-logo-rh" src="https://unavatar.io/twitter/RobinhoodApp" alt="RobinhoodApp official X profile logo"><span class="wordmark-rh">ROBINHOOD<br>CHAIN</span></div><h3>ROBINHOOD CHAIN</h3><p>An Ethereum-compatible Layer 2 built on Arbitrum technology, designed for tokenized real-world assets and open onchain financial applications.</p><a href="https://docs.robinhood.com/chain/" target="_blank" rel="noopener noreferrer">OFFICIAL CHAIN DOCS </a></article>
+<article class="stack-card stack-featured"><div class="stack-index">MARKET PLATFORM</div><div class="stack-symbol long-symbol"><img class="ecosystem-logo ecosystem-logo-long" src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><span class="wordmark-long">LONG</span></div><h3>LONG</h3><p>A platform for stock-paired community markets. LONG connects crypto-native community tokens with Robinhood tokenized stock markets.</p><a href="https://app.long.xyz/" target="_blank" rel="noopener noreferrer">OPEN LONG APP </a></article>
+<article class="stack-card"><div class="stack-index">COMMUNITY ASSET</div><div class="stack-symbol inu-symbol"><img src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Artificial Inu mascot"></div><h3>ARTIFICIAL INU</h3><p>$AI is the community token paired with tokenized $NVDA. Its published mechanics route fees toward the community vault, token burns and locked balances.</p><a href="https://artificialinu.com/" target="_blank" rel="noopener noreferrer">OFFICIAL PROJECT SITE </a></article>
+</div>
+<div class="flowline"><span class="flow-brand"><img src="https://unavatar.io/twitter/RobinhoodApp" alt="">ROBINHOOD CHAIN</span><b></b><span class="flow-brand"><img src="https://unavatar.io/twitter/longdotxyz" alt="">LONG MARKETS</span><b></b><span>ARTIFICIAL INU / $AI</span></div>
+</section>
+<section class="mechanics section" id="mechanics"><div class="section-label">UNDERSTAND THE MECHANICS</div><div class="section-title-row"><h2>ONE PAIR.<br><em>TWO FLOWS.</em></h2><p>According to Artificial Inu’s published mechanics, $AI trades against tokenized $NVDA. Fees follow different routes depending on the trade direction.</p></div>
+<div class="pair-banner"><div><small>COMMUNITY TOKEN</small><strong>$AI</strong></div><span class="pair-x">×</span><div><small>TOKENIZED STOCK TOKEN</small><strong>$NVDA</strong></div><span class="pair-caption">ONCHAIN PAIR · ROBINHOOD CHAIN</span></div>
+<div class="flow-cards">
+<article class="flow-card"><div class="flow-head"><span>WHEN $AI IS BOUGHT</span><b>FEES IN $NVDA</b></div><h3>BUY FLOW</h3><div class="split"><div class="split-vault"><strong>80%</strong><span>AI COMMUNITY VAULT</span><p>Tokenized $NVDA routed to the community vault.</p></div><div class="split-receiver"><strong>20%</strong><span>ORIGINAL RECEIVER</span><p>Remaining fee amount routed to the original receiver.</p></div></div><div class="bar"><i style="width:80%"></i><i style="width:20%"></i></div></article>
+<article class="flow-card"><div class="flow-head"><span>WHEN $AI IS SOLD</span><b>FEES IN $AI</b></div><h3>SELL FLOW</h3><div class="split"><div class="split-burn"><strong>50%</strong><span>BURNED</span><p>Fee tokens are permanently removed from supply.</p></div><div class="split-lock"><strong>50%</strong><span>LOCKED IN VAULT</span><p>Fee tokens are locked in the community vault.</p></div></div><div class="bar"><i style="width:50%"></i><i style="width:50%"></i></div></article>
+</div><p class="fineprint">Fee-routing percentages and descriptions are based on the project’s published How It Works page. Displayed percentages describe the stated routing model, not a guaranteed return or token-price outcome. Confirm current contract and mechanics on official channels before interacting.</p>
+</section>
+<section class="vault section" id="vault"><div class="vault-copy"><div class="section-label">COMMUNITY RESERVE</div><h2>THE VAULT<br>IS THE <em>STORY.</em></h2><p>The project describes a community vault that accumulates tokenized $NVDA from buy-side fees, while sell-side $AI fees are split between burning and locking.</p><a class="text-cta" href="https://artificialinu.com/how-it-works" target="_blank" rel="noopener noreferrer">READ THE OFFICIAL MECHANICS </a></div><div class="vault-visual"><div class="vault-ring ring-a"></div><div class="vault-ring ring-b"></div><div class="vault-center"><span>COMMUNITY</span><strong>VAULT</strong><small>$AI × $NVDA</small></div><div class="vault-note note-a">BUY FEES <b> NVDA</b></div><div class="vault-note note-b">SELL FEES <b> BURN / LOCK</b></div></div></section>
+
+<section class="resources section" id="resources"><div class="section-label">GO STRAIGHT TO THE SOURCE</div><div class="resources-heading"><h2>EXPLORE<br><em>THE NETWORK.</em></h2><p>Start with the official project resources. This portal is an independent guide and is not operated by Robinhood, LONG or Artificial Inu.</p></div><div class="resource-list">
+<a href="https://artificialinu.com/" target="_blank" rel="noopener noreferrer"><span>01</span><img class="resource-logo resource-logo-inu" src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Artificial Inu official logo"><div><strong>ARTIFICIAL INU</strong><small>Official project website · $AI mechanics and token references</small></div><b></b></a>
+<a href="https://app.long.xyz/tokens/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18" target="_blank" rel="noopener noreferrer"><span>02</span><img class="resource-logo" src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><div><strong>LONG · $AI MARKET</strong><small>Open the $AI token page on LONG</small></div><b></b></a>
+<a href="https://app.long.xyz/" target="_blank" rel="noopener noreferrer"><span>03</span><img class="resource-logo" src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><div><strong>LONG APP</strong><small>Stock-paired community markets</small></div><b></b></a>
+<a href="https://docs.robinhood.com/chain/" target="_blank" rel="noopener noreferrer"><span>04</span><img class="resource-logo" src="https://unavatar.io/twitter/RobinhoodApp" alt="RobinhoodApp official X profile logo"><div><strong>ROBINHOOD CHAIN DOCS</strong><small>Network information and developer documentation</small></div><b></b></a>
+<a href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer"><span>05</span><img class="resource-logo" src="https://unavatar.io/twitter/kickerszone" alt="KICKERS official X profile logo"><div><strong>KICKERS ON X</strong><small>Official KICKERS community account · @kickerszone</small></div><b></b></a>
+<a href="https://x.com/ArtificiallyInu" target="_blank" rel="noopener noreferrer"><span>06</span><img class="resource-logo resource-logo-inu" src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Artificial Inu official logo"><div><strong>ARTIFICIALLY INU ON X</strong><small>Project updates and community posts</small></div><b></b></a>
+<a href="https://x.com/longdotxyz" target="_blank" rel="noopener noreferrer"><span>07</span><img class="resource-logo" src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><div><strong>LONG ON X</strong><small>Platform updates from @longdotxyz</small></div><b></b></a>
+<a href="https://x.com/RobinhoodCrypto" target="_blank" rel="noopener noreferrer"><span>08</span><img class="resource-logo" src="https://unavatar.io/twitter/RobinhoodApp" alt="RobinhoodApp official X profile logo"><div><strong>ROBINHOOD CHAIN ON X</strong><small>Robinhood Crypto ecosystem updates</small></div><b></b></a>
+</div></section>
+<section class="disclaimer"><div class="disclaimer-mark">!</div><div><strong>IMPORTANT · READ BEFORE YOU INTERACT</strong><p>$AI is described by its official website as a memecoin paired with tokenized $NVDA. It does not represent NVIDIA equity, does not grant shareholder rights, and holders cannot redeem assets from the community vault. This portal is informational only, is not affiliated with or endorsed by Robinhood, LONG, NVIDIA or Artificial Inu, and is not financial advice. Digital assets are volatile and interacting with smart contracts carries risk. Check official sources, network, contract address and local availability independently.</p></div></section>
+<section class="token section"><div class="section-label">TOKEN REFERENCE</div><div class="token-panel"><div class="token-info"><div class="token-avatar"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS official X profile logo"></div><div><span class="token-kicker">KICKERS · COMMUNITY TOKEN</span><h2>$KICK</h2><p>Robinhood Chain · ERC-20</p></div></div><div class="contract-box"><span>CONTRACT ADDRESS</span><code id="contract-address">0x9799820f94fff3b9d0b41f9c03e87a3305c51e18</code><button id="copy-contract" type="button">COPY ADDRESS</button><small id="copy-status" aria-live="polite"></small></div><a class="token-explorer" href="https://app.long.xyz/tokens/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18" target="_blank" rel="noopener noreferrer">VIEW TOKEN ON LONG</a><a class="token-explorer" href="https://robinhoodchain.blockscout.com/token/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18" target="_blank" rel="noopener noreferrer">VIEW ON BLOCKSCOUT </a></div><p class="fineprint">The $KICK branding shown here uses the KICKERS X profile logo. The displayed contract address was previously supplied for the $AI reference and has not been independently verified as the $KICK contract. Do not trade or interact until the token identity and full address are confirmed through an official KICKERS source.</p></section>
+</main>
+<footer class="footer"><a class="brand brand-kickers" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS official X profile logo"><span><b>KICKERS</b><small>COMMUNITY</small></span></a><a class="brand brand-inu" href="#top" aria-label="Artificial Inu home"><img src="https://artificialinu.com/paralax/web/PARTE_1_DOG_INU.png?dpl=dpl_7NtJ5yt8TL8dabCLLXzPZyumyWFf" alt="Official Artificial Inu mascot"><span><b>ARTIFICIAL INU</b><small>LONG COMPUTE</small></span></a><span>LONG COMPUTE. COMMUNITY CAPITAL.</span><div class="footer-ecosystem"><a class="footer-social-logo" href="https://x.com/longdotxyz" target="_blank" rel="noopener noreferrer" aria-label="LONG on X"><img src="https://unavatar.io/twitter/longdotxyz" alt="LONG official X profile logo"><b>LONG</b></a><a class="footer-social-logo" href="https://x.com/RobinhoodApp" target="_blank" rel="noopener noreferrer" aria-label="RobinhoodApp on X"><img src="https://unavatar.io/twitter/RobinhoodApp" alt="RobinhoodApp official X profile logo"><b>ROBINHOOD</b></a><a href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">X / KICKERSZONE </a><a href="https://x.com/ArtificiallyInu" target="_blank" rel="noopener noreferrer">X / ARTIFICIALLYINU </a><span>© 2026 · INDEPENDENT COMMUNITY PORTAL</span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js" defer></script><script src="https://cdn.jsdelivr.net/npm/vanta@0.5.dist/vanta.net.min.js" defer></script><script type="module" src="/src/main.ts"></script>
+</body></html>

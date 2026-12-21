@@ -4,12 +4,7 @@ export default defineConfig({
   base: '/',
   build: {
     rollupOptions: {
-      input: 'index.html',
-      output: {
-        manualChunks: {
-          three: ['three']
-        }
-      }
+      input: 'index.html'
     }
   },
   server: {
