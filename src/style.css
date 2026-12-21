@@ -23,16 +23,24 @@ footer{text-align:center;padding:15px 0 0;color:#536b5a;font:8px 'DM Mono',monos
 .result-overlay{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:#030b08d9;backdrop-filter:blur(12px)}.result-overlay[hidden]{display:none}.result-card{width:min(420px,100%);padding:38px 28px;text-align:center;border:1px solid #c4f28d55;border-radius:20px;background:#102219;box-shadow:0 25px 100px #0009}.result-eyebrow{font:10px 'DM Mono',monospace;letter-spacing:.2em;color:#c4f28d}.result-card h1{font-size:clamp(42px,10vw,64px);margin:12px 0}.result-card p{color:#9db09f}.result-card button{margin-top:15px;border:0;border-radius:9px;background:#c4f28d;color:#102015;padding:15px 22px;font:700 11px 'DM Mono',monospace;letter-spacing:.1em}
 @media(max-width:650px){#game{padding:12px 12px 10px}.matchbar{grid-template-columns:1fr auto;gap:8px;padding:18px 0 12px}.turn{grid-column:1/-1;justify-self:start;text-align:left}.stadium{height:42vh;min-height:270px;flex:none}.control-panel{margin-top:12px;padding:14px 12px 11px}.control-btn{width:42px}.hint{font-size:10px}.brand{font-size:16px}.social{font-size:8px;padding:9px 11px}}
 @media(max-height:720px) and (min-width:651px){.stadium{height:42vh;min-height:245px}.control-panel{margin-top:10px;padding:12px 18px}.aim-controls{margin:8px 0}.hint{margin-top:8px}}
-
 .game-settings{display:flex;justify-content:center;gap:12px;margin:0 auto 12px;width:min(100%,820px)}
 .game-settings label{display:grid;gap:6px;flex:1;color:#91a998;font:9px 'DM Mono',monospace;letter-spacing:.12em}
 .game-settings select{width:100%;min-height:38px;padding:0 12px;border:1px solid #d3e8ce35;border-radius:9px;background:#102219;color:#eaf2e7;font:10px 'DM Mono',monospace;letter-spacing:.06em;outline:none}
 .game-settings select:focus-visible,.control-btn:focus-visible,.action-btn:focus-visible{outline:2px solid #c4f28d;outline-offset:3px}
 .stats-line{text-align:center;margin:12px 0 0;color:#9ab19d;font:9px 'DM Mono',monospace;letter-spacing:.08em}
 @media(max-width:650px){.game-settings{margin-bottom:10px;gap:8px}.game-settings select{font-size:9px;padding:0 8px}.stats-line{font-size:8px;letter-spacing:.025em}}
-
 .top-actions{display:flex;align-items:center;gap:8px}.sound-toggle{font:10px 'DM Mono',monospace;background:#102219;color:#c4f28d;cursor:pointer}.sound-toggle[aria-pressed=true]{border-color:#b9f27c88;background:#213b29}@media(max-width:420px){.top-actions{gap:5px}.sound-toggle,.social{font-size:8px;padding:8px 9px}}
-
 .shot-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:4px 0 12px}.shot-type{min-height:34px;border:1px solid #d3e8ce2c;border-radius:8px;background:#102219;color:#a9bdad;font:9px 'DM Mono',monospace;letter-spacing:.08em;cursor:pointer;touch-action:manipulation}.shot-type.active{background:#c4f28d;color:#102015;border-color:#c4f28d;font-weight:700;box-shadow:0 3px 0 #719d4b}.shot-type:focus-visible{outline:2px solid #c4f28d;outline-offset:3px}.shot-type:disabled{opacity:.45;cursor:not-allowed}
-
 @media(max-width:650px){.action-row:has(#dive-center:not([hidden])){gap:6px}.action-row:has(#dive-center:not([hidden])) .action-btn{font-size:9px;letter-spacing:.025em;padding-inline:5px}}
+.wallet-connect{min-height:36px;padding:0 14px;border:1px solid #b9f27c88;border-radius:24px;background:#b9f27c;color:#102015;font:700 9px 'DM Mono',monospace;letter-spacing:.07em;cursor:pointer;white-space:nowrap}
+.wallet-connect:disabled{opacity:.65;cursor:wait}.wallet-connect:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wallet-meta{display:flex;justify-content:flex-end;gap:12px;min-height:18px;margin-top:5px;color:#7f9687;font:8px 'DM Mono',monospace;letter-spacing:.08em}
+#wallet-status[data-connected=true],#wallet-network[data-connected=true]{color:#b9f27c}
+#wallet-network{color:#8d9e91}
+@media(max-width:650px){.topbar{height:auto;min-height:42px;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.wallet-connect{min-height:32px;padding:0 10px;font-size:8px}.wallet-meta{font-size:7px;gap:8px}}
+@media(max-width:380px){.top-actions .social{display:none}}
+
+.wallet-provider-select{min-height:36px;max-width:150px;padding:0 9px;border:1px solid #b9f27c66;border-radius:20px;background:#102219;color:#dcebd9;font:8px 'DM Mono',monospace;letter-spacing:.04em;cursor:pointer}
+.wallet-provider-select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wallet-provider-select:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){.wallet-provider-select{min-height:32px;max-width:120px;font-size:7px;padding:0 7px}}
