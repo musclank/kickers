@@ -4,9 +4,11 @@ export default defineConfig({
   base: '/',
   build: {
     rollupOptions: {
-      input: {
-        main: 'index.html',
-        training: 'training.html'
+      input: 'index.html',
+      output: {
+        manualChunks: {
+          three: ['three']
+        }
       }
     }
   },

@@ -1,515 +1,77 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#07152f" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Build your fighter, customize your character, and battle in the KICKERS arena. Play online with friends or jump into offline matches." />
-    <meta name="application-name" content="KICKERS" />
-    <meta name="author" content="KICKERS" />
-    <meta name="robots" content="index, follow, max-image-preview:large" />
-    <link rel="canonical" href="https://kickers.lol/" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="manifest" href="/site.webmanifest" />
-    <title>KICKERS — Build Your Fighter. Own the Arena.</title>
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="KICKERS" />
-    <meta property="og:title" content="KICKERS — Build Your Fighter. Own the Arena." />
-    <meta property="og:description" content="Create your own fighter, customize every detail, and enter the KICKERS arena. Play online or offline." />
-    <meta property="og:url" content="https://kickers.lol/" />
-    <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://kickers.lol/og-image.svg" />
-    <meta property="og:image:secure_url" content="https://kickers.lol/og-image.svg" />
-    <meta property="og:image:type" content="image/svg+xml" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="KICKERS futuristic arena game artwork with a robot fighter." />
-
-    <!-- X / Twitter -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@kickerszone" />
-    <meta name="twitter:title" content="KICKERS — Build Your Fighter. Own the Arena." />
-    <meta name="twitter:description" content="Create your own fighter, customize every detail, and enter the KICKERS arena. Play online or offline." />
-    <meta name="twitter:image" content="https://kickers.lol/og-image.svg" />
-    <meta name="twitter:image:alt" content="KICKERS futuristic arena game artwork with a robot fighter." />
-
-    <!-- Structured data -->
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "VideoGame",
-        "name": "KICKERS",
-        "description": "A browser-based arena game where players create custom fighters and battle online or offline.",
-        "gamePlatform": "Web browser",
-        "applicationCategory": "Game",
-        "genre": ["Arena", "Fighting"],
-        "url": "https://kickers.lol/",
-        "author": {
-          "@type": "Organization",
-          "name": "KICKERS",
-          "url": "https://x.com/kickerszone"
-        }
-      }
-    </script>
-  </head>
-  <body>
-    <main id="app">
-      <div class="topbar">
-        <div class="brand-block"><a class="brand brand-profile" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img class="brand-profile-image" src="https://unavatar.io/twitter/kickerszone" alt="KICKERS profile picture" referrerpolicy="no-referrer" /><span>KICKERS</span></a></div>
-          <div class="social-market-column"><a class="x-social-link" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="Follow KICKERS on X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.5 22H2.3l7.3-8.4L1.8 2h6.5l4.5 6.8L18.9 2Zm-1.1 18h1.7L7.3 3.9H5.5L17.8 20Z"/></svg></a></div>
-        </div>
-        <div class="topbar-actions"><div class="sound-controls"><button id="audio-toggle" type="button" aria-label="Toggle sound">SOUND ON</button><label class="volume-control" aria-label="Volume"><span>VOL</span><input id="audio-volume" type="range" min="0" max="100" value="35"></label></div><div class="round-label">ARENA PROTOTYPE <span id="status">READY</span></div><button id="pause-toggle" class="pause-toggle" type="button" aria-label="Pause offline game">PAUSE</button><button id="fullscreen-toggle" class="fullscreen-toggle" type="button" aria-label="Enter fullscreen">FULL SCREEN</button></div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#07140f" />
+  <meta name="description" content="KICKERS — take the penalty. Read the keeper. Defend your goal. Play the shootout." />
+  <meta name="application-name" content="KICKERS" />
+  <link rel="canonical" href="https://kickers.lol/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>KICKERS — Penalty Shootout</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KICKERS" />
+  <meta property="og:title" content="KICKERS — Penalty Shootout" />
+  <meta property="og:description" content="Take the shot. Become the keeper. Beat the bot." />
+  <meta property="og:url" content="https://kickers.lol/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:site" content="@kickerszone" />
+  <meta name="twitter:title" content="KICKERS — Penalty Shootout" />
+  <meta name="twitter:description" content="Take the shot. Become the keeper. Beat the bot." />
+</head>
+<body>
+  <main id="game">
+    <header class="topbar">
+      <a class="brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X">
+        <img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS logo" referrerpolicy="no-referrer" />
+        <span>KICKERS</span>
+      </a>
+      <div class="top-actions"><button class="social sound-toggle" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button><a class="social" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">FOLLOW ON X <span>↗</span></a></div>
+    </header>
+    <section class="matchbar" aria-live="polite">
+      <div class="match-title"><span class="live-dot"></span> PENALTY SHOOTOUT <small id="round">ROUND 1 / 5</small></div>
+      <div class="score"><div><small>YOU</small><strong id="you-score">0</strong></div><b>:</b><div><small>BOT</small><strong id="bot-score">0</strong></div></div>
+      <div class="turn" id="turn">YOUR TURN · TAKE THE SHOT</div>
+    </section>
+    <section class="game-settings" aria-label="Match settings">
+      <label>GAME MODE<select id="match-mode"><option value="classic" selected>CLASSIC SHOOTOUT</option><option value="training">TRAINING</option></select></label>
+      <label>BOT DIFFICULTY<select id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="world">WORLD CLASS</option></select></label>
+      <label>MATCH FORMAT<select id="match-format"><option value="3">3 ROUNDS</option><option value="5" selected>5 ROUNDS</option><option value="10">10 ROUNDS</option></select></label>
+      <label>STADIUM<select id="stadium-preset"><option value="night" selected>NIGHT</option><option value="dusk">DUSK</option><option value="day">DAY</option></select></label>
+    </section>
+    <section class="stadium" aria-label="Penalty shootout game">
+      <canvas id="pitch" aria-label="Football penalty pitch"></canvas>
+      <div class="shot-feedback" id="feedback" aria-live="polite"></div>
+    </section>
+    <section class="control-panel">
+      <div class="control-heading"><span id="role-label">YOU ARE SHOOTING</span><span id="aim-label">AIM · CENTER</span></div>
+      <div class="aim-controls" id="aim-controls">
+        <button class="control-btn" id="aim-left" aria-label="Aim left">←</button>
+        <div class="aim-readout"><span>AIM DIRECTION</span><strong id="aim-value">CENTER</strong></div>
+        <button class="control-btn" id="aim-right" aria-label="Aim right">→</button>
       </div>
-      <section id="start-screen" class="start-screen" aria-label="Game start menu">
-        <div class="start-card">
-          <a class="start-brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X"><img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS profile picture" referrerpolicy="no-referrer" /><span>KICKERS</span></a>
-<span class="start-eyebrow">KICKERS ARENA · LIVE</span>
-          <h1>Every fighter.<br><em>One owns the arena.</em></h1>
-          <p>Create your fighter, shape every detail, and step into a fast-paced arena built for your style.</p>
-          <section class="fighter-select" aria-label="Choose your fighter">
-            <div class="fighter-select-heading"><strong>CHOOSE YOUR FIGHTER</strong><span id="selected-fighter-name">CLASSIC</span></div>
-            <div class="fighter-roster">
-              <button class="fighter-card selected" type="button" data-fighter="classic" aria-pressed="true"><span class="fighter-avatar classic-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc1" x2="1" y2="1"><stop stop-color="#5cf1df"/><stop offset="1" stop-color="#263653"/></linearGradient><linearGradient id="ps1" x2="0" y2="1"><stop stop-color="#ffe0bd"/><stop offset="1" stop-color="#c98769"/></linearGradient></defs><path fill="url(#pc1)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#f0c7a6" d="M25 35h14v12H25z"/><ellipse cx="32" cy="26" rx="17" ry="19" fill="url(#ps1)"/><path fill="#243047" d="M15 26Q12 4 32 5q20-1 18 22l-5-9-8-5q-10 8-22 6Z"/><path fill="#263653" d="M16 24q-2 17 5 20l-3-15m30-5q2 17-5 20l3-15"/><ellipse cx="25" cy="27" rx="2" ry="2.5" fill="#17243b"/><ellipse cx="39" cy="27" rx="2" ry="2.5" fill="#17243b"/><path d="M27 35q5 4 10 0" fill="none" stroke="#8e4d48" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#a9fff0" stroke-opacity=".5" stroke-width="3"/></svg></span><strong>CLASSIC</strong><small>Original fighter</small></button>
-              <button class="fighter-card" type="button" data-fighter="blaze" aria-pressed="false"><span class="fighter-avatar blaze-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc2" x2="1" y2="1"><stop stop-color="#ffc45c"/><stop offset="1" stop-color="#9d202c"/></linearGradient><linearGradient id="ps2" x2="0" y2="1"><stop stop-color="#f6c39a"/><stop offset="1" stop-color="#b96a4d"/></linearGradient></defs><path fill="url(#pc2)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#d98b62" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps2)"/><path fill="#ffb12e" d="M14 27 8 14l12 5L18 5l13 12L39 2l3 15 12-7-5 18-7-8-10-5-12 8Z"/><path fill="#9d202c" d="M18 24q-2 17 4 20l-2-14m28-6q2 17-5 20l3-14"/><path d="M22 27h7m6 0h7" stroke="#4a1c22" stroke-width="3" stroke-linecap="round"/><path d="M27 36q5 3 10-1" fill="none" stroke="#74372e" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#ffe0a1" stroke-opacity=".6" stroke-width="3"/></svg></span><strong>BLAZE</strong><small>Power striker</small></button>
-              <button class="fighter-card" type="button" data-fighter="shadow" aria-pressed="false"><span class="fighter-avatar shadow-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc3" x2="1" y2="1"><stop stop-color="#65e9df"/><stop offset="1" stop-color="#11182b"/></linearGradient><linearGradient id="ps3" x2="0" y2="1"><stop stop-color="#d8d9e9"/><stop offset="1" stop-color="#858ba9"/></linearGradient></defs><path fill="url(#pc3)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#aeb4d0" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps3)"/><path fill="#151b2c" d="M14 27Q11 7 32 6q21 1 18 22l-8-11-10 4-11-2Z"/><path fill="#111827" d="M13 25h38v11H13z"/><path d="M18 29h11m6 0h11" stroke="#65e9df" stroke-width="3" stroke-linecap="round"/><path d="M27 39q5 2 10-1" fill="none" stroke="#555d7d" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#8ffcf2" stroke-opacity=".55" stroke-width="3"/></svg></span><strong>SHADOW</strong><small>Swift assassin</small></button>
-              <button class="fighter-card" type="button" data-fighter="titan" aria-pressed="false"><span class="fighter-avatar titan-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc4" x2="1" y2="1"><stop stop-color="#d5e0e8"/><stop offset="1" stop-color="#46515e"/></linearGradient><linearGradient id="ps4" x2="0" y2="1"><stop stop-color="#b7d5a5"/><stop offset="1" stop-color="#6c9876"/></linearGradient></defs><path fill="url(#pc4)" d="M1 68V54Q7 37 23 36h18q17 1 22 18v14Z"/><path fill="#87b18b" d="M25 34h14v13H25z"/><ellipse cx="32" cy="26" rx="18" ry="19" fill="url(#ps4)"/><path fill="#394653" d="M13 25Q13 6 32 6q19 0 19 19l-8-9-11 5-11-4Z"/><path fill="#55616d" d="M13 43 8 30l9-4 5 12m29 5 5-13-9-4-5 12"/><path d="M22 27h7m6 0h7" stroke="#26343e" stroke-width="3" stroke-linecap="round"/><path d="M26 36q6 5 12 0" fill="none" stroke="#43664d" stroke-width="2.5" stroke-linecap="round"/><path d="M8 61q24-15 48 0" fill="none" stroke="#edf5ff" stroke-opacity=".65" stroke-width="4"/></svg></span><strong>TITAN</strong><small>Heavy bruiser</small></button>
-              <button class="fighter-card" type="button" data-fighter="venom" aria-pressed="false"><span class="fighter-avatar venom-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc5" x2="1" y2="1"><stop stop-color="#c5ff79"/><stop offset="1" stop-color="#56318a"/></linearGradient><linearGradient id="ps5" x2="0" y2="1"><stop stop-color="#d8f3e9"/><stop offset="1" stop-color="#83b9a8"/></linearGradient></defs><path fill="url(#pc5)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#acd9c9" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps5)"/><path fill="#34224c" d="M15 25 7 12l14 7 2-13 9 11 10-10 1 14 13-5-8 17-5-10-11-5-11 8Z"/><path d="M17 28 28 25 24 33 17 32Zm30 0-11-3 4 8 7-1Z" fill="#b8ff72"/><path d="M26 39q6-7 12 0" fill="none" stroke="#49305e" stroke-width="2.5" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#e0ffb1" stroke-opacity=".6" stroke-width="3"/></svg></span><strong>VENOM</strong><small>Wild trickster</small></button>
-              <button class="fighter-card" type="button" data-fighter="nova" aria-pressed="false"><span class="fighter-avatar nova-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc6" x2="1" y2="1"><stop stop-color="#9af7ff"/><stop offset="1" stop-color="#126b8a"/></linearGradient><linearGradient id="ps6" x2="0" y2="1"><stop stop-color="#f5d6c7"/><stop offset="1" stop-color="#c78e7d"/></linearGradient></defs><path fill="url(#pc6)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#e5b7a3" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps6)"/><path fill="#eaf7ff" d="M14 27Q12 5 32 5q20 0 18 22l-8-12-10 5-11-4Z"/><path fill="#e8c45c" d="m32 1 4 9 10 1-7 7 2 9-9-5-9 5 2-9-7-7 10-1Z"/><path d="M22 27h7m6 0h7" stroke="#23526b" stroke-width="2.8" stroke-linecap="round"/><path d="M27 36q5 3 10 0" fill="none" stroke="#a86668" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#c8fbff" stroke-opacity=".7" stroke-width="3"/></svg></span><strong>NOVA</strong><small>Energy fighter</small></button>
-              <button class="fighter-card" type="button" data-fighter="frost" aria-pressed="false"><span class="fighter-avatar frost-avatar"><svg viewBox="0 0 64 68" aria-hidden="true"><defs><linearGradient id="pc7" x2="1" y2="1"><stop stop-color="#e8f8ff"/><stop offset="1" stop-color="#536c91"/></linearGradient><linearGradient id="ps7" x2="0" y2="1"><stop stop-color="#d8edff"/><stop offset="1" stop-color="#91b4d8"/></linearGradient></defs><path fill="url(#pc7)" d="M4 68V55Q8 39 25 37h14q17 2 21 18v13Z"/><path fill="#a6c9e8" d="M25 35h14v12H25z"/><ellipse cx="32" cy="27" rx="17" ry="19" fill="url(#ps7)"/><path fill="#72b6e7" d="M14 28 9 13l12 7 1-15 10 13 9-14 1 16 12-7-7 19-7-12-9-4-11 8Z"/><path d="M22 27h7m6 0h7" stroke="#385c83" stroke-width="2.7" stroke-linecap="round"/><path d="M27 36q5 3 10 0" fill="none" stroke="#6489b2" stroke-width="2" stroke-linecap="round"/><path d="M11 62q21-12 42 0" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="3"/></svg></span><strong>FROST</strong><small>Ice striker</small></button>
-            </div>
-            <div class="start-character-preview" aria-live="polite">
-              <span class="start-preview-swatch" id="start-preview-swatch" aria-hidden="true"></span>
-              <div class="start-preview-copy"><span class="start-preview-kicker">CURRENT FIGHTER</span><strong id="start-preview-name">CLASSIC</strong><small id="start-preview-details">HUMAN FIGHTER · TEE · SNEAKERS</small></div>
-              <span class="start-preview-state" id="start-preview-state">SAVED ON THIS DEVICE</span>
-            </div>
-            
-          </section>
-          
-          <div class="start-actions">
-            <button id="start-game" class="start-primary" type="button">START GAME</button>
-            <button id="start-training" class="start-secondary" type="button">TRAINING MODE</button>
-            <button id="start-customize" class="start-secondary" type="button">CUSTOMIZE FIGHTER</button>
-          </div>
-          <a class="home-fighter-cta home-fighter-cta-primary training-gym-link" href="/training.html">ENTER MECHANICAL GYM <span aria-hidden="true">↗</span></a>
-          
-          
-          <div class="token-contract-card" aria-label="Official token contract address">
-            <span class="token-contract-label">TOKEN CONTRACT</span>
-            <div class="token-contract-address-row">
-              <strong class="token-contract-value">0x7aa65f981c53ea095617468a789a5c502da5e2e5</strong>
-              <button class="token-contract-copy" type="button" data-copy-address="0x7aa65f981c53ea095617468a789a5c502da5e2e5">COPY</button>
-            </div>
-            <span class="token-contract-note">Official KICKERS token contract address.</span>
-          </div>
-          <section class="token-live-card" id="token-live-card" aria-label="Live KICKERS token market data">
-            <div class="token-live-head">
-              <div><span class="token-contract-label">KICKERS TOKEN</span><h3>LIVE MARKET DATA</h3></div>
-              <span class="token-live-indicator"><i aria-hidden="true"></i><span id="token-live-status">CONNECTING</span></span>
-            </div>
-            <div class="token-live-price-row">
-              <strong id="token-live-price">—</strong>
-              <span id="token-live-change" class="token-live-change">—</span>
-            </div>
-            <div class="token-live-chart-wrap">
-              <div class="token-live-chart-head"><span>PRICE CHART</span><small>LIVE PAIR · DEXSCREENER</small></div>
-              <iframe id="token-live-chart" title="Live KICKERS token price chart from DexScreener" loading="lazy" referrerpolicy="no-referrer" allow="clipboard-read; clipboard-write" src="about:blank"></iframe>
-              <div class="token-live-chart-note" id="token-live-chart-note">Waiting for an active market pair…</div>
-            </div>
-            <div class="token-live-grid">
-              <div><span>MARKET CAP</span><strong id="token-live-mcap">—</strong></div>
-              <div><span>LIQUIDITY</span><strong id="token-live-liquidity">—</strong></div>
-              <div><span>24H VOLUME</span><strong id="token-live-volume">—</strong></div>
-              <div><span>24H TXNS</span><strong id="token-live-txns">—</strong></div>
-            </div>
-            <div class="token-live-foot"><span>Market data by DexScreener · Auto refresh 60s</span><a id="token-live-link" href="https://dexscreener.com/search?q=0x7aa65f981c53ea095617468a789a5c502da5e2e5" target="_blank" rel="noopener noreferrer">VIEW MARKET ↗</a></div>
-          </section>
-          <section class="token-holders-card" id="token-holders-card" aria-label="Top 10 KICKERS token holders">
-            <div class="token-holders-head"><div><span class="token-contract-label">TOKEN DISTRIBUTION</span><h3>TOP 10 HOLDERS</h3></div><span class="token-holders-status" id="token-holders-status">LOADING HOLDERS</span></div>
-            <div class="token-holders-table-wrap"><table class="token-holders-table"><thead><tr><th>#</th><th>WALLET</th><th>BALANCE</th><th>SHARE</th></tr></thead><tbody id="token-holders-body"><tr><td colspan="4" class="token-holders-empty">Fetching on-chain holder data…</td></tr></tbody></table></div>
-            <div class="token-holders-foot"><span>Holder data by Styxn · Elysium indexer</span><span id="token-holders-updated">AUTO REFRESH · 60S</span></div>
-          </section>
-
-          
-          
-          
-          
-          
-          
-          <section class="robot-treasure" id="robot-treasure" aria-label="KICKERS robot treasure countdown">
-            <div class="robot-treasure-art" aria-hidden="true">
-              <div class="treasure-spark treasure-spark-one">✦</div><div class="treasure-spark treasure-spark-two">✧</div>
-              <svg class="treasure-robot" viewBox="0 0 240 250" role="img" aria-hidden="true">
-                <defs>
-                  <linearGradient id="treasureGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a5"/><stop offset=".48" stop-color="#e6ad42"/><stop offset="1" stop-color="#8f5720"/></linearGradient>
-                  <linearGradient id="treasureSteel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8f3ff"/><stop offset=".45" stop-color="#71869d"/><stop offset="1" stop-color="#26364d"/></linearGradient>
-                  <linearGradient id="treasureChest" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f8cb69"/><stop offset="1" stop-color="#a9682b"/></linearGradient>
-                </defs>
-                <ellipse cx="120" cy="226" rx="73" ry="13" fill="#000" opacity=".32"/>
-                <path d="M81 35 65 18 88 23 100 9 119 22 141 10 153 25 176 19 159 43Z" fill="url(#treasureGold)" stroke="#fff0a5" stroke-width="3"/>
-                <rect x="80" y="35" width="80" height="68" rx="23" fill="url(#treasureSteel)" stroke="#d7e6f7" stroke-width="4"/>
-                <rect x="91" y="52" width="58" height="28" rx="10" fill="#17263b" stroke="#e6ad42" stroke-width="3"/>
-                <path d="M99 65h13m16 0h13" stroke="#83fff1" stroke-width="5" stroke-linecap="round"/>
-                <circle cx="120" cy="91" r="5" fill="#f7ca69"/>
-                <path d="M78 104 58 123 72 143 91 130M162 104l20 19-14 20-19-13" fill="none" stroke="url(#treasureSteel)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
-                <rect x="65" y="118" width="110" height="81" rx="14" fill="url(#treasureChest)" stroke="#ffe6a1" stroke-width="4"/>
-                <path d="M65 145h110M92 118v81m56-81v81" stroke="#6d431e" stroke-width="7" opacity=".8"/>
-                <rect x="104" y="143" width="32" height="38" rx="7" fill="url(#treasureGold)" stroke="#fff0a5" stroke-width="3"/>
-                <path d="M120 151v21m-8-11h16" stroke="#75451b" stroke-width="4" stroke-linecap="round"/>
-                <path d="M89 199 80 219h27l7-20m18 0 7 20h27l-9-20" fill="url(#treasureSteel)" stroke="#d7e6f7" stroke-width="3" stroke-linejoin="round"/>
-                <rect x="77" y="217" width="34" height="10" rx="5" fill="#e6ad42"/><rect x="130" y="217" width="34" height="10" rx="5" fill="#e6ad42"/>
-                <path d="M120 35V14" stroke="#e6ad42" stroke-width="5" stroke-linecap="round"/><circle cx="120" cy="10" r="8" fill="#fff0a5" stroke="#e6ad42" stroke-width="3"/>
-              </svg>
-              <span class="treasure-glow"></span>
-            </div>
-            <div class="robot-treasure-copy">
-              <span class="robot-treasure-eyebrow"><i></i> SECRET DROP · KICKERS</span>
-              <h2>THE ROBOT<br><em>TREASURE</em></h2>
-              <p>A hidden reward is locked inside this mechanical treasure. The countdown ends next week.</p>
-              <div class="treasure-countdown" data-treasure-countdown data-unlock="2026-12-09T00:00:00+07:00" role="timer" aria-label="Time until robot treasure opens">
-                <div><strong data-unit="days">07</strong><span>DAYS</span></div><b>:</b><div><strong data-unit="hours">00</strong><span>HOURS</span></div><b>:</b><div><strong data-unit="minutes">00</strong><span>MIN</span></div><b>:</b><div><strong data-unit="seconds">00</strong><span>SEC</span></div>
-              </div>
-              <span class="treasure-lock-status" data-treasure-status>ROBOT TREASURE · LOCKED</span>
-            </div>
-          </section>
-          <span class="start-hint">5-MINUTE MATCH · TRAIN WITHOUT A TIMER · TOUCH / KEYBOARD</span>
-        </div>
-      </section>
-      <div class="help">Build your fighter, then test the arena.</div>
-      <div id="powerup-status" class="powerup-status" aria-live="polite">POWER-UP READY</div>
-      <button id="online-toggle" class="online-toggle online-coming-soon" type="button" disabled aria-label="Play Online — Coming Soon" title="Online multiplayer is coming soon">PLAY ONLINE <span>COMING SOON</span></button>
-      <section id="online-panel" class="online-panel">
-        <div class="online-heading"><strong>ONLINE ARENA</strong><span>UP TO 10 PLAYERS</span></div>
-        <div class="online-actions">
-          <button id="create-room" type="button">CREATE ROOM</button>
-          <button id="join-room" type="button">JOIN ROOM</button>
-        </div>
-        <label for="room-code">ROOM CODE</label>
-        <input id="room-code" type="text" maxlength="6" placeholder="ABC123" autocapitalize="characters" />
-        <div id="room-display" class="room-display" hidden>ROOM <strong id="room-code-value">------</strong><span id="player-count">1/10 PLAYERS</span></div>
-        <button id="leave-room" class="leave-room" type="button" disabled>LEAVE ROOM</button>
-        <span id="online-message" class="online-message">READY — CREATE OR JOIN A ROOM</span>
-      </section>
-      <button id="creator-toggle" class="creator-toggle">CUSTOMIZE</button>
-      
-      <section id="creator" class="creator-panel">
-        <div class="creator-heading"><div><span class="eyebrow">FIGHTER LAB</span><h2>CREATE YOUR CHARACTER</h2></div><span class="live-tag">LIVE 3D PREVIEW</span></div>
-        <div class="arena-picker" aria-label="Choose arena"><div class="arena-picker-heading"><strong>SELECT ARENA</strong><span>CHANGES THE BATTLEFIELD</span></div><div class="arena-options"><button type="button" class="arena-option selected" data-arena="classic" aria-pressed="true">NEON CIRCUIT</button><button type="button" class="arena-option" data-arena="lava" aria-pressed="false">LAVA CORE</button><button type="button" class="arena-option" data-arena="ice" aria-pressed="false">ICE DOME</button></div><p class="arena-hint">Drag the 3D fighter to rotate. The preview also turns slowly.</p></div>
-        <div class="creator-grid"><label>Character type<select id="character-type"><option value="human">Human fighter</option><option value="robot">Tank robot</option></select></label></div>
-        <div class="photo-upload">
-          <div><strong>CUSTOM SHIRT IMAGE</strong><span>Your image appears on the front and back of the shirt.</span></div>
-          <label class="photo-picker" for="shirt-image">CHOOSE SHIRT IMAGE</label>
-          <input id="shirt-image" type="file" accept="image/*" />
-          <button id="remove-shirt-image" type="button">REMOVE IMAGE</button>
-        </div>
-        <div class="creator-section-title">COLOR & MATERIALS</div>
-        <div class="creator-grid">
-          <label>Skin<input id="skin-color" type="color" value="#4de2d0"></label>
-          <label>Top / Armor<input id="outfit-color" type="color" value="#ffb84d"></label>
-          <label>Pants<input id="pants-color" type="color" value="#33415f"></label>
-          <label>Shoes<input id="shoe-color" type="color" value="#24243a"></label>
-          <label>Gloves<input id="glove-color" type="color" value="#e8edf5"></label>
-          <label>Hair<input id="hair-color" type="color" value="#26314d"></label>
-          <label>Eye color<input id="eye-color" type="color" value="#172033"></label>
-        </div>
-        <div class="creator-section-title">MODULAR OUTFITS</div>
-        <div class="creator-grid">
-          <label>Upper body<select id="top-style"><option value="tee">Classic tee</option><option value="jacket">Street jacket</option><option value="hoodie">Hoodie</option><option value="armor">Combat armor</option></select></label>
-          <label>Bottom wear<select id="pants-style"><option value="shorts">Shorts</option><option value="long">Long pants</option><option value="joggers">Joggers</option></select></label>
-          <label>Footwear<select id="shoe-style"><option value="sneakers">Sneakers</option><option value="high-tops">High-tops</option><option value="boots">Combat boots</option><option value="futuristic">Futuristic shoes</option></select></label>
-        </div>
-        <div class="creator-section-title">HEAD & FACE</div>
-        <div class="creator-grid">
-          <label>Head type<select id="head-type">
-            <option value="human">Human</option><option value="wolf">Wolf</option><option value="fox">Fox</option>
-            <option value="bear">Bear</option><option value="bull">Bull</option><option value="shark">Shark</option>
-            <option value="skull">Skull</option><option value="alien">Alien</option>
-          </select></label>
-          <label>Hair style<select id="hair-style"><option value="none">Bald</option><option value="smooth">Smooth cap</option><option value="spiky">Spiky</option><option value="cap">Baseball cap</option></select></label>
-          <label>Head accessory<select id="accessory"><option value="none">None</option><option value="glasses">Glasses</option><option value="crown">Crown</option><option value="horns">Horns</option></select></label>
-          <label>Eye style<select id="eye-style"><option value="round">Classic</option><option value="wide">Wide eyes</option><option value="slit">Narrow eyes</option><option value="angry">Angry brows</option></select></label>
-        </div>
-        <div class="creator-section-title">BODY PROPORTIONS</div>
-        <div class="sliders">
-          <label>Body width <output id="body-width-value">1.0</output><input id="body-width" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Body height <output id="body-height-value">1.0</output><input id="body-height" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Head size <output id="head-size-value">1.0</output><input id="head-size" type="range" min="0.7" max="1.5" step="0.1"></label>
-          <label>Leg length <output id="leg-length-value">1.0</output><input id="leg-length" type="range" min="0.7" max="1.5" step="0.1"></label>
-        </div>
-        <div class="creator-footer"><span id="saved-label">DESIGN IS PREVIEWED LIVE</span><button id="save-character">SAVE CHARACTER</button></div>
-      </section>
-      <div class="controls">
-        <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
-        <div class="action-buttons"><button id="taunt" class="taunt-button" aria-label="Dance">DANCE</button><button id="mock" class="mock-button" aria-label="Funny pose">POSE</button><button id="special" class="special-button" aria-label="Special shockwave">SPECIAL</button><button id="kick" class="kick-button" aria-label="Kick">$KICK</button></div>
+      <div class="shot-types" id="shot-types" aria-label="Choose shot type">
+        <button type="button" class="shot-type active" data-shot="placed" aria-pressed="true">PLACED</button>
+        <button type="button" class="shot-type" data-shot="power" aria-pressed="false">POWER</button>
+        <button type="button" class="shot-type" data-shot="chip" aria-pressed="false">CHIP</button>
+        <button type="button" class="shot-type" data-shot="curve" aria-pressed="false">CURVE</button>
       </div>
-      <div class="desktop-hint">WASD / Arrow keys to move · Space to kick</div>
-<section id="pause-overlay" class="match-over pause-overlay" hidden aria-hidden="true"><div class="match-over-card"><span class="match-over-eyebrow">KICKERS OFFLINE MODE</span><h2>PAUSED</h2><p>Your match and timer are paused.</p><div class="match-clock pause-match-clock" aria-label="Time remaining">TIME LEFT <strong id="match-time">05:00</strong></div><button id="resume-game" type="button">RESUME GAME</button><nav class="pause-legal-nav" aria-label="Legal navigation"><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/community-guidelines.html">Community Guidelines</a></nav></div></section>
-      <section id="player-stats-panel" class="player-stats-panel" hidden aria-label="Player statistics">
-        <div class="player-stats-card">
-          <span class="match-over-eyebrow">KICKERS PROFILE</span>
-          <h2>PLAYER STATISTICS</h2>
-          <div class="player-stats-grid">
-            <div><strong data-stat="matches">0</strong><span>MATCHES</span></div>
-            <div><strong data-stat="wins">0</strong><span>WINS</span></div>
-            <div><strong data-stat="losses">0</strong><span>LOSSES</span></div>
-            <div><strong data-stat="winRate">0%</strong><span>WIN RATE</span></div>
-            <div><strong data-stat="xp">0</strong><span>TOTAL XP</span></div>
-          </div>
-          <div id="daily-challenge" class="daily-challenge"><div><strong>DAILY CHALLENGE</strong><span>Win 1 match today</span></div><div class="daily-challenge-meta"><strong id="daily-challenge-status">0 / 1 WINS</strong><span id="daily-challenge-reward">REWARD · +50 XP</span></div></div>
-          <div class="achievement-section">
-            <h3>ACHIEVEMENTS</h3>
-            <div id="achievement-list" class="achievement-list" aria-live="polite"></div>
-          </div>
-          <button id="close-player-stats" type="button">CLOSE</button>
-        </div>
-      </section>
-      <div id="achievement-toast" class="achievement-toast" role="status" aria-live="polite" hidden></div>
-      <section id="match-over" class="match-over" hidden aria-hidden="true">
-        <div class="match-over-card">
-          <span class="match-over-eyebrow">KICKERS ARENA</span>
-          <h2>TIME UP</h2>
-          <p>That round is over. Ready for another match?</p>
-          <div id="match-result-stats" class="match-result-stats" aria-label="Match statistics"></div>
-          <button id="play-again" type="button">NEXT MATCH</button>
-        </div>
-      </section>
-    
-      
-
-      
-
-      <section class="official-social-section official-social-featured official-social-bottom" aria-label="Official MONTRA and Elysium X accounts">
-        <div class="official-social-heading"><span>OFFICIAL NETWORKS</span><h2>Follow the networks</h2></div>
-        <div class="official-social-grid">
-          <a class="official-social-card montra-social-card" href="https://x.com/MontraXYZ" target="_blank" rel="noopener noreferrer" aria-label="Visit official MONTRA account on X">
-            <img class="official-social-avatar" src="https://unavatar.io/twitter/MontraXYZ" alt="MONTRA official X profile picture" loading="lazy" referrerpolicy="no-referrer" />
-            <span class="official-social-copy"><small>OFFICIAL X ACCOUNT</small><strong>MONTRA</strong><span>@MontraXYZ</span></span><span class="official-social-arrow" aria-hidden="true">↗</span>
-          </a>
-          <a class="official-social-card elysium-social-card" href="https://x.com/Enter_Elysium" target="_blank" rel="noopener noreferrer" aria-label="Visit official Elysium account on X">
-            <img class="official-social-avatar" src="https://unavatar.io/twitter/Enter_Elysium" alt="Elysium official X profile picture" loading="lazy" referrerpolicy="no-referrer" />
-            <span class="official-social-copy"><small>OFFICIAL X ACCOUNT</small><strong>ELYSIUM</strong><span>@Enter_Elysium</span></span><span class="official-social-arrow" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-</main>
-    <script>
-      (() => {
-        document.querySelectorAll('[data-home-action]').forEach((button) => {
-          button.addEventListener('click', () => {
-            const action = button.getAttribute('data-home-action');
-            const target = document.getElementById(action === 'customize' ? 'start-customize' : 'start-game');
-            if (target) target.click();
-          });
-        });
-      })();
-    </script>
-    <script type="module" src="/src/main.ts"></script>
-    <script type="module" src="/src/creator2.ts"></script>
-  
-
-    <script>
-      (() => {
-        const button = document.querySelector('[data-copy-address]');
-        if (!button) return;
-        button.addEventListener('click', async () => {
-          const address = button.dataset.copyAddress;
-          try {
-            await navigator.clipboard.writeText(address);
-            button.textContent = 'COPIED';
-            window.setTimeout(() => { button.textContent = 'COPY'; }, 1400);
-          } catch (_) {
-            button.textContent = 'COPY ADDRESS MANUALLY';
-          }
-        });
-      })();
-    </script>
-    <script>
-      (() => {
-        const ca = '0x7aa65f981c53ea095617468a789a5c502da5e2e5';
-        const el = (id) => document.getElementById(id);
-        const status = el('token-live-status');
-        const fmtUsd = (value) => {
-          const n = Number(value);
-          if (!Number.isFinite(n) || n < 0) return '—';
-          if (n === 0) return '$0.00';
-          return '$' + n.toLocaleString('en-US', { maximumSignificantDigits: 7 });
-        };
-        const fmtCompact = (value) => {
-          const n = Number(value);
-          return Number.isFinite(n) && n >= 0
-            ? '$' + Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n)
-            : '—';
-        };
-        const set = (id, value) => {
-          const node = el(id);
-          if (node) node.textContent = value;
-        };
-        async function loadMarket() {
-          try {
-            status.textContent = 'UPDATING';
-            const response = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + ca, { cache: 'no-store' });
-            if (!response.ok) throw new Error('API response ' + response.status);
-            const data = await response.json();
-            const pairs = Array.isArray(data.pairs)
-              ? data.pairs.filter(p => {
-                  const base = p && p.baseToken && p.baseToken.address;
-                  const quote = p && p.quoteToken && p.quoteToken.address;
-                  return (base && base.toLowerCase() === ca.toLowerCase()) ||
-                    (quote && quote.toLowerCase() === ca.toLowerCase());
-                })
-              : [];
-            if (!pairs.length) {
-              status.textContent = 'NO MARKET PAIR';
-              set('token-live-price', '—');
-              set('token-live-change', '—');
-              set('token-live-mcap', '—');
-              set('token-live-liquidity', '—');
-              set('token-live-volume', '—');
-              set('token-live-txns', '—');
-              const chart = el('token-live-chart'); if (chart) chart.src = 'about:blank';
-              const chartNote = el('token-live-chart-note'); if (chartNote) chartNote.textContent = 'No active DexScreener pair found for this token yet.';
-              return;
-            }
-            pairs.sort((a, b) => (Number(b.liquidity && b.liquidity.usd) || 0) - (Number(a.liquidity && a.liquidity.usd) || 0));
-            const p = pairs[0];
-            const isBaseToken = p.baseToken.address.toLowerCase() === ca.toLowerCase();
-            const basePriceUsd = Number(p.priceUsd);
-            const basePriceNative = Number(p.priceNative);
-            const tokenPriceUsd = isBaseToken
-              ? basePriceUsd
-              : (Number.isFinite(basePriceNative) && basePriceNative > 0 ? basePriceUsd / basePriceNative : NaN);
-            const change = Number(p.priceChange && p.priceChange.h24);
-            set('token-live-price', fmtUsd(tokenPriceUsd));
-            set('token-live-change', Number.isFinite(change) ? (change > 0 ? '+' : '') + change.toFixed(2) + '%' : '—');
-            el('token-live-change').classList.toggle('is-negative', Number.isFinite(change) && change < 0);
-            el('token-live-change').classList.toggle('is-positive', Number.isFinite(change) && change >= 0);
-            set('token-live-mcap', isBaseToken ? fmtCompact(p.marketCap || p.fdv) : '—');
-            set('token-live-liquidity', fmtCompact(p.liquidity && p.liquidity.usd));
-            set('token-live-volume', fmtCompact(p.volume && p.volume.h24));
-            const buys = Number(p.txns && p.txns.h24 && p.txns.h24.buys) || 0;
-            const sells = Number(p.txns && p.txns.h24 && p.txns.h24.sells) || 0;
-            set('token-live-txns', (buys + sells).toLocaleString('en-US'));
-            const link = el('token-live-link');
-            if (p.url && link) link.href = p.url;
-            const chart = el('token-live-chart');
-            const chartNote = el('token-live-chart-note');
-            if (chart && p.chainId && p.pairAddress) {
-              const embed = 'https://dexscreener.com/' + encodeURIComponent(p.chainId) + '/' + encodeURIComponent(p.pairAddress) + '?embed=1&theme=dark&trades=0&info=0';
-              if (chart.src !== embed) chart.src = embed;
-              if (chartNote) chartNote.textContent = 'Live pair chart · ' + (p.dexId || 'DexScreener') + ' · ' + (p.chainId || '').toUpperCase();
-            }
-            status.textContent = Number.isFinite(tokenPriceUsd) && tokenPriceUsd > 0 ? 'LIVE' : 'PAIR FOUND · PRICE PENDING';
-          } catch (error) {
-            status.textContent = 'DATA UNAVAILABLE';
-          }
-        }
-        loadMarket();
-        window.setInterval(loadMarket,60000);
-      })();
-    </script>
-  
-    <script>
-      (() => {
-        const tokenAddress = '0x7aa65f981c53ea095617468a789a5c502da5e2e5';
-        const body = document.getElementById('token-holders-body');
-        const status = document.getElementById('token-holders-status');
-        const updated = document.getElementById('token-holders-updated');
-        if (!body || !status) return;
-        const shorten = (value) => value.length > 18 ? value.slice(0, 8) + '…' + value.slice(-6) : value;
-        const formatBalance = (value) => {
-          if (value === null || value === undefined || value === '') return '—';
-          const raw = String(value);
-          if (!raw.split('').every(ch => ch >= '0' && ch <= '9')) {
-            const n = Number(raw);
-            return Number.isFinite(n) ? n.toLocaleString('en-US', { maximumFractionDigits: 5 }) : raw;
-          }
-          const whole = raw.length > 18 ? raw.slice(0, -18) : '0';
-          const fraction = (raw.length > 18 ? raw.slice(-18) : raw.padStart(18, '0')).slice(0, 5).replace(/0+$/, '');
-          const wholeFormatted = Number(whole).toLocaleString('en-US');
-          return wholeFormatted + (fraction ? '.' + fraction : '');
-        };
-        const formatShare = (value) => {
-          if (value === null || value === undefined || value === '') return '—';
-          const n = Number(value);
-          if (!Number.isFinite(n)) return String(value);
-          return n.toFixed(2) + '%';
-        };
-        function emptyRow(message) {
-          body.replaceChildren();
-          const row = document.createElement('tr');
-          const cell = document.createElement('td');
-          cell.colSpan = 4; cell.className = 'token-holders-empty'; cell.textContent = message;
-          row.append(cell); body.append(row);
-        }
-        async function loadTokenHolders() {
-          try {
-            status.textContent = 'UPDATING';
-            const response = await fetch('https://api.montraxyz.com/api/tokens/' + encodeURIComponent(tokenAddress) + '/holders?limit=10', { cache: 'no-store' });
-            if (!response.ok) throw new Error('Holder API ' + response.status);
-            const payload = await response.json();
-            const rows = Array.isArray(payload) ? payload : (payload.holders || payload.items || payload.results || (Array.isArray(payload.data) ? payload.data : (payload.data && (payload.data.holders || payload.data.items || payload.data.results))) || []);
-            if (!Array.isArray(rows) || !rows.length) {
-              status.textContent = 'NO HOLDER DATA';
-              emptyRow('No holder records returned by the Elysium indexer.');
-              return;
-            }
-            body.replaceChildren();
-            rows.slice(0, 10).forEach((holder, index) => {
-              const address = String(holder.address || holder.wallet || holder.holder || holder.owner || holder.account || holder.holderAddress || holder.walletAddress || '');
-              const balance = holder.balance ?? holder.amount ?? holder.tokenAmount ?? holder.quantity ?? holder.value ?? holder.rawBalance ?? holder.tokenBalance;
-              const share = holder.pct ?? holder.percentage ?? holder.percent ?? holder.share ?? holder.supplyShare;
-              const tr = document.createElement('tr');
-              const rank = document.createElement('td'); rank.textContent = String(index + 1);
-              const wallet = document.createElement('td'); const addressText = document.createElement('span');
-              addressText.className = 'token-holder-address'; addressText.textContent = address ? shorten(address) : 'ADDRESS N/A';
-              if (address) addressText.title = address;
-              wallet.append(addressText);
-              const amount = document.createElement('td'); amount.textContent = formatBalance(balance);
-              const pct = document.createElement('td'); pct.textContent = formatShare(share);
-              tr.append(rank, wallet, amount, pct); body.append(tr);
-            });
-            status.textContent = 'LIVE HOLDERS';
-            if (updated) updated.textContent = 'UPDATED ' + new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }) + ' · REFRESH 60S';
-          } catch (error) {
-            status.textContent = 'DATA UNAVAILABLE';
-            emptyRow('Holder data could not be loaded from the indexer.');
-          }
-        }
-        loadTokenHolders();
-        window.setInterval(loadTokenHolders, 60000);
-      })();
-    </script>
-
-<script>
-      (() => {
-        const countdown = document.querySelector('[data-treasure-countdown]');
-        const status = document.querySelector('[data-treasure-status]');
-        if (!countdown || !status) return;
-        const unlockAt = new Date(countdown.dataset.unlock).getTime();
-        const pad = (value) => String(value).padStart(2, '0');
-        const tick = () => {
-          const remaining = unlockAt - Date.now();
-          if (remaining <= 0) {
-            countdown.innerHTML = '<div class="treasure-open-label">TREASURE UNLOCKED</div>';
-            status.textContent = 'ROBOT TREASURE · OPEN';
-            countdown.setAttribute('aria-label', 'Robot treasure is unlocked');
-            countdown.classList.add('is-unlocked');
-            return;
-          }
-          const days = Math.floor(remaining / 86400000);
-          const hours = Math.floor((remaining % 86400000) / 3600000);
-          const minutes = Math.floor((remaining % 3600000) / 60000);
-          const seconds = Math.floor((remaining % 60000) / 1000);
-          countdown.querySelector('[data-unit="days"]').textContent = pad(days);
-          countdown.querySelector('[data-unit="hours"]').textContent = pad(hours);
-          countdown.querySelector('[data-unit="minutes"]').textContent = pad(minutes);
-          countdown.querySelector('[data-unit="seconds"]').textContent = pad(seconds);
-        };
-        tick();
-        window.setInterval(tick, 1000);
-      })();
-    </script>
+      <div class="power-row" id="power-row"><label for="power">SHOT POWER</label><strong id="power-value">70%</strong></div>
+      <input id="power" type="range" min="35" max="100" value="70" />
+      <div class="action-row">
+        <button class="action-btn secondary" id="dive-left" hidden>DIVE LEFT</button>
+        <button class="action-btn secondary" id="dive-center" hidden>HOLD CENTER</button>
+        <button class="action-btn primary" id="action">SHOOT <span>↗</span></button>
+        <button class="action-btn secondary" id="dive-right" hidden>DIVE RIGHT</button>
+      </div>
+      <p class="hint" id="hint">Choose your shot direction and power, then shoot.</p>
+    </section>
+    <p class="stats-line" id="stats-line" aria-live="polite">SHOTS 0 · GOALS 0 · SAVES 0 · MISSES 0 · STREAK 0</p>
+    <footer>ONE BALL. ONE KEEPER. MAKE IT COUNT.</footer>
+    <div class="result-overlay" id="result" hidden>
+      <div class="result-card"><span class="result-eyebrow">FULL TIME</span><h1 id="result-title">YOU WIN</h1><p id="result-copy">A brilliant shootout.</p><button id="restart">PLAY AGAIN ↗</button></div>
+    </div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
