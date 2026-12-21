@@ -65,7 +65,7 @@ body{background:#090b09}
 .vault{background:#101510}
 .token-panel{border-radius:0}
 .resource-list>a{border-radius:0}
-.footer .brand:not(.brand-inu){display:none}
+
 @media(max-width:800px){.brand-rail{grid-template-columns:1fr 1fr;row-gap:20px;padding:20px 4%}.rail-label{grid-column:1/-1}.hero-grid{grid-template-columns:1fr}.hero-copy{padding:45px 0 0}.hero-mascot{min-height:350px;margin-top:-10px}.hero-mascot>img{width:100%;max-width:500px}.mascot-stamp{left:4%;top:7%;width:68px;height:68px}.mascot-caption{bottom:3%;font-size:6px}.hero h1{font-size:clamp(98px,19vw,150px)}.hero-foot{font-size:6px}.stack-grid{grid-template-columns:1fr}.stack-card{border-right:0;border-bottom:1px solid var(--line);min-height:0;padding:22px 18px}.stack-card:last-child{border-bottom:0}.stack-card p{min-height:0}}
 @media(prefers-reduced-motion:reduce){.hero-mascot>img{animation:none}}
 
@@ -99,3 +99,36 @@ body{background:#090b09}
 .rail-brand:hover b{color:var(--lime)}
 @media(max-width:850px){.brand-cluster{gap:8px}.brand-cluster .brand b{font-size:10px}.brand-cluster .brand img{width:32px;height:32px}.brand-cluster .brand-inu img{width:36px;height:36px}.brand-divider{font-size:14px}}
 @media(max-width:600px){.header{padding-left:4%;padding-right:4%}.brand-cluster{gap:6px}.brand-cluster .brand{gap:5px}.brand-cluster .brand b{font-size:9px;letter-spacing:.04em}.brand-cluster .brand small{font-size:6px}.brand-cluster .brand img{width:27px;height:27px}.brand-cluster .brand-inu img{width:29px;height:29px}.brand-divider{font-size:12px}.header-cta{padding:9px 8px;font-size:8px}.rail-brand img{width:36px;height:36px;flex-basis:36px}}
+
+/* Consistent brand marks across footer, ecosystem cards and resource links */
+.footer{align-items:center}
+.footer .brand-kickers{display:flex;gap:9px;letter-spacing:.12em}
+.footer .brand-kickers img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:1px solid #ffffff35;background:#111}
+.footer .brand-kickers span,.footer .brand-inu>span{display:grid;gap:3px}
+.footer .brand-kickers b{font:800 12px var(--display);letter-spacing:.09em}
+.footer .brand-kickers small{font:7px var(--mono);letter-spacing:.12em;color:var(--muted)}
+.footer .brand-inu img{width:43px;height:43px;object-fit:contain}
+.footer-ecosystem{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.footer .footer-social-logo{display:flex;align-items:center;gap:7px;color:#dce4d8;font:800 11px var(--display);letter-spacing:.06em}
+.footer .footer-social-logo img{width:30px;height:30px;object-fit:cover;border-radius:50%;border:1px solid #ffffff35;background:#111}
+.stack-symbol{gap:14px}
+.ecosystem-logo{width:52px;height:52px;object-fit:cover;border-radius:50%;border:1px solid #ffffff35;background:#111}
+.ecosystem-logo-long{width:56px;height:56px}
+.ecosystem-logo-rh{width:52px;height:52px}
+.flow-brand{display:inline-flex;align-items:center;gap:8px}
+.flow-brand img{width:25px;height:25px;object-fit:cover;border-radius:50%;border:1px solid #ffffff35;background:#111}
+.resource-list>a{grid-template-columns:36px 38px 1fr 20px}
+.resource-logo{width:34px;height:34px;object-fit:cover;border-radius:50%;border:1px solid #ffffff35;background:#111}
+@media(max-width:700px){
+ .footer .brand-kickers img{width:32px;height:32px}
+ .footer .brand-kickers b{font-size:10px}
+ .footer .brand-kickers small{font-size:6px}
+ .footer .brand-inu img{width:36px;height:36px}
+ .footer-ecosystem{gap:10px}
+ .footer .footer-social-logo{font-size:9px}
+ .footer .footer-social-logo img{width:26px;height:26px}
+ .resource-list>a{grid-template-columns:22px 30px 1fr 16px;gap:8px}
+ .resource-logo{width:28px;height:28px}
+ .flowline{flex-wrap:wrap}
+ .flow-brand img{width:20px;height:20px}
+}
