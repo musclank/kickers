@@ -35,7 +35,7 @@ if (button && status && network) {
   };
   const getProvider = () => {
     const providers = window.ethereum?.providers;
-    return providers?.find((item) => item) ?? window.ethereum;
+    return providers?.[0] ?? window.ethereum;
   };
   const refreshNetwork = async () => {
     if (!provider) return;
@@ -67,9 +67,11 @@ if (button && status && network) {
   button.addEventListener('click', async () => {
     if (busy) return;
     if (account) {
+      provider?.removeListener?.('accountsChanged', onAccountsChanged);
+      provider?.removeListener?.('chainChanged', onChainChanged);
       account = null;
       setBusy(false);
-      setStatus('Wallet disconnected from this page.');
+      setStatus('Address hidden. Revoke site access in your wallet to fully disconnect.');
       network.textContent = 'ROBINHOOD CHAIN';
       network.dataset.connected = 'false';
       return;
