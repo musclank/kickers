@@ -5,7 +5,7 @@ const $$ = <T extends HTMLElement>(selector: string) => Array.from(document.quer
 
 const searchToggle = $('#search-toggle');
 const searchPanel = $('#search-panel');
-const searchInput = $('#site-search');
+const searchInput = $('#site-search') as HTMLInputElement | null;
 const menuToggle = $('#menu-toggle');
 const nav = $('.main-nav');
 const toast = $('#toast');
