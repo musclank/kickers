@@ -30,12 +30,39 @@ if (button && status && network) {
   };
   const setBusy = (value: boolean) => {
     busy = value;
-    button.disabled = value;
+    button.disabled = value;\n    providerPicker.disabled = value || Boolean(account);
     button.textContent = value ? 'CONNECTING…' : account ? shortAddress(account) : 'CONNECT WALLET';
   };
-  const getProvider = () => {
-    const providers = window.ethereum?.providers;
-    return providers?.[0] ?? window.ethereum;
+  const providerPicker = document.createElement('select');
+  providerPicker.className = 'wallet-provider-select';
+  providerPicker.setAttribute('aria-label', 'Choose injected wallet');
+  const getProviders = (): Eip1193Provider[] => {
+    const injected = window.ethereum;
+    const candidates = injected?.providers?.length ? injected.providers : injected ? [injected] : [];
+    return [...new Set(candidates)];
+  };
+  const availableProviders = getProviders();
+  if (availableProviders.length > 1) {
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'SELECT WALLET';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    providerPicker.append(placeholder);
+    availableProviders.forEach((_, index) => {
+      const option = document.createElement('option');
+      option.value = String(index);
+      option.textContent = 'INJECTED WALLET ' + (index + 1);
+      providerPicker.append(option);
+    });
+    button.parentElement?.insertBefore(providerPicker, button);
+  } else {
+    providerPicker.hidden = true;
+  }
+  const getSelectedProvider = () => {
+    if (availableProviders.length <= 1) return availableProviders[0];
+    const index = Number(providerPicker.value);
+    return providerPicker.value === '' ? undefined : availableProviders[index];
   };
   const switchToRobinhood = async () => {
     if (!provider) throw new Error('Wallet provider is unavailable.');
@@ -105,9 +132,9 @@ if (button && status && network) {
       network.dataset.connected = 'false';
       return;
     }
-    provider = getProvider();
+    provider = getSelectedProvider();
     if (!provider) {
-      setStatus('No browser wallet found. Open KICKERS in Robinhood Wallet or another EVM wallet browser.');
+      setStatus(availableProviders.length > 1 ? 'Choose an injected wallet first.' : 'No browser wallet found. Open KICKERS in Robinhood Wallet or another EVM wallet browser.');
       return;
     }
     setBusy(true);
