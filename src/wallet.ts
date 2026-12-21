@@ -28,15 +28,15 @@ if (button && status && network) {
     status.textContent = message;
     status.dataset.connected = String(connected);
   };
+  const providerPicker = document.createElement('select');
+  providerPicker.className = 'wallet-provider-select';
+  providerPicker.setAttribute('aria-label', 'Choose injected wallet');
   const setBusy = (value: boolean) => {
     busy = value;
     button.disabled = value;
     providerPicker.disabled = value || Boolean(account);
     button.textContent = value ? 'CONNECTING…' : account ? shortAddress(account) : 'CONNECT WALLET';
   };
-  const providerPicker = document.createElement('select');
-  providerPicker.className = 'wallet-provider-select';
-  providerPicker.setAttribute('aria-label', 'Choose injected wallet');
   const getProviders = (): Eip1193Provider[] => {
     const injected = window.ethereum;
     const candidates = injected?.providers?.length ? injected.providers : injected ? [injected] : [];
