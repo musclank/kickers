@@ -26,7 +26,7 @@ The fee-routing percentages shown on the site are taken from the project's publi
 - Artificial Inu mechanics: https://artificialinu.com/how-it-works
 - LONG: https://app.long.xyz/
 - Robinhood Chain docs: https://docs.robinhood.com/chain/
-- $AI explorer: https://robinhoodchain.blockscout.com/token/0x2e8c31162b855a2ffa90f6f8634643ad6f111e18
+- $AI explorer: https://robinhoodchain.blockscout.com/token/0x9799820f94fff3b9d0b41f9c03e87a3305c51e18
 
 ## Development
 
