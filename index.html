@@ -3,75 +3,84 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#07140f" />
-  <meta name="description" content="KICKERS — take the penalty. Read the keeper. Defend your goal. Play the shootout." />
+  <meta name="theme-color" content="#090b0a" />
+  <meta name="description" content="KICKERS is a global football newsroom for the stories, matches, culture and people shaping the beautiful game." />
   <meta name="application-name" content="KICKERS" />
   <link rel="canonical" href="https://kickers.lol/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <title>KICKERS — Penalty Shootout</title>
+  <link rel="preconnect" href="https://images.unsplash.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>KICKERS — The Global Football Network</title>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="KICKERS" />
-  <meta property="og:title" content="KICKERS — Penalty Shootout" />
-  <meta property="og:description" content="Take the shot. Become the keeper. Beat the bot." />
+  <meta property="og:title" content="KICKERS — The Global Football Network" />
+  <meta property="og:description" content="The stories, matches, culture and people shaping world football." />
   <meta property="og:url" content="https://kickers.lol/" />
-  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:site" content="@kickerszone" />
-  <meta name="twitter:title" content="KICKERS — Penalty Shootout" />
-  <meta name="twitter:description" content="Take the shot. Become the keeper. Beat the bot." />
 </head>
 <body>
-  <main id="game">
-    <header class="topbar">
-      <a class="brand" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer" aria-label="KICKERS on X">
-        <img src="https://unavatar.io/twitter/kickerszone" alt="KICKERS logo" referrerpolicy="no-referrer" />
-        <span>KICKERS</span>
-      </a>
-      <div class="top-actions"><button class="social sound-toggle" id="sound-toggle" type="button" aria-pressed="false">SOUND OFF</button><a class="social" href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">FOLLOW ON X <span>↗</span></a></div>
+  <div id="app">
+    <div class="announcement"><span class="pulse"></span> THE GLOBAL FOOTBALL NETWORK <span class="announcement-right">INDEPENDENT. BORDERLESS. ALWAYS FOOTBALL.</span></div>
+    <header class="site-header">
+      <a class="wordmark" href="#home" aria-label="KICKERS home"><span class="mark">K<span>.</span></span><span>KICKERS</span></a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="active" href="#home">HOME</a><a href="#latest">LATEST</a><a href="#matches">MATCH CENTRE</a><a href="#competitions">COMPETITIONS</a><a href="#transfers">TRANSFERS</a>
+      </nav>
+      <div class="header-actions"><button class="icon-button" id="search-toggle" aria-label="Open search">⌕</button><button class="wallet-button" id="wallet-button"><span class="wallet-dot"></span> CONNECT</button><button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button></div>
     </header>
-    <section class="matchbar" aria-live="polite">
-      <div class="match-title"><span class="live-dot"></span> PENALTY SHOOTOUT <small id="round">ROUND 1 / 5</small></div>
-      <div class="score"><div><small>YOU</small><strong id="you-score">0</strong></div><b>:</b><div><small>BOT</small><strong id="bot-score">0</strong></div></div>
-      <div class="turn" id="turn">YOUR TURN · TAKE THE SHOT</div>
-    </section>
-    <section class="game-settings" aria-label="Match settings">
-      <label>GAME MODE<select id="match-mode"><option value="classic" selected>CLASSIC SHOOTOUT</option><option value="training">TRAINING</option></select></label>
-      <label>BOT DIFFICULTY<select id="difficulty"><option value="rookie">ROOKIE</option><option value="pro" selected>PRO</option><option value="world">WORLD CLASS</option></select></label>
-      <label>MATCH FORMAT<select id="match-format"><option value="3">3 ROUNDS</option><option value="5" selected>5 ROUNDS</option><option value="10">10 ROUNDS</option></select></label>
-      <label>STADIUM<select id="stadium-preset"><option value="night" selected>NIGHT</option><option value="dusk">DUSK</option><option value="day">DAY</option></select></label>
-    </section>
-    <section class="stadium" aria-label="Penalty shootout game">
-      <canvas id="pitch" aria-label="Football penalty pitch"></canvas>
-      <div class="shot-feedback" id="feedback" aria-live="polite"></div>
-    </section>
-    <section class="control-panel">
-      <div class="control-heading"><span id="role-label">YOU ARE SHOOTING</span><span id="aim-label">AIM · CENTER</span></div>
-      <div class="aim-controls" id="aim-controls">
-        <button class="control-btn" id="aim-left" aria-label="Aim left">←</button>
-        <div class="aim-readout"><span>AIM DIRECTION</span><strong id="aim-value">CENTER</strong></div>
-        <button class="control-btn" id="aim-right" aria-label="Aim right">→</button>
-      </div>
-      <div class="shot-types" id="shot-types" aria-label="Choose shot type">
-        <button type="button" class="shot-type active" data-shot="placed" aria-pressed="true">PLACED</button>
-        <button type="button" class="shot-type" data-shot="power" aria-pressed="false">POWER</button>
-        <button type="button" class="shot-type" data-shot="chip" aria-pressed="false">CHIP</button>
-        <button type="button" class="shot-type" data-shot="curve" aria-pressed="false">CURVE</button>
-      </div>
-      <div class="power-row" id="power-row"><label for="power">SHOT POWER</label><strong id="power-value">70%</strong></div>
-      <input id="power" type="range" min="35" max="100" value="70" />
-      <div class="action-row">
-        <button class="action-btn secondary" id="dive-left" hidden>DIVE LEFT</button>
-        <button class="action-btn secondary" id="dive-center" hidden>HOLD CENTER</button>
-        <button class="action-btn primary" id="action">SHOOT <span>↗</span></button>
-        <button class="action-btn secondary" id="dive-right" hidden>DIVE RIGHT</button>
-      </div>
-      <p class="hint" id="hint">Choose your shot direction and power, then shoot.</p>
-    </section>
-    <p class="stats-line" id="stats-line" aria-live="polite">SHOTS 0 · GOALS 0 · SAVES 0 · MISSES 0 · STREAK 0</p>
-    <footer>ONE BALL. ONE KEEPER. MAKE IT COUNT.</footer>
-    <div class="result-overlay" id="result" hidden>
-      <div class="result-card"><span class="result-eyebrow">FULL TIME</span><h1 id="result-title">YOU WIN</h1><p id="result-copy">A brilliant shootout.</p><button id="restart">PLAY AGAIN ↗</button></div>
-    </div>
-  </main>
+    <div class="search-panel" id="search-panel" hidden><input id="site-search" type="search" placeholder="Search clubs, players, competitions..." aria-label="Search football news"><span>PRESS ENTER TO SEARCH</span></div>
+    <main id="home">
+      <section class="hero-section">
+        <div class="section-kicker"><span>01 / THE FRONT PAGE</span><span>FOOTBALL NEVER STOPS</span></div>
+        <div class="hero-grid">
+          <article class="hero-story">
+            <img class="hero-image" src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=1800&q=85" alt="Football stadium under floodlights" />
+            <div class="hero-shade"></div>
+            <div class="hero-copy"><div class="story-tags"><span class="tag tag-lime">THE BIG PICTURE</span><span>GLOBAL FOOTBALL</span></div><p class="hero-eyebrow">A NEW ERA OF FOOTBALL MEDIA</p><h1>THE GAME<br>IS <em>EVERYWHERE.</em></h1><p class="hero-deck">From the biggest nights in Europe to the next generation rising around the world. One network. Every football story.</p><a class="read-link" href="#latest">EXPLORE THE NETWORK <span>↗</span></a></div>
+            <div class="hero-index">K / 001</div>
+          </article>
+          <aside class="hero-rail">
+            <div class="rail-heading"><span>EDITOR'S PICKS</span><span class="tiny-mark">K.</span></div>
+            <a class="rail-story" href="#latest"><span class="rail-number">01</span><div><span class="rail-category">TACTICAL ROOM</span><h3>Beyond the formation: how modern football keeps evolving</h3><span class="rail-meta">ANALYSIS · 6 MIN READ</span></div><span class="arrow">↗</span></a>
+            <a class="rail-story" href="#competitions"><span class="rail-number">02</span><div><span class="rail-category">THE CONTINENTAL GAME</span><h3>Why every league tells a different football story</h3><span class="rail-meta">CULTURE · 4 MIN READ</span></div><span class="arrow">↗</span></a>
+            <a class="rail-story" href="#transfers"><span class="rail-number">03</span><div><span class="rail-category">TRANSFER DESK</span><h3>Inside the strategy behind building a modern squad</h3><span class="rail-meta">FEATURE · 8 MIN READ</span></div><span class="arrow">↗</span></a>
+            <div class="rail-note"><span class="note-symbol">✳</span><p>Football is more than a result. We cover the people, ideas and culture behind the game.</p></div>
+          </aside>
+        </div>
+      </section>
+      <section class="ticker" aria-label="KICKERS editorial statement"><span>THE WORLD'S GAME</span><b>✳</b><span>ONE GLOBAL CONVERSATION</span><b>✳</b><span>BUILT FOR THE FANS</span><b>✳</b><span>THE WORLD'S GAME</span></section>
+      <section class="content-section" id="latest">
+        <div class="section-heading"><div><div class="section-kicker"><span>02 / THE NEWSROOM</span><span>UPDATED WHEN SOURCES CONNECT</span></div><h2>THE <em>LATEST.</em></h2></div><a class="view-all" href="#latest">ALL STORIES <span>↗</span></a></div>
+        <div class="filter-row" role="group" aria-label="Filter stories"><button class="filter active" data-filter="all">ALL STORIES</button><button class="filter" data-filter="world">WORLD</button><button class="filter" data-filter="tactics">TACTICS</button><button class="filter" data-filter="culture">CULTURE</button><button class="filter" data-filter="business">BUSINESS</button></div>
+        <div class="news-grid" id="news-grid">
+          <article class="news-card feature-card" data-category="world"><a href="#newsroom" class="card-image"><img src="https://images.unsplash.com/photo-1508098682722-e99c643e7f0b?auto=format&fit=crop&w=1000&q=80" alt="Football match in a stadium"><span class="image-label">WORLD FOOTBALL</span></a><div class="card-body"><div class="card-meta"><span>GLOBAL DESK</span><span>EDITORIAL PREVIEW</span></div><h3>One game, countless identities: football's global language</h3><p>How local traditions, rivalries and communities shape the world's most universal sport.</p><a class="text-link" href="#newsroom">READ THE STORY ↗</a></div></article>
+          <article class="news-card" data-category="tactics"><a href="#newsroom" class="card-image"><img src="https://images.unsplash.com/photo-1574629810360-7efj?auto=format&fit=crop&w=900&q=80" alt="Football on the pitch"><span class="image-label">TACTICAL ROOM</span></a><div class="card-body"><div class="card-meta"><span>ANALYSIS</span><span>EDITORIAL PREVIEW</span></div><h3>The spaces between: understanding modern pressing</h3><p>A closer look at the principles that define today's tactical battles.</p><a class="text-link" href="#newsroom">READ THE STORY ↗</a></div></article>
+          <article class="news-card" data-category="culture"><a href="#newsroom" class="card-image"><img src="https://images.unsplash.com/photo-1517466787929-bc90951d0974?auto=format&fit=crop&w=900&q=80" alt="Football fans in the stands"><span class="image-label">CULTURE</span></a><div class="card-body"><div class="card-meta"><span>FAN CULTURE</span><span>EDITORIAL PREVIEW</span></div><h3>More than ninety minutes: the rituals that make a club</h3><p>From matchday streets to the stands, supporters create football's heartbeat.</p><a class="text-link" href="#newsroom">READ THE STORY ↗</a></div></article>
+          <article class="news-card" data-category="business"><a href="#newsroom" class="card-image"><img src="https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=900&q=80" alt="Football stadium from the stands"><span class="image-label">FOOTBALL BUSINESS</span></a><div class="card-body"><div class="card-meta"><span>INDUSTRY</span><span>EDITORIAL PREVIEW</span></div><h3>The next chapter of the global football economy</h3><p>Technology, media and new fan experiences are changing the business of sport.</p><a class="text-link" href="#newsroom">READ THE STORY ↗</a></div></article>
+        </div>
+        <p class="preview-note"><span>ⓘ</span> DESIGN PREVIEW — sample editorial cards only. Live reporting will appear after a verified news provider is connected.</p>
+      </section>
+      <section class="match-section" id="matches">
+        <div class="section-heading"><div><div class="section-kicker"><span>03 / MATCH CENTRE</span><span>LIVE DATA CONNECTION PENDING</span></div><h2>THE <em>90.</em></h2></div><span class="live-status"><i></i> DATA OFFLINE</span></div>
+        <div class="match-layout"><div class="match-placeholder"><div class="placeholder-icon">◉</div><h3>THE NEXT KICK-OFF STARTS HERE.</h3><p>Live scores, fixtures, results and match statistics will appear here once an official football data feed is configured.</p><span class="data-source">NO LIVE SCORES ARE BEING SIMULATED</span></div><div class="match-side"><div class="side-label">MATCHDAY TOOLS</div><a href="#competitions"><span>01</span> Competition centre <b>↗</b></a><a href="#latest"><span>02</span> Match reports <b>↗</b></a><a href="#transfers"><span>03</span> Transfer tracker <b>↗</b></a></div></div>
+      </section>
+      <section class="competition-section" id="competitions">
+        <div class="section-heading"><div><div class="section-kicker"><span>04 / THE MAP OF FOOTBALL</span><span>FROM EVERY CORNER OF THE GAME</span></div><h2>EVERY <em>COMPETITION.</em></h2></div></div>
+        <div class="competition-grid"><a href="#matches"><span class="comp-region">EUROPE</span><strong>UEFA<br>CHAMPIONS LEAGUE</strong><span class="comp-arrow">↗</span></a><a href="#matches"><span class="comp-region">ENGLAND</span><strong>PREMIER<br>LEAGUE</strong><span class="comp-arrow">↗</span></a><a href="#matches"><span class="comp-region">SPAIN</span><strong>LALIGA</strong><span class="comp-arrow">↗</span></a><a href="#matches"><span class="comp-region">ITALY</span><strong>SERIE A</strong><span class="comp-arrow">↗</span></a><a href="#matches"><span class="comp-region">GERMANY</span><strong>BUNDESLIGA</strong><span class="comp-arrow">↗</span></a><a href="#matches"><span class="comp-region">GLOBAL</span><strong>INTERNATIONAL<br>FOOTBALL</strong><span class="comp-arrow">↗</span></a></div>
+        <p class="preview-note">Competition pages and verified tables will be populated by the selected sports data provider.</p>
+      </section>
+      <section class="transfer-section" id="transfers">
+        <div class="transfer-copy"><div class="section-kicker"><span>05 / THE TRANSFER DESK</span><span>MARKET INTELLIGENCE</span></div><h2>THE<br><em>MARKET.</em></h2><p>Confirmed moves, credible reports and the stories behind squad building. Every rumour clearly labelled. Every deal sourced.</p><a class="read-link" href="#latest">EXPLORE THE DESK <span>↗</span></a></div>
+        <div class="transfer-panel"><div class="panel-top"><span>TRANSFER TRACKER</span><span class="panel-status">AWAITING VERIFIED FEED</span></div><div class="transfer-empty"><span>↗</span><h3>NO RUMOURS.<br>NO GUESSWORK.</h3><p>Transfer updates will only be published with a traceable source and a clear status: confirmed, reported or rumour.</p></div><div class="panel-bottom">SOURCE FIRST. HYPE SECOND.</div></div>
+      </section>
+      <section class="manifesto"><span class="manifesto-mark">K.</span><p>THE BEAUTIFUL GAME<br>HAS <em>NO BORDERS.</em></p><span class="manifesto-caption">ONE WORLD. ONE GAME. MILLIONS OF STORIES.</span></section>
+    </main>
+    <footer class="site-footer"><a class="wordmark" href="#home"><span class="mark">K<span>.</span></span><span>KICKERS</span></a><p>THE GLOBAL FOOTBALL NETWORK</p><div><a href="https://x.com/kickerszone" target="_blank" rel="noopener noreferrer">FOLLOW ON X ↗</a><span>© 2026 KICKERS</span></div></footer>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 </html>
