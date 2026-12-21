@@ -39,3 +39,8 @@ footer{text-align:center;padding:15px 0 0;color:#536b5a;font:8px 'DM Mono',monos
 #wallet-network{color:#8d9e91}
 @media(max-width:650px){.topbar{height:auto;min-height:42px;gap:8px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.wallet-connect{min-height:32px;padding:0 10px;font-size:8px}.wallet-meta{font-size:7px;gap:8px}}
 @media(max-width:380px){.top-actions .social{display:none}}
+
+.wallet-provider-select{min-height:36px;max-width:150px;padding:0 9px;border:1px solid #b9f27c66;border-radius:20px;background:#102219;color:#dcebd9;font:8px 'DM Mono',monospace;letter-spacing:.04em;cursor:pointer}
+.wallet-provider-select:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wallet-provider-select:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:650px){.wallet-provider-select{min-height:32px;max-width:120px;font-size:7px;padding:0 7px}}
